@@ -93,6 +93,19 @@ test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope'
     })
     .toBeGreaterThan(1_650);
 
+  await page.keyboard.up('d');
+  await expect
+    .poll(
+      async () => {
+        const probe = await readTutorialProbe(page);
+        return (
+          probe.movement.contacts.grounded && probe.movement.position.x > 1_600
+        );
+      },
+      { timeout: 5_000 },
+    )
+    .toBe(true);
+  await page.keyboard.down('d');
   await page.keyboard.down('w');
   await page.waitForTimeout(450);
   await page.keyboard.up('w');
@@ -202,3 +215,4 @@ async function readTutorialProbe(page: Page): Promise<TutorialProbe> {
     return probe;
   });
 }
+
