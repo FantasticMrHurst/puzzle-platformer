@@ -225,10 +225,10 @@ async function wallJumpToContact(
   expectedWall: -1 | 1,
 ): Promise<void> {
   await page.keyboard.up('w');
-  await page.keyboard.up(direction === 'a' ? 'd' : 'a');
   const beforeJump = await readTutorialProbe(page);
-  await page.keyboard.down(direction);
   await page.keyboard.down('w');
+  await page.keyboard.up(direction === 'a' ? 'd' : 'a');
+  await page.keyboard.down(direction);
   await expect
     .poll(async () => (await readTutorialProbe(page)).movement.position.y, {
       timeout: 2_000,
