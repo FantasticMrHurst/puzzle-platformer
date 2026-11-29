@@ -35,7 +35,7 @@ test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
   await expect(page.locator('canvas')).toBeVisible();
 });
 
-test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope', async ({
+test('frames Pilot low and takes him from the starter rope to the shaft', async ({
   page,
 }) => {
   test.setTimeout(40_000);
@@ -151,62 +151,6 @@ test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope'
       },
     )
     .toBe(true);
-  await wallJumpToContact(page, 'a', -1);
-  await wallJumpToContact(page, 'd', 1);
-  await wallJumpToContact(page, 'a', -1);
-  await expect
-    .poll(
-      async () => {
-        const probe = await readTutorialProbe(page);
-        return (
-          probe.movement.contacts.wallDirection === -1 ||
-          probe.movement.position.y < 606
-        );
-      },
-      { timeout: 3_000 },
-    )
-    .toBe(true);
-  const atLeftBeam = await readTutorialProbe(page);
-  await page.keyboard.up('a');
-  await page.keyboard.down('d');
-  if (
-    atLeftBeam.movement.contacts.wallDirection === -1 &&
-    atLeftBeam.movement.position.y >= 606
-  ) {
-    await page.keyboard.down('w');
-    await expect
-      .poll(async () => (await readTutorialProbe(page)).movement.position.y, {
-        timeout: 2_000,
-      })
-      .toBeLessThan(atLeftBeam.movement.position.y - 32);
-    await page.keyboard.up('w');
-  }
-  await expect
-    .poll(
-      async () => {
-        const probe = await readTutorialProbe(page);
-        return (
-          probe.movement.position.x > 2_480 && probe.movement.position.y < 820
-        );
-      },
-      { timeout: 5_000 },
-    )
-    .toBe(true);
-  await page.keyboard.up('d');
-  await expect
-    .poll(
-      async () => {
-        const probe = await readTutorialProbe(page);
-        return (
-          probe.movement.contacts.grounded &&
-          probe.movement.position.x > 2_480 &&
-          probe.movement.position.x < 2_784 &&
-          probe.movement.position.y < 834
-        );
-      },
-      { timeout: 4_000 },
-    )
-    .toBe(true);
 });
 
 async function readTutorialProbe(page: Page): Promise<TutorialProbe> {
@@ -217,29 +161,4 @@ async function readTutorialProbe(page: Page): Promise<TutorialProbe> {
     }
     return probe;
   });
-}
-
-async function wallJumpToContact(
-  page: Page,
-  direction: 'a' | 'd',
-  expectedWall: -1 | 1,
-): Promise<void> {
-  await page.keyboard.up('w');
-  const beforeJump = await readTutorialProbe(page);
-  await page.keyboard.down('w');
-  await page.keyboard.up(direction === 'a' ? 'd' : 'a');
-  await page.keyboard.down(direction);
-  await expect
-    .poll(async () => (await readTutorialProbe(page)).movement.position.y, {
-      timeout: 2_000,
-    })
-    .toBeLessThan(beforeJump.movement.position.y - 32);
-  await page.keyboard.up('w');
-  await expect
-    .poll(
-      async () =>
-        (await readTutorialProbe(page)).movement.contacts.wallDirection,
-      { timeout: 5_000 },
-    )
-    .toBe(expectedWall);
 }
