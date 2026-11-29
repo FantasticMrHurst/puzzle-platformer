@@ -1,6 +1,7 @@
 import { CREW_ARCHETYPES } from '../entities/CharacterCatalog';
 import { getLabEntries } from '../levels/LevelCatalog';
 import { CREW_ABILITIES_LAB_ID } from '../levels/crewAbilitiesLab';
+import { TUTORIAL_LAB_ID, TUTORIAL_LAB_NAME } from '../levels/tutorialLab';
 import { VERDANT_RUINS_ID, VERDANT_RUINS_NAME } from '../levels/verdantRuins';
 import { enableCharacterArt } from '../rendering/CharacterArt';
 
@@ -18,6 +19,7 @@ export function showLabMenu(container: HTMLElement): void {
   const list = document.createElement('ul');
   list.className = 'lab-list';
   list.append(labLink(VERDANT_RUINS_NAME, { level: VERDANT_RUINS_ID }));
+  list.append(labLink(TUTORIAL_LAB_NAME, { level: TUTORIAL_LAB_ID }));
   for (const { id, name } of getLabEntries()) {
     const params = new URLSearchParams({ level: id });
     if (id === 'relay-station' || id === CREW_ABILITIES_LAB_ID) {

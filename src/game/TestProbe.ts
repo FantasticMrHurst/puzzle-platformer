@@ -15,6 +15,14 @@ interface PuzzlePlatformerTestState {
     readonly position: { readonly x: number; readonly y: number };
   }[];
   readonly movement: MovementDebugSnapshot;
+  readonly tutorial?: {
+    readonly roomId: string;
+    readonly transitioning: boolean;
+    readonly cameraScrollX: number;
+    readonly cameraScrollY: number;
+    readonly ladderDeployed: boolean;
+    readonly cameraBounds: { readonly x: number; readonly width: number };
+  };
 }
 
 declare global {
