@@ -21,6 +21,9 @@ export class BootScene extends Phaser.Scene {
   }
 
   public create(): void {
-    this.scene.start('test-room');
+    const params = new URLSearchParams(window.location.search);
+    this.scene.start(
+      params.get('level') === 'tutorial-lab' ? 'tutorial-lab' : 'test-room',
+    );
   }
 }

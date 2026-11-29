@@ -127,6 +127,27 @@ export class RopeLadder {
     return true;
   }
 
+  public seedDeployment(character: PlayerCharacter, ledge: RopeLedge): void {
+    if (!character.hasAbility('deploy-rope')) {
+      throw new Error('Only a rope-equipped character can own a rope ladder');
+    }
+    if (this.deployment !== null) {
+      throw new Error('A rope ladder is already deployed');
+    }
+
+    this.deployment = {
+      ledge,
+      pilot: character,
+      origin: { x: ledge.x, y: ledge.top + 5 },
+      age: READY_SECONDS,
+    };
+    character.setRopeEquipment(true);
+  }
+
+  public isDeployed(): boolean {
+    return this.deployment !== null;
+  }
+
   public isCasting(character: PlayerCharacter): boolean {
     return (
       this.deployment?.pilot === character &&

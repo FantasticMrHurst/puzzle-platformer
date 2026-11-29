@@ -74,6 +74,8 @@ Use `1`–`3` to select a character directly or `Q`/`E` to cycle the roster. Mov
 
 Focused labs are selected with a query parameter: `?level=traversal-lab` for Pilot, Pet, and Brute cooperation, `?level=mechanism-lab` for the Tinkerer powered-bridge experiment, `?level=tinkerer-plug-lab` for the Tinkerer-only plug-and-outlet puzzle, `?level=ranger-lab` for the Ranger's aimed environmental shot, and `?level=gardener-lab` for the Gardener's living platform.
 
+Open `?level=tutorial-lab` or choose **Tutorial · Rooms 0-1 to 0-3** from the lab menu to test the three sequential tutorial rooms and camera pans. Room 0-1 is a movement blockout for Pilot’s rope climb, wall slide, gap jump, and alternating wall jumps. See the [tutorial lab notes](docs/TUTORIAL_LAB.md).
+
 Open `?level=gate-lab` to try shared environmental controls. Leave one character on the pressure plate, take another through the gate, then press `F` at the far-side switch to let the whole team through. The gate waits for occupied doorways to clear. Press `R` to reset.
 
 Choose **Relay Station** from the lab menu to playtest Pilot, Brute, and Tinkerer as a team. Restore the service crossing and bring all three to the exit. Use `F` for contextual abilities and switches. Relay Station also accepts a standard-mapped gamepad. On a PlayStation controller, use the D-pad or left stick to move, Cross to jump, Square to use abilities, L1/R1 to cycle characters, and Options to reset. Hold Square beside an unlocked block to grip it as the Brute.

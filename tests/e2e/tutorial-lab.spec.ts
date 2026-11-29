@@ -1,0 +1,204 @@
+import { expect, test, type Page } from '@playwright/test';
+
+interface TutorialProbe {
+  readonly scene: string;
+  readonly tutorial?: {
+    readonly roomId: string;
+    readonly transitioning: boolean;
+    readonly cameraScrollX: number;
+    readonly cameraScrollY: number;
+    readonly ladderDeployed: boolean;
+    readonly cameraBounds: { readonly x: number; readonly width: number };
+  };
+  readonly movement: {
+    readonly position: { readonly x: number; readonly y: number };
+    readonly contacts: {
+      readonly grounded: boolean;
+      readonly wallDirection: -1 | 0 | 1;
+    };
+  };
+}
+
+test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope', async ({
+  page,
+}) => {
+  test.setTimeout(40_000);
+  await page.goto('/?level=tutorial-lab');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab',
+  );
+
+  const initial = await readTutorialProbe(page);
+  expect(initial.tutorial).toMatchObject({
+    roomId: '0-1',
+    transitioning: false,
+    ladderDeployed: true,
+    cameraBounds: { x: 0, width: 3_840 },
+  });
+  expect(initial.tutorial?.cameraScrollY).toBeGreaterThan(500);
+
+  await page.keyboard.down('d');
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).movement.position.x, {
+      timeout: 10_000,
+    })
+    .toBeGreaterThan(700);
+  await page.keyboard.up('d');
+
+  await page.keyboard.down('w');
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).movement.position.y, {
+      timeout: 12_000,
+    })
+    .toBeLessThan(880);
+  await page.keyboard.up('w');
+
+  await expect
+    .poll(async () => {
+      const probe = await readTutorialProbe(page);
+      return (
+        probe.movement.contacts.grounded && probe.movement.position.y < 880
+      );
+    })
+    .toBe(true);
+  await page.keyboard.down('f');
+  await page.waitForTimeout(100);
+  await page.keyboard.up('f');
+  await expect
+    .poll(
+      async () => (await readTutorialProbe(page)).tutorial?.ladderDeployed,
+      {
+        timeout: 4_000,
+      },
+    )
+    .toBe(false);
+
+  await page.keyboard.down('d');
+  await expect
+    .poll(
+      async () => {
+        const probe = await readTutorialProbe(page);
+        return (
+          probe.movement.contacts.grounded &&
+          probe.movement.position.y > 1_200 &&
+          probe.movement.position.x > 1_152
+        );
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).movement.position.x, {
+      timeout: 8_000,
+    })
+    .toBeGreaterThan(1_650);
+
+  await page.keyboard.down('w');
+  await page.waitForTimeout(450);
+  await page.keyboard.up('w');
+  await expect
+    .poll(
+      async () => {
+        const probe = await readTutorialProbe(page);
+        return (
+          probe.movement.contacts.grounded && probe.movement.position.x > 1_900
+        );
+      },
+      { timeout: 8_000 },
+    )
+    .toBe(true);
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).movement.position.x, {
+      timeout: 8_000,
+    })
+    .toBeGreaterThan(2_300);
+
+  await page.keyboard.up('d');
+  await page.keyboard.down('a');
+  await page.keyboard.down('w');
+  await page.waitForTimeout(450);
+  await page.keyboard.up('w');
+  await expect
+    .poll(
+      async () =>
+        (await readTutorialProbe(page)).movement.contacts.wallDirection,
+      { timeout: 3_000 },
+    )
+    .toBe(-1);
+  await page.keyboard.up('a');
+  await page.keyboard.down('d');
+  await page.keyboard.down('w');
+  await page.waitForTimeout(120);
+  await page.keyboard.up('w');
+  await expect
+    .poll(
+      async () =>
+        (await readTutorialProbe(page)).movement.contacts.wallDirection,
+      { timeout: 3_000 },
+    )
+    .toBe(1);
+  await page.keyboard.up('d');
+  await page.keyboard.down('a');
+  await page.keyboard.down('w');
+  await page.waitForTimeout(120);
+  await page.keyboard.up('w');
+  await expect
+    .poll(
+      async () => {
+        const probe = await readTutorialProbe(page);
+        return (
+          probe.movement.contacts.wallDirection === -1 ||
+          probe.movement.position.y < 606
+        );
+      },
+      { timeout: 3_000 },
+    )
+    .toBe(true);
+  await page.keyboard.up('a');
+  const atLeftBeam = await readTutorialProbe(page);
+  await page.keyboard.down('d');
+  if (
+    atLeftBeam.movement.contacts.wallDirection === -1 &&
+    atLeftBeam.movement.position.y >= 606
+  ) {
+    await page.keyboard.down('w');
+    await page.waitForTimeout(120);
+    await page.keyboard.up('w');
+  }
+  await expect
+    .poll(
+      async () => {
+        const probe = await readTutorialProbe(page);
+        return (
+          probe.movement.position.x > 2_480 && probe.movement.position.y < 820
+        );
+      },
+      { timeout: 5_000 },
+    )
+    .toBe(true);
+  await page.keyboard.up('d');
+  await expect
+    .poll(
+      async () => {
+        const probe = await readTutorialProbe(page);
+        return (
+          probe.movement.contacts.grounded &&
+          probe.movement.position.x > 2_480 &&
+          probe.movement.position.x < 2_784 &&
+          probe.movement.position.y < 834
+        );
+      },
+      { timeout: 4_000 },
+    )
+    .toBe(true);
+});
+
+async function readTutorialProbe(page: Page): Promise<TutorialProbe> {
+  return page.evaluate(() => {
+    const probe = window.__PUZZLE_PLATFORMER_TEST__;
+    if (probe === undefined) {
+      throw new Error('Tutorial test probe is not available');
+    }
+    return probe;
+  });
+}
