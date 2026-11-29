@@ -58,6 +58,12 @@ When the application is scaffolded, use the structure described in `docs/ARCHITE
 
 ## Level and puzzle rules
 
+- Before planning or editing level geometry or puzzle flow, read
+  `docs/LEVEL_DESIGN_RULEBOOK.md`, `docs/PLATFORMING_LEVEL_DESIGN.md`, and the
+  target level's current notes. Review movement and physics references when
+  the layout relies on a specific movement capability.
+- After level playtests, record new observations and validated lessons in the
+  rulebook learning log. Keep hypotheses distinct from repeatable findings.
 - Level files contain data, stable identifiers, and configuration—not executable behavior.
 - Validate level data at load time in development and fail with actionable errors.
 - Environmental components communicate through narrow contracts such as signals, channels, or typed events; avoid components reaching into scene internals.
@@ -102,4 +108,6 @@ A change is done when:
 - `docs/GAME_DESIGN.md`: player experience, mechanics, design principles, and open design questions.
 - `docs/ARCHITECTURE.md`: technical boundaries, data flow, proposed structure, and architectural decisions.
 - `docs/ROADMAP.md`: milestone sequence and proposed GitHub Issues.
+- `docs/LEVEL_DESIGN_RULEBOOK.md`: required pre-work review and evolving level-design principles.
+- `docs/PLATFORMING_LEVEL_DESIGN.md`: room 0-1 pacing and spacing reference.
 

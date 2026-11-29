@@ -50,7 +50,7 @@ its Pages source under **Settings → Pages**.
 Once the first deployment completes, the playable build will be available at
 [fantasticmrhurst.github.io/puzzle-platformer](https://fantasticmrhurst.github.io/puzzle-platformer/).
 
-The home page lists all play labs. Each lab has an **All play labs** link back to the menu, and its URL can be shared directly.
+The home page lists all play labs. Each lab has an **All play labs** link back to the menu, and its URL can be shared directly. The [Tutorial Lab](https://fantasticmrhurst.github.io/puzzle-platformer/?level=tutorial-lab) opens directly at room 0-1. It will appear on the shared GitHub Pages site after this branch is merged to `main` and the Pages deployment completes.
 
 Choose **Crew Abilities Lab** to try the Brute, Pilot, and Tinkerer in one room. See the [playtest guide](docs/CREW_ABILITIES_LAB.md) for controls and the full route.
 
@@ -92,6 +92,8 @@ Choose **Forest of the Verdant Ruins** from the lab menu, or open `?level=verdan
 
 See the project documents for current direction:
 
+- [Level-design rulebook and learning log](docs/LEVEL_DESIGN_RULEBOOK.md)
+- [Room 0-1 pacing and spacing reference](docs/PLATFORMING_LEVEL_DESIGN.md)
 - [Game design](docs/GAME_DESIGN.md)
 - [Art asset pipeline and export specifications](docs/ART_ASSET_PIPELINE.md)
 - [Character development standard](docs/CHARACTER_DEVELOPMENT.md)

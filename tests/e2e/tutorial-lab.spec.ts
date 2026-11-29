@@ -19,6 +19,22 @@ interface TutorialProbe {
   };
 }
 
+test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
+  await page.goto('/');
+
+  const tutorialLink = page.getByRole('link', {
+    name: 'Tutorial · Rooms 0-1 to 0-3',
+  });
+  await expect(tutorialLink).toHaveAttribute('href', '?level=tutorial-lab');
+  await tutorialLink.click();
+  await page.waitForFunction(
+    () =>
+      window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab' &&
+      window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-1',
+  );
+  await expect(page.locator('canvas')).toBeVisible();
+});
+
 test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope', async ({
   page,
 }) => {

@@ -5,6 +5,8 @@ export const TUTORIAL_ROOM_WIDTH = 3_840;
 export const TUTORIAL_ROOM_HEIGHT = 1_440;
 export const TUTORIAL_ROOM_FLOOR_Y = 1_280;
 export const TUTORIAL_ROOM_SPAWN_X = 288;
+export const TUTORIAL_ROOM_02_BRUTE_SPAWN_X = 360;
+export const TUTORIAL_ROOM_CREW_SPAWN_X = 448;
 export const TUTORIAL_CAMERA_LOOK_ABOVE_PX = 160;
 export const TUTORIAL_CAMERA_PAN_MS = 1_200;
 
@@ -21,4 +23,11 @@ export const TUTORIAL_ROOM_01_EXIT = {
   y: 488,
   width: 176,
   height: 152,
+} as const;
+
+export const TUTORIAL_ROOM_02_EXIT = {
+  x: TUTORIAL_ROOM_WIDTH - 224,
+  y: 488,
+  width: 176,
+  height: 200,
 } as const;

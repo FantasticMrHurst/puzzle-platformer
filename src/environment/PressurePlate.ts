@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
 
-import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import type { PressurePlateData } from '../levels/LevelSchema';
 
 const FOOT_TOLERANCE_PX = 6;
@@ -46,11 +45,13 @@ export class PressurePlate {
   }
 
   public update(
-    characters: readonly Pick<PlayerCharacter, 'physicsObject'>[],
+    objects: readonly {
+      physicsObject: { getBounds: () => Phaser.Geom.Rectangle };
+    }[],
   ): void {
     const plateBottom = this.data.y + this.data.height;
-    const pressed = characters.some((character) => {
-      const bounds = character.physicsObject.getBounds();
+    const pressed = objects.some((object) => {
+      const bounds = object.physicsObject.getBounds();
       const overlapsHorizontally =
         bounds.right > this.data.x &&
         bounds.left < this.data.x + this.data.width;

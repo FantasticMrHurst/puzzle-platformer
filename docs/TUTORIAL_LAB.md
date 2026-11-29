@@ -2,8 +2,7 @@
 
 The tutorial prototype has three connected rooms labeled 0-1, 0-2, and 0-3.
 Each room is 3840 × 1440. The active room stays within the camera bounds until
-Pilot reaches its exit, which starts a camera pan to the next room. Rooms 0-2
-and 0-3 remain simple transition placeholders.
+the required crew reach its exit, which starts a camera pan to the next room.
 
 ## Room 0-1 blockout
 
@@ -40,3 +39,44 @@ reference for spacing, flow, and difficulty progression in future levels.
 Only the active room is within the camera bounds during play. On exit, player
 input locks while the camera pans for 1.2 seconds. The camera bounds expand for
 that pan, then contract to the destination room when it completes.
+
+## Room 0-2 blockout
+
+Room 0-2 starts at the same y=640 height as the 0-1 exit. It is an enclosed
+grid blockout with a visible roof and side walls. Pilot starts at the room
+entrance and Brute stands just ahead of him, with a clear approach to the
+cracked floor. Switch with `1`/`2` or `Q`/`E`.
+
+1. Brute advances to find and smash the cracked floor with `F`. The 96 px
+   hatch is shifted 64 px right of the pit's left wall, so it opens over clear
+   pit floor rather than directly above the wall. Pilot can hop over it to
+   reach the bridge.
+2. The pit contains the heavy block and pressure plate, placed well inside the
+   floor area. Only the block activates the plate; Brute holds `F` beside it
+   and pushes it onto the target. A small optional three-step rise sits around
+   the midpoint between the plate and right pit wall, giving Brute a short
+   jumping challenge without obstructing the push route. Each step rises 32 px.
+3. The plate opens a 96 px tall door at the end of the bridge. The door panel
+   spans only the character-height opening at the floor. A fixed wall continues
+   from its top to the roof, so Pilot cannot jump over the closed door. The
+   door panel does not extend into the pit.
+4. Beyond the door, Pilot crosses a higher jump maze. He wall-jumps up a
+   320 px shaft to a top shelf, drops to a lower rest platform, then wall-jumps
+   up a second shaft of the same height. From the upper landing, Pilot makes
+   one jump to a small floating platform above the spike floor, then jumps to
+   the rope ledge. There are no extra recovery platforms in this spike section;
+   touching the spikes returns Pilot to the jump-area entrance while preserving
+   the solved pressure-plate puzzle.
+5. At the far edge, Pilot lowers the rope through the 80 px opening. Brute
+   walks across the pit, climbs out, and crosses the gap to the exit deck. Its
+   left edge aligns with the top of the pit's right wall. Both crew members
+   must enter the exit together.
+
+This revision gives 0-2 distinct challenge groups: smash and drop, push the
+weight, pass the opened door, climb/drop/climb through two equal wall-jump
+shafts, then make a committed jump to one small platform over spikes before
+using the rope to rescue Brute. The room stays at the shared lab height; its
+vertical complexity comes from the raised route within the enclosed space.
+The platform reach and spike reset are hypotheses until play-tested, as is
+whether the continuous pit offers an unintended route around the door before
+it opens.

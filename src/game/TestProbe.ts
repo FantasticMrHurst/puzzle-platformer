@@ -21,6 +21,9 @@ interface PuzzlePlatformerTestState {
     readonly cameraScrollX: number;
     readonly cameraScrollY: number;
     readonly ladderDeployed: boolean;
+    readonly bruteCollected?: boolean;
+    readonly doorOpen?: boolean;
+    readonly weightOnPlate?: boolean;
     readonly cameraBounds: { readonly x: number; readonly width: number };
   };
 }
