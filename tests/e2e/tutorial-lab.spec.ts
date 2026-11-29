@@ -235,4 +235,3 @@ async function wallJumpToContact(
     )
     .toBe(expectedWall);
 }
-
