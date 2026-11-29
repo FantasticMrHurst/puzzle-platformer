@@ -50,11 +50,11 @@ export const TUTORIAL_ROOM_01_TERRAIN: readonly StaticGeometryData[] = [
   {
     id: 'room-01-shaft-approach',
     x: 1_888,
-    y: 1_184,
+    y: 1_280,
     width: 592,
     height: 32,
     surface: 'platform',
-    purpose: 'Jump the gap, then enter the shaft below the first beam',
+    purpose: 'Land after the gap and set up the wall-jump shaft',
   },
   {
     id: 'room-01-shaft-left-beam',
