@@ -166,8 +166,8 @@ test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope'
       { timeout: 3_000 },
     )
     .toBe(true);
-  await page.keyboard.up('a');
   const atLeftBeam = await readTutorialProbe(page);
+  await page.keyboard.up('a');
   await page.keyboard.down('d');
   if (
     atLeftBeam.movement.contacts.wallDirection === -1 &&
