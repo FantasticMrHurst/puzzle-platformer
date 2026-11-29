@@ -234,5 +234,5 @@ async function wallJumpToContact(
       { timeout: 5_000 },
     )
     .toBe(expectedWall);
-  await page.keyboard.up(direction);
 }
+
