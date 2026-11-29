@@ -143,34 +143,9 @@ test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope'
     .toBeGreaterThan(2_300);
 
   await page.keyboard.up('d');
-  await page.keyboard.down('a');
-  await page.keyboard.down('w');
-  await page.waitForTimeout(450);
-  await page.keyboard.up('w');
-  await expect
-    .poll(
-      async () =>
-        (await readTutorialProbe(page)).movement.contacts.wallDirection,
-      { timeout: 3_000 },
-    )
-    .toBe(-1);
-  await page.keyboard.up('a');
-  await page.keyboard.down('d');
-  await page.keyboard.down('w');
-  await page.waitForTimeout(120);
-  await page.keyboard.up('w');
-  await expect
-    .poll(
-      async () =>
-        (await readTutorialProbe(page)).movement.contacts.wallDirection,
-      { timeout: 3_000 },
-    )
-    .toBe(1);
-  await page.keyboard.up('d');
-  await page.keyboard.down('a');
-  await page.keyboard.down('w');
-  await page.waitForTimeout(120);
-  await page.keyboard.up('w');
+  await wallJumpToContact(page, 'a', -1);
+  await wallJumpToContact(page, 'd', 1);
+  await wallJumpToContact(page, 'a', -1);
   await expect
     .poll(
       async () => {
@@ -191,7 +166,11 @@ test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope'
     atLeftBeam.movement.position.y >= 606
   ) {
     await page.keyboard.down('w');
-    await page.waitForTimeout(120);
+    await expect
+      .poll(async () => (await readTutorialProbe(page)).movement.position.y, {
+        timeout: 2_000,
+      })
+      .toBeLessThan(atLeftBeam.movement.position.y - 32);
     await page.keyboard.up('w');
   }
   await expect
@@ -230,4 +209,30 @@ async function readTutorialProbe(page: Page): Promise<TutorialProbe> {
     }
     return probe;
   });
+}
+
+async function wallJumpToContact(
+  page: Page,
+  direction: 'a' | 'd',
+  expectedWall: -1 | 1,
+): Promise<void> {
+  await page.keyboard.up('w');
+  await page.keyboard.up(direction === 'a' ? 'd' : 'a');
+  const beforeJump = await readTutorialProbe(page);
+  await page.keyboard.down(direction);
+  await page.keyboard.down('w');
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).movement.position.y, {
+      timeout: 2_000,
+    })
+    .toBeLessThan(beforeJump.movement.position.y - 32);
+  await page.keyboard.up('w');
+  await expect
+    .poll(
+      async () =>
+        (await readTutorialProbe(page)).movement.contacts.wallDirection,
+      { timeout: 5_000 },
+    )
+    .toBe(expectedWall);
+  await page.keyboard.up(direction);
 }
