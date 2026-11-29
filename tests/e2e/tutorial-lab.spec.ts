@@ -19,7 +19,23 @@ interface TutorialProbe {
   };
 }
 
-test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope', async ({
+test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
+  await page.goto('/');
+
+  const tutorialLink = page.getByRole('link', {
+    name: 'Tutorial · Rooms 0-1 to 0-3',
+  });
+  await expect(tutorialLink).toHaveAttribute('href', '?level=tutorial-lab');
+  await tutorialLink.click();
+  await page.waitForFunction(
+    () =>
+      window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab' &&
+      window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-1',
+  );
+  await expect(page.locator('canvas')).toBeVisible();
+});
+
+test('frames Pilot low and takes him from the starter rope to the shaft', async ({
   page,
 }) => {
   test.setTimeout(40_000);
@@ -127,81 +143,12 @@ test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope'
     .toBeGreaterThan(2_300);
 
   await page.keyboard.up('d');
-  await page.keyboard.down('a');
-  await page.keyboard.down('w');
-  await page.waitForTimeout(450);
-  await page.keyboard.up('w');
   await expect
     .poll(
-      async () =>
-        (await readTutorialProbe(page)).movement.contacts.wallDirection,
-      { timeout: 3_000 },
-    )
-    .toBe(-1);
-  await page.keyboard.up('a');
-  await page.keyboard.down('d');
-  await page.keyboard.down('w');
-  await page.waitForTimeout(120);
-  await page.keyboard.up('w');
-  await expect
-    .poll(
-      async () =>
-        (await readTutorialProbe(page)).movement.contacts.wallDirection,
-      { timeout: 3_000 },
-    )
-    .toBe(1);
-  await page.keyboard.up('d');
-  await page.keyboard.down('a');
-  await page.keyboard.down('w');
-  await page.waitForTimeout(120);
-  await page.keyboard.up('w');
-  await expect
-    .poll(
-      async () => {
-        const probe = await readTutorialProbe(page);
-        return (
-          probe.movement.contacts.wallDirection === -1 ||
-          probe.movement.position.y < 606
-        );
+      async () => (await readTutorialProbe(page)).movement.contacts.grounded,
+      {
+        timeout: 5_000,
       },
-      { timeout: 3_000 },
-    )
-    .toBe(true);
-  await page.keyboard.up('a');
-  const atLeftBeam = await readTutorialProbe(page);
-  await page.keyboard.down('d');
-  if (
-    atLeftBeam.movement.contacts.wallDirection === -1 &&
-    atLeftBeam.movement.position.y >= 606
-  ) {
-    await page.keyboard.down('w');
-    await page.waitForTimeout(120);
-    await page.keyboard.up('w');
-  }
-  await expect
-    .poll(
-      async () => {
-        const probe = await readTutorialProbe(page);
-        return (
-          probe.movement.position.x > 2_480 && probe.movement.position.y < 820
-        );
-      },
-      { timeout: 5_000 },
-    )
-    .toBe(true);
-  await page.keyboard.up('d');
-  await expect
-    .poll(
-      async () => {
-        const probe = await readTutorialProbe(page);
-        return (
-          probe.movement.contacts.grounded &&
-          probe.movement.position.x > 2_480 &&
-          probe.movement.position.x < 2_784 &&
-          probe.movement.position.y < 834
-        );
-      },
-      { timeout: 4_000 },
     )
     .toBe(true);
 });

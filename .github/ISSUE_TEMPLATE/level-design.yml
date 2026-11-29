@@ -1,0 +1,58 @@
+name: Level design session
+description: Plan or iterate on a playable level.
+title: '[Level] '
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Before sketching or editing the level, review the
+        [Level Design Rulebook](https://github.com/FantasticMrHurst/puzzle-platformer/blob/main/docs/LEVEL_DESIGN_RULEBOOK.md)
+        and the target level's notes. This form helps capture the learning
+        objective and test plan.
+  - type: checkboxes
+    id: rulebook_review
+    attributes:
+      label: Start-of-work review
+      options:
+        - label: I reviewed the Level Design Rulebook and the target level's current notes.
+          required: true
+  - type: textarea
+    id: learning_goal
+    attributes:
+      label: Player learning goal
+      description: What should the player learn, understand, or feel in this level?
+      placeholder: Describe the mechanic and intended player takeaway.
+    validations:
+      required: true
+  - type: textarea
+    id: abilities
+    attributes:
+      label: Character abilities and movement limits
+      description: Which character abilities are taught or tested? What current movement behavior constrains the route?
+      placeholder: Note the relevant character profiles and any measured jump, wall-jump, or ladder needs.
+    validations:
+      required: true
+  - type: textarea
+    id: rhythm
+    attributes:
+      label: Challenge rhythm
+      description: Outline the safe introduction, practice, combination or twist, payoff, and recovery spaces.
+      placeholder: List the intended sequence of challenge beats.
+    validations:
+      required: true
+  - type: textarea
+    id: route
+    attributes:
+      label: Route and spatial boundaries
+      description: Where does the player start and finish? Identify required paths, openings, pits, and areas that should remain separate.
+      placeholder: Describe the route in order, including camera framing and any character-specific path.
+    validations:
+      required: true
+  - type: textarea
+    id: playtest
+    attributes:
+      label: Playtest plan
+      description: What route and alternate bypasses will be tested? How will observations be recorded?
+      placeholder: Name the test cases and relevant playtest notes.
+    validations:
+      required: true

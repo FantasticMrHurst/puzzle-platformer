@@ -1,39 +1,16 @@
-# Platforming level design
+# Platforming Level Design
 
-Use room 0-1 as the pacing and spacing reference for the tutorial. Its
-comfortable approach, readable obstacles, and purposeful transitions between
-platforms are the feel to preserve as the game grows.
+For the shared, evolving rules used before and during level work, read the
+[Level Design Rulebook](./LEVEL_DESIGN_RULEBOOK.md). This document preserves
+room 0-1 as a concrete pacing and spacing reference for the tutorial.
 
-## Core principles
+Room 0-1 established a comfortable start, enough approach space to understand
+the rope ladder, a purposeful drop that teaches the wall slide, a recoverable
+early gap, a clear wall-jump shaft, and a short exit sequence. Recovery is
+placed where it helps experimentation; it is not added under every jump. Its
+spacing and flow are the reference to carry forward as complexity grows. Its
+specific geometry is not a template to copy.
 
-- Make the route easy to read. Each platform should suggest where to go next
-  and why the player needs to move there.
-- Give every gap, drop, wall, and recovery platform a purpose. Avoid long
-  bottomless pits and empty travel that do not teach or test an ability.
-- Leave enough space to understand and perform an action. Include room to
-  approach a ladder, line up a jump, attach to a wall, or recover after a
-  landing.
-- Connect challenges with a steady rhythm of safe ground, action, and landing.
-  Keep the transitions between obstacles as intentional as the obstacles.
-- Use recovery ledges where they make a fall less punishing or reinforce a
-  route. Add them deliberately rather than under every jump.
-- Build routes around the characters' abilities. Pilot's high jump and wall
-  grab should be clear tools the player chooses and uses, not incidental
-  movement.
-
-## Difficulty progression
-
-- Introduce a new ability in a low-risk, readable situation.
-- Let the player practice it with a small variation before combining it with
-  other skills.
-- Increase complexity over time by changing one main demand at a time, such as
-  jump distance, vertical height, timing, or wall-jump sequence.
-- Combine familiar demands later, once the player has had room to learn them.
-- Preserve the room 0-1 sense of spacing and flow as challenges become more
-  complex; add decisions and sequencing before making every jump tighter.
-
-## Iteration
-
-Treat playtest feedback about spacing, landing, visibility, and route clarity
-as design evidence. Adjust the terrain to address the observed issue, then
-retest the same route before adding more mechanics or visual detail.
+See [Tutorial Lab](./TUTORIAL_LAB.md) for the authored route and the playtest
+history that informed it. Add new evidence from future levels to the rulebook's
+learning log so the shared guidance improves with the game.
