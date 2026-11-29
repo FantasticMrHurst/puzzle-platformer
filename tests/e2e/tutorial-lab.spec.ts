@@ -143,6 +143,14 @@ test('frames Pilot low in room 0-1 and lets him climb and stow the starter rope'
     .toBeGreaterThan(2_300);
 
   await page.keyboard.up('d');
+  await expect
+    .poll(
+      async () => (await readTutorialProbe(page)).movement.contacts.grounded,
+      {
+        timeout: 5_000,
+      },
+    )
+    .toBe(true);
   await wallJumpToContact(page, 'a', -1);
   await wallJumpToContact(page, 'd', 1);
   await wallJumpToContact(page, 'a', -1);
