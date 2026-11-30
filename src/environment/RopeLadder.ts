@@ -50,6 +50,8 @@ export class RopeLadder {
   private deployment: Deployment | null = null;
   private sway = 0;
   private swaySpeed = 0;
+  private topReachedHandler?: (character: PlayerCharacter) => void;
+  private topReached = false;
 
   public constructor(
     scene: Phaser.Scene,
@@ -122,6 +124,7 @@ export class RopeLadder {
         origin: { x: actor.centerX + ledge.direction * 28, y: ledge.top - 42 },
         age: 0,
       };
+      this.topReached = false;
       character.setRopeEquipment(true, 'reach', ledge.direction);
     }
     return true;
@@ -141,7 +144,14 @@ export class RopeLadder {
       origin: { x: ledge.x, y: ledge.top + 5 },
       age: READY_SECONDS,
     };
+    this.topReached = false;
     character.setRopeEquipment(true);
+  }
+
+  public setTopReachedHandler(
+    handler: (character: PlayerCharacter) => void,
+  ): void {
+    this.topReachedHandler = handler;
   }
 
   public isDeployed(): boolean {
@@ -196,6 +206,10 @@ export class RopeLadder {
       this.climbers.delete(character.id);
       this.swaySpeed += 26;
       character.placeFeetAt(landingX, top);
+      if (character === this.deployment.pilot && !this.topReached) {
+        this.topReached = true;
+        this.topReachedHandler?.(character);
+      }
       return { x: landingX, velocityY: 0 };
     }
     if (
@@ -307,6 +321,7 @@ export class RopeLadder {
     this.deployment?.pilot.setRopeEquipment(true);
     this.deployment = null;
     this.climbers.clear();
+    this.topReached = false;
     this.sway = 0;
     this.swaySpeed = 0;
     this.art.clear();
