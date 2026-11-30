@@ -48,10 +48,15 @@ import {
 import type { StaticGeometryData, SurfaceKind } from '../../levels/LevelSchema';
 import { FixedStepClock, GAMEPLAY_STEP_SECONDS } from '../FixedStepClock';
 import { publishTestState } from '../TestProbe';
+import { SpeechBubble } from '../../ui/SpeechBubble';
 
 const ROOM_TOP = 64;
 const EXIT_WIDTH = 180;
 const EXIT_HEIGHT = 150;
+const PILOT_OPENING_LINE = "I can't believe I survived that.";
+const PILOT_OPENING_LINE_DURATION_MS = 4_000;
+const PILOT_LADDER_LINE = "I don't see anybody's name on this ladder.";
+const PILOT_LADDER_LINE_DURATION_MS = 4_000;
 const SURFACE_COLORS: Readonly<Record<SurfaceKind, number>> = {
   ground: 0x334155,
   platform: 0x0f766e,
@@ -86,6 +91,7 @@ export class TutorialLabScene extends Phaser.Scene {
   private complete = false;
   private roomHud!: Phaser.GameObjects.Text;
   private statusHud!: Phaser.GameObjects.Text;
+  private speechBubble!: SpeechBubble;
   private transitionTween?: Phaser.Tweens.Tween;
   private totalSimulationSteps = 0;
   private totalRenderedFrames = 0;
@@ -148,6 +154,13 @@ export class TutorialLabScene extends Phaser.Scene {
       { width: pilotDefinition.width, height: pilotDefinition.height },
       () => [],
     );
+    this.room01RopeLadder.setTopReachedHandler((character) =>
+      this.showDialogue(
+        character,
+        PILOT_LADDER_LINE,
+        PILOT_LADDER_LINE_DURATION_MS,
+      ),
+    );
     this.room02RopeLadder = this.createRopeLadder(
       this.getRoom02WorldGeometry(),
       TUTORIAL_WORLD_WIDTH,
@@ -167,10 +180,19 @@ export class TutorialLabScene extends Phaser.Scene {
     this.seedRopeLadder();
 
     this.createHud();
+    this.speechBubble = new SpeechBubble(this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      this.speechBubble.destroy(),
+    );
     this.setCameraToRoom(0);
+    this.showDialogue(
+      this.pilot,
+      PILOT_OPENING_LINE,
+      PILOT_OPENING_LINE_DURATION_MS,
+    );
   }
 
-  public override update(): void {
+  public override update(_time: number, delta: number): void {
     if (this.roomInput.readIntent().resetPressed) {
       if (this.roomIndex === 0) this.resetTutorial();
       else this.resetCurrentRoom();
@@ -211,6 +233,7 @@ export class TutorialLabScene extends Phaser.Scene {
       .forEach((character) =>
         character.render(this.fixedStepClock.getInterpolationAlpha()),
       );
+    this.speechBubble.update(delta);
     this.ropeLadder.render(activeCharacter);
 
     const debugState = activeCharacter.getDebugState();
@@ -785,6 +808,7 @@ export class TutorialLabScene extends Phaser.Scene {
       return;
     }
 
+    this.speechBubble.clear();
     this.transitioning = true;
     this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
     this.keyboardInput.reset();
@@ -864,6 +888,7 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private resetCurrentRoom(): void {
+    this.speechBubble.clear();
     if (this.roomIndex === 0) {
       this.room01RopeLadder.reset();
       this.ropeLadder = this.room01RopeLadder;
@@ -916,6 +941,7 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private resetTutorial(): void {
+    this.speechBubble.clear();
     this.transitionTween?.stop();
     this.transitionTween = undefined;
     this.roomIndex = 0;
@@ -950,5 +976,18 @@ export class TutorialLabScene extends Phaser.Scene {
     this.seedRopeLadder();
     this.setCameraToRoom(0);
     this.updateHud();
+    this.showDialogue(
+      this.pilot,
+      PILOT_OPENING_LINE,
+      PILOT_OPENING_LINE_DURATION_MS,
+    );
+  }
+
+  private showDialogue(
+    speaker: PlayerCharacter,
+    message: string,
+    durationMilliseconds: number,
+  ): void {
+    this.speechBubble.show(speaker.visualObject, message, durationMilliseconds);
   }
 }
