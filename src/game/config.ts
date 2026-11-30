@@ -1,9 +1,5 @@
 import Phaser from 'phaser';
 
-import { BootScene } from './scenes/BootScene';
-import { TestRoomScene } from './scenes/TestRoomScene';
-import { TutorialLabScene } from './scenes/TutorialLabScene';
-
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
@@ -23,5 +19,4 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, TestRoomScene, TutorialLabScene],
 };
