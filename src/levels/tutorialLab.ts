@@ -1,4 +1,6 @@
-export const TUTORIAL_LAB_ID = 'tutorial-lab';
+import { TUTORIAL_LAB_ID } from './LevelIds';
+
+export { TUTORIAL_LAB_ID };
 export const TUTORIAL_LAB_NAME = 'Tutorial · Rooms 0-1 to 0-3';
 
 export const TUTORIAL_ROOM_WIDTH = 3_840;

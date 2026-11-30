@@ -262,6 +262,23 @@ Movement feel requires structured manual testing. Record configuration, browser,
 
 The production artifact should be static. Vite's base path must support the selected host and repository subpath. Deployment should run type checks, tests, and a production build before publishing. GitHub Pages is the leading early option, but no host is committed yet.
 
+## Production bundle boundaries
+
+The browser entry handles URL routing and loads the lab menu or selected game
+through dynamic imports. The menu must not load Phaser. Tutorial, movement-test,
+and Verdant Ruins startup paths load their own scene entry modules, while Vite
+places Phaser in a shared `phaser-runtime` chunk that gameplay paths load on
+demand. Keep new scenes and substantial features behind these boundaries where
+practical so unrelated code does not accumulate in the initial page load.
+
+With Vite 7.3.8 and Phaser 3.90.0, the current production build emits an
+approximately 1,208 kB minified Phaser runtime chunk (332 kB gzip). It remains
+above Vite's default 500 kB warning threshold, but is isolated from the menu;
+the app entry is about 16 kB minified (3.6 kB gzip), and other scene chunks are
+below 80 kB minified. Keep the warning enabled: future application code should
+be split before increasing the limit, and Phaser upgrades should be checked
+against this measured baseline.
+
 ## Architectural decisions and open questions
 
 ### Current direction

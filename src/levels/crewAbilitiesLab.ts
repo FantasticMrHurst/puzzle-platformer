@@ -1,8 +1,9 @@
 import type { PushableBlockData } from './LevelSchema';
 import type { PlugOutletOptions } from '../environment/TinkererPlugPuzzle';
 import type { PowerSignLayout } from '../rendering/PowerMarkings';
+import { CREW_ABILITIES_LAB_ID } from './LevelIds';
 
-export const CREW_ABILITIES_LAB_ID = 'crew-abilities-lab';
+export { CREW_ABILITIES_LAB_ID };
 
 export const CREW_ABILITIES_LAYOUT = {
   camera: { lookAbovePx: 180, verticalDeadzonePx: 48 },
