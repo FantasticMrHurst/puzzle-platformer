@@ -1,6 +1,7 @@
 import manifest from '../assets/verdant-ruins/manifest.json';
+import { VERDANT_RUINS_ID } from './LevelIds';
 
-export const VERDANT_RUINS_ID = 'verdant-ruins';
+export { VERDANT_RUINS_ID };
 export const VERDANT_RUINS_NAME = 'Forest of the Verdant Ruins';
 export const TILE_SIZE = manifest.logical_tile_size;
 export const VIEW_WIDTH = TILE_SIZE * 18;

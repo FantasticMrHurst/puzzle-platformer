@@ -1,7 +1,8 @@
 import crewAbilitiesLab from './data/crew-abilities-lab.json';
 import type { StaticGeometryData } from './LevelSchema';
+import { TUTORIAL_LAB_ID } from './LevelIds';
 
-export const TUTORIAL_LAB_ID = 'tutorial-lab';
+export { TUTORIAL_LAB_ID };
 export const TUTORIAL_LAB_NAME = 'Tutorial · Rooms 0-1 to 0-3';
 
 export const TUTORIAL_ROOM_WIDTH = 3_840;
