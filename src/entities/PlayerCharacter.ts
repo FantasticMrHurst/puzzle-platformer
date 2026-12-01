@@ -49,6 +49,7 @@ export class PlayerCharacter {
   private currentPosition: Position;
   private braced = false;
   private climbing = false;
+  private active = false;
   private facingDirection: -1 | 1 = 1;
 
   public constructor(
@@ -205,6 +206,7 @@ export class PlayerCharacter {
   }
 
   public setActive(active: boolean): void {
+    this.active = active;
     this.labelObject.setText(
       `${active ? '▼ ' : ''}${this.definition.label}${
         this.braced ? ' · BRACED' : ''
@@ -217,6 +219,16 @@ export class PlayerCharacter {
       active ? 5 : 2,
       this.definition.strokeColor,
     );
+  }
+
+  public setVisible(visible: boolean): void {
+    this.visualObject.setVisible(visible && this.posePreview === undefined);
+    this.posePreview?.setVisible(visible);
+    this.labelObject.setVisible(visible && this.active);
+  }
+
+  public setFallPose(active: boolean): void {
+    this.posePreview?.setFallPose(active);
   }
 
   public getMovementProfileName(): string {

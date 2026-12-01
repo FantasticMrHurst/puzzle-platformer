@@ -23,6 +23,12 @@ import {
   TUTORIAL_ROOM_02_BRUTE_SPAWN_X,
   TUTORIAL_ROOM_02_EXIT,
   TUTORIAL_ROOM_01_EXIT,
+  TUTORIAL_ROOM_03_HANDOFF_Y,
+  TUTORIAL_ROOM_03_LAB_OFFSET_X,
+  TUTORIAL_ROOM_03_LAB_OFFSET_Y,
+  TUTORIAL_ROOM_03_X,
+  TUTORIAL_ROOM_03_CONTINUATION_WALL,
+  TUTORIAL_ROOM_03_PULLEY_PLATFORM,
   TUTORIAL_ROOM_FLOOR_Y,
   TUTORIAL_ROOM_CREW_SPAWN_X,
   TUTORIAL_ROOM_HEIGHT,
@@ -49,10 +55,15 @@ import type { StaticGeometryData, SurfaceKind } from '../../levels/LevelSchema';
 import { FixedStepClock, GAMEPLAY_STEP_SECONDS } from '../FixedStepClock';
 import { publishTestState } from '../TestProbe';
 import { SpeechBubble } from '../../ui/SpeechBubble';
+import crewAbilitiesLab from '../../levels/data/crew-abilities-lab.json';
+import {
+  TUTORIAL_ROOM_021_EXIT,
+  TUTORIAL_ROOM_021_FALL_TRIGGER_Y,
+  TUTORIAL_ROOM_021_START_Y,
+  TUTORIAL_ROOM_021_TERRAIN,
+} from '../../levels/tutorialRoom021';
 
 const ROOM_TOP = 64;
-const EXIT_WIDTH = 180;
-const EXIT_HEIGHT = 150;
 const PILOT_OPENING_LINE = "I can't believe I survived that.";
 const PILOT_OPENING_LINE_DURATION_MS = 4_000;
 const PILOT_LADDER_LINE = "I don't see anybody's name on this ladder.";
@@ -68,6 +79,7 @@ export class TutorialLabScene extends Phaser.Scene {
   private staticGeometry!: Phaser.Physics.Arcade.StaticGroup;
   private pilot!: PlayerCharacter;
   private brute?: PlayerCharacter;
+  private tinkerer?: PlayerCharacter;
   private roster!: CharacterRoster<PlayerCharacter>;
   private keyboardInput!: KeyboardInput;
   private abilityInput!: KeyboardAbilityInput;
@@ -89,6 +101,9 @@ export class TutorialLabScene extends Phaser.Scene {
   private roomIndex = 0;
   private transitioning = false;
   private complete = false;
+  private fallSequenceActive = false;
+  private room03TransitionStarted = false;
+  private room021DropFloor?: Phaser.GameObjects.Rectangle;
   private roomHud!: Phaser.GameObjects.Text;
   private statusHud!: Phaser.GameObjects.Text;
   private speechBubble!: SpeechBubble;
@@ -108,6 +123,9 @@ export class TutorialLabScene extends Phaser.Scene {
     this.roomIndex = 0;
     this.transitioning = false;
     this.complete = false;
+    this.fallSequenceActive = false;
+    this.room03TransitionStarted = false;
+    this.room021DropFloor = undefined;
     this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
     this.pendingClimbAxis = 0;
     this.abilityPressed = false;
@@ -204,6 +222,12 @@ export class TutorialLabScene extends Phaser.Scene {
       this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
       this.pendingClimbAxis = 0;
       this.abilityHeld = false;
+      this.abilityPressed = false;
+    } else if (this.fallSequenceActive) {
+      this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
+      this.pendingClimbAxis = 0;
+      this.abilityHeld = false;
+      this.abilityPressed = false;
     } else {
       this.pendingIntent = {
         moveX: sampledIntent.moveX,
@@ -236,6 +260,20 @@ export class TutorialLabScene extends Phaser.Scene {
     this.speechBubble.update(delta);
     this.ropeLadder.render(activeCharacter);
 
+    if (
+      this.fallSequenceActive &&
+      !this.room03TransitionStarted &&
+      this.roster
+        .getMembers()
+        .every(
+          (character) =>
+            character.getDebugState().position.y >=
+            TUTORIAL_ROOM_021_FALL_TRIGGER_Y,
+        )
+    ) {
+      this.beginRoom03Transition();
+    }
+
     const debugState = activeCharacter.getDebugState();
     const room = TUTORIAL_ROOMS[this.roomIndex]!;
     this.exitArrivedCount = this.getExitArrivedCount();
@@ -245,7 +283,7 @@ export class TutorialLabScene extends Phaser.Scene {
       this.exitArrivedCount < this.getExitRequiredCount()
     ) {
       this.statusHud.setText(
-        `EXIT · ${this.exitArrivedCount}/${this.getExitRequiredCount()} CREW · BRING THE OTHER CHARACTER`,
+        `EXIT · ${this.exitArrivedCount}/${this.getExitRequiredCount()} CREW · BRING THE REST`,
       );
     }
     publishTestState({
@@ -298,12 +336,15 @@ export class TutorialLabScene extends Phaser.Scene {
 
     if (
       !this.transitioning &&
+      !this.fallSequenceActive &&
       !this.complete &&
       this.exitArrivedCount === this.getExitRequiredCount()
     ) {
-      this.advanceRoom();
+      if (this.roomIndex === 2) this.beginRoom021FallSequence();
+      else this.advanceRoom();
     }
     if (
+      !this.fallSequenceActive &&
       this.roster
         .getMembers()
         .some((character) => character.isBelow(TUTORIAL_ROOM_HEIGHT + 80))
@@ -493,13 +534,55 @@ export class TutorialLabScene extends Phaser.Scene {
     } else {
       const body = this.brute.physicsObject.body;
       if (body instanceof Phaser.Physics.Arcade.Body) body.enable = true;
-      this.brute.visualObject.setVisible(true);
+      this.brute.setVisible(true);
       this.brute.reset(
         roomX + TUTORIAL_ROOM_02_BRUTE_SPAWN_X,
         TUTORIAL_ROOM_02_START_Y - getCharacterDefinition('brute').height / 2,
       );
     }
     this.roster = new CharacterRoster([this.pilot, this.brute]);
+    this.applyActiveSelection();
+  }
+
+  private prepareRoom021Crew(roomX: number): void {
+    if (this.brute === undefined) {
+      throw new Error('Brute must join the roster before room 0-2.1');
+    }
+    const tinkererDefinition = getCharacterDefinition('tinkerer');
+    if (this.tinkerer === undefined) {
+      this.tinkerer = new PlayerCharacter(
+        this,
+        'tinkerer',
+        roomX + 432,
+        TUTORIAL_ROOM_021_START_Y - tinkererDefinition.height / 2,
+        tinkererDefinition,
+      );
+      this.physics.add.collider(
+        this.tinkerer.physicsObject,
+        this.staticGeometry,
+      );
+      this.addCharacterMechanicColliders(this.tinkerer);
+    } else {
+      const body = this.tinkerer.physicsObject.body;
+      if (body instanceof Phaser.Physics.Arcade.Body) body.enable = true;
+      this.tinkerer.setVisible(true);
+      this.tinkerer.reset(
+        roomX + 432,
+        TUTORIAL_ROOM_021_START_Y - tinkererDefinition.height / 2,
+      );
+    }
+    this.pilot.reset(
+      roomX + TUTORIAL_ROOM_SPAWN_X,
+      TUTORIAL_ROOM_021_START_Y - getCharacterDefinition('pilot').height / 2,
+    );
+    if (this.brute !== undefined) {
+      this.brute.reset(
+        roomX + TUTORIAL_ROOM_02_BRUTE_SPAWN_X,
+        TUTORIAL_ROOM_021_START_Y - getCharacterDefinition('brute').height / 2,
+      );
+    }
+    this.roster = new CharacterRoster([this.pilot, this.brute, this.tinkerer]);
+    this.roster.selectSlot(0);
     this.applyActiveSelection();
   }
 
@@ -517,7 +600,7 @@ export class TutorialLabScene extends Phaser.Scene {
         .setDepth(3);
       this.add
         .text(
-          room.x + TUTORIAL_ROOM_WIDTH / 2,
+          room.x + room.width / 2,
           ROOM_TOP + 44,
           `TUTORIAL · ${index + 1} / ${TUTORIAL_ROOMS.length}`,
           {
@@ -538,17 +621,18 @@ export class TutorialLabScene extends Phaser.Scene {
         for (const geometry of TUTORIAL_ROOM_02_TERRAIN) {
           this.createStaticGeometry({ ...geometry, x: room.x + geometry.x });
         }
-      } else {
-        this.createStaticGeometry({
-          id: `room-${room.id}-safe-floor`,
-          x: room.x,
-          y: TUTORIAL_ROOM_FLOOR_Y,
-          width: TUTORIAL_ROOM_WIDTH,
-          height: TUTORIAL_ROOM_HEIGHT - TUTORIAL_ROOM_FLOOR_Y,
-          surface: 'ground',
-        });
+      } else if (index === 2) {
+        for (const geometry of TUTORIAL_ROOM_021_TERRAIN) {
+          const rectangle = this.createStaticGeometry({
+            ...geometry,
+            x: room.x + geometry.x,
+          });
+          if (geometry.id === 'room-021-drop-floor') {
+            this.room021DropFloor = rectangle;
+          }
+        }
       }
-      if (index !== 1) {
+      if (index === 0) {
         this.createStaticRectangle(
           room.x + TUTORIAL_ROOM_WIDTH / 2,
           ROOM_TOP + 8,
@@ -562,7 +646,7 @@ export class TutorialLabScene extends Phaser.Scene {
           TUTORIAL_ROOM_FLOOR_Y - ROOM_TOP,
         );
         this.createStaticRectangle(
-          room.x + TUTORIAL_ROOM_WIDTH - 8,
+          room.x + room.width - 8,
           (ROOM_TOP + TUTORIAL_ROOM_FLOOR_Y) / 2,
           16,
           TUTORIAL_ROOM_FLOOR_Y - ROOM_TOP,
@@ -574,12 +658,7 @@ export class TutorialLabScene extends Phaser.Scene {
           ? TUTORIAL_ROOM_01_EXIT
           : index === 1
             ? TUTORIAL_ROOM_02_EXIT
-            : {
-                x: TUTORIAL_ROOM_WIDTH - EXIT_WIDTH - 24,
-                y: TUTORIAL_ROOM_FLOOR_Y - EXIT_HEIGHT,
-                width: EXIT_WIDTH,
-                height: EXIT_HEIGHT,
-              };
+            : TUTORIAL_ROOM_021_EXIT;
       const exitX = room.x + exit.x;
       const exitGraphics = this.add.graphics().setDepth(2);
       exitGraphics
@@ -597,6 +676,56 @@ export class TutorialLabScene extends Phaser.Scene {
         .setOrigin(0.5, 0)
         .setDepth(3);
     }
+    this.createRoom03Preview();
+  }
+
+  private createRoom03Preview(): void {
+    for (const geometry of [
+      ...crewAbilitiesLab.staticGeometry,
+      TUTORIAL_ROOM_03_CONTINUATION_WALL,
+      TUTORIAL_ROOM_03_PULLEY_PLATFORM,
+    ]) {
+      this.createStaticGeometry({
+        ...geometry,
+        x: TUTORIAL_ROOM_03_X + geometry.x,
+        y: TUTORIAL_ROOM_03_LAB_OFFSET_Y + geometry.y,
+        surface: geometry.surface as SurfaceKind,
+      });
+    }
+    this.add
+      .text(
+        TUTORIAL_ROOM_03_X + 76,
+        TUTORIAL_ROOM_03_LAB_OFFSET_Y + ROOM_TOP + 54,
+        'ROOM 0-3 · CREW ABILITIES LAB',
+        {
+          color: '#e2e8f0',
+          fontFamily: 'ui-monospace, monospace',
+          fontSize: '24px',
+          fontStyle: 'bold',
+          backgroundColor: '#080b16cc',
+          padding: { x: 12, y: 8 },
+        },
+      )
+      .setDepth(3);
+    const exit = crewAbilitiesLab.exit;
+    const exitX = TUTORIAL_ROOM_03_X + exit.x;
+    const exitY = TUTORIAL_ROOM_03_LAB_OFFSET_Y + exit.y;
+    this.add
+      .graphics()
+      .setDepth(2)
+      .lineStyle(4, 0xfbbf24, 1)
+      .strokeRect(exitX, exitY, exit.width, exit.height);
+    this.add
+      .text(exitX + exit.width / 2, exitY + 12, 'EXIT', {
+        color: '#f8fafc',
+        fontFamily: 'ui-monospace, monospace',
+        fontSize: '16px',
+        fontStyle: 'bold',
+        backgroundColor: '#080b16cc',
+        padding: { x: 8, y: 4 },
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(3);
   }
 
   private createStaticRectangle(
@@ -610,7 +739,9 @@ export class TutorialLabScene extends Phaser.Scene {
     this.staticGeometry.add(rectangle);
   }
 
-  private createStaticGeometry(geometry: StaticGeometryData): void {
+  private createStaticGeometry(
+    geometry: StaticGeometryData,
+  ): Phaser.GameObjects.Rectangle {
     const rectangle = this.add.rectangle(
       geometry.x + geometry.width / 2,
       geometry.y + geometry.height / 2,
@@ -631,6 +762,7 @@ export class TutorialLabScene extends Phaser.Scene {
         })
         .setDepth(1);
     }
+    return rectangle;
   }
 
   private createHud(): void {
@@ -686,7 +818,7 @@ export class TutorialLabScene extends Phaser.Scene {
         0.12,
         0.12,
         0,
-        -TUTORIAL_CAMERA_LOOK_ABOVE_PX,
+        TUTORIAL_CAMERA_LOOK_ABOVE_PX,
       );
     }
   }
@@ -763,12 +895,7 @@ export class TutorialLabScene extends Phaser.Scene {
         ? TUTORIAL_ROOM_01_EXIT
         : this.roomIndex === 1
           ? TUTORIAL_ROOM_02_EXIT
-          : {
-              x: TUTORIAL_ROOM_WIDTH - EXIT_WIDTH - 24,
-              y: TUTORIAL_ROOM_FLOOR_Y - EXIT_HEIGHT,
-              width: EXIT_WIDTH,
-              height: EXIT_HEIGHT,
-            };
+          : TUTORIAL_ROOM_021_EXIT;
     return new Phaser.Geom.Rectangle(
       room.x + exit.x,
       exit.y,
@@ -788,13 +915,64 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private getExitCharacters(): readonly PlayerCharacter[] {
-    return this.roomIndex === 1
+    return this.roomIndex >= 1
       ? this.roster.getMembers()
       : [this.roster.getActive()];
   }
 
   private getExitRequiredCount(): number {
     return this.getExitCharacters().length;
+  }
+
+  private beginRoom021FallSequence(): void {
+    if (this.room021DropFloor === undefined) {
+      throw new Error('Room 0-2.1 drop floor was not created');
+    }
+    this.fallSequenceActive = true;
+    this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
+    this.pendingClimbAxis = 0;
+    this.abilityPressed = false;
+    this.abilityHeld = false;
+    const room = TUTORIAL_ROOMS[2]!;
+    for (const character of this.roster.getMembers()) {
+      const spawn = crewAbilitiesLab.characters.find(
+        ({ id }) => id === character.id,
+      );
+      if (spawn === undefined) {
+        throw new Error(`Room 0-3 has no spawn for ${character.id}`);
+      }
+      character.reset(
+        room.x + TUTORIAL_ROOM_03_LAB_OFFSET_X + spawn.spawn.x,
+        TUTORIAL_ROOM_021_START_Y -
+          getCharacterDefinition(character.getArchetype()).height / 2,
+      );
+    }
+    this.room021DropFloor.setVisible(false);
+    if (
+      this.room021DropFloor.body instanceof Phaser.Physics.Arcade.StaticBody
+    ) {
+      this.room021DropFloor.body.enable = false;
+    }
+    this.statusHud.setText('THE FLOOR OPENS · CREW FALLING');
+  }
+
+  private beginRoom03Transition(): void {
+    this.room03TransitionStarted = true;
+    this.fallSequenceActive = false;
+    this.transitioning = true;
+    this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
+    this.keyboardInput.reset();
+    this.statusHud.setText('FALLING INTO ROOM 0-3…');
+    const room = TUTORIAL_ROOMS[2]!;
+    this.scene.start('test-room', {
+      tutorialRoom03: true,
+      offsetX: TUTORIAL_ROOM_03_LAB_OFFSET_X,
+      offsetY: TUTORIAL_ROOM_03_LAB_OFFSET_Y,
+      entryY: TUTORIAL_ROOM_03_HANDOFF_Y,
+      worldHeight: TUTORIAL_ROOM_HEIGHT,
+      cameraScrollX: this.cameras.main.scrollX - room.x,
+      cameraScrollY: this.cameras.main.scrollY,
+    });
   }
 
   private advanceRoom(): void {
@@ -804,7 +982,7 @@ export class TutorialLabScene extends Phaser.Scene {
     }
     if (this.roomIndex === TUTORIAL_ROOMS.length - 1) {
       this.complete = true;
-      this.statusHud.setText('ALL THREE ROOMS REACHED · PRESS R TO RESTART');
+      this.statusHud.setText('ALL TUTORIAL ROOMS REACHED · PRESS R TO RESTART');
       return;
     }
 
@@ -825,6 +1003,14 @@ export class TutorialLabScene extends Phaser.Scene {
       this.room02Weight.reset();
       this.room02PressurePlate.reset();
       this.room02Gate.update(false, this.roster.getMembers());
+    } else if (nextRoomIndex === 2) {
+      this.prepareRoom021Crew(nextRoom.x);
+      this.room021DropFloor?.setVisible(true);
+      if (
+        this.room021DropFloor?.body instanceof Phaser.Physics.Arcade.StaticBody
+      ) {
+        this.room021DropFloor.body.enable = true;
+      }
     } else {
       this.pilot.reset(
         nextRoom.x + TUTORIAL_ROOM_SPAWN_X,
@@ -863,15 +1049,21 @@ export class TutorialLabScene extends Phaser.Scene {
     const room = TUTORIAL_ROOMS[roomIndex]!;
     const camera = this.cameras.main;
     camera.stopFollow();
-    camera.setBounds(room.x, 0, TUTORIAL_ROOM_WIDTH, TUTORIAL_ROOM_HEIGHT);
-    camera.setScroll(room.x, 0);
+    camera.setBounds(room.x, 0, room.width, TUTORIAL_ROOM_HEIGHT);
+    const activeCharacter = this.roster.getActive();
+    camera.setScroll(
+      room.x,
+      activeCharacter.visualObject.y -
+        camera.height / 2 -
+        TUTORIAL_CAMERA_LOOK_ABOVE_PX,
+    );
     camera.startFollow(
-      this.roster.getActive().visualObject,
+      activeCharacter.visualObject,
       true,
       0.12,
       0.12,
       0,
-      -TUTORIAL_CAMERA_LOOK_ABOVE_PX,
+      TUTORIAL_CAMERA_LOOK_ABOVE_PX,
     );
   }
 
@@ -883,12 +1075,17 @@ export class TutorialLabScene extends Phaser.Scene {
         ? 'PILOT · Move A/D or ←/→ · Jump W/↑/Space · Climb W/S · F stow rope · Reset R'
         : this.roomIndex === 1
           ? '1/2 SWITCH · PILOT F ROPE · BRUTE F SMASH / PUSH · MOVE A/D · JUMP W/↑/SPACE · W/S CLIMB · R RESET'
-          : 'CREW · 1 PILOT · 2 BRUTE · Move A/D · Jump W/↑/Space · Switch 1/2 or Q/E · R reset',
+          : 'CREW · 1 PILOT · 2 BRUTE · 3 TINKERER · Move A/D · Jump W/↑/Space · Switch 1–3 or Q/E · R reset',
     );
   }
 
   private resetCurrentRoom(): void {
     this.speechBubble.clear();
+    this.transitionTween?.stop();
+    this.transitionTween = undefined;
+    this.transitioning = false;
+    this.fallSequenceActive = false;
+    this.room03TransitionStarted = false;
     if (this.roomIndex === 0) {
       this.room01RopeLadder.reset();
       this.ropeLadder = this.room01RopeLadder;
@@ -914,6 +1111,29 @@ export class TutorialLabScene extends Phaser.Scene {
         room.x + TUTORIAL_ROOM_02_BRUTE_SPAWN_X,
         TUTORIAL_ROOM_02_START_Y - bruteDefinition.height / 2,
       );
+      this.roster.selectSlot(0);
+      this.applyActiveSelection();
+    } else if (this.roomIndex === 2) {
+      const room = TUTORIAL_ROOMS[2]!;
+      const startPositions: Readonly<Record<string, number>> = {
+        pilot: TUTORIAL_ROOM_SPAWN_X,
+        brute: TUTORIAL_ROOM_02_BRUTE_SPAWN_X,
+        tinkerer: 432,
+      };
+      this.room021DropFloor?.setVisible(true);
+      if (
+        this.room021DropFloor?.body instanceof Phaser.Physics.Arcade.StaticBody
+      ) {
+        this.room021DropFloor.body.enable = true;
+      }
+      this.roster.getMembers().forEach((character) => {
+        const archetype = character.getArchetype();
+        const definition = getCharacterDefinition(archetype);
+        character.reset(
+          room.x + (startPositions[archetype] ?? TUTORIAL_ROOM_SPAWN_X),
+          TUTORIAL_ROOM_021_START_Y - definition.height / 2,
+        );
+      });
       this.roster.selectSlot(0);
       this.applyActiveSelection();
     } else {
@@ -947,6 +1167,8 @@ export class TutorialLabScene extends Phaser.Scene {
     this.roomIndex = 0;
     this.transitioning = false;
     this.complete = false;
+    this.fallSequenceActive = false;
+    this.room03TransitionStarted = false;
     this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
     this.pendingClimbAxis = 0;
     this.abilityPressed = false;
@@ -959,12 +1181,21 @@ export class TutorialLabScene extends Phaser.Scene {
     if (this.brute !== undefined) {
       const body = this.brute.physicsObject.body;
       if (body instanceof Phaser.Physics.Arcade.Body) body.enable = false;
-      this.brute.visualObject.setVisible(false);
+      this.brute.setVisible(false);
       this.brute.reset(TUTORIAL_WORLD_WIDTH + 500, TUTORIAL_ROOM_HEIGHT + 500);
       if (body instanceof Phaser.Physics.Arcade.Body) body.enable = false;
-      this.roster = new CharacterRoster([this.pilot]);
-      this.brute = undefined;
     }
+    if (this.tinkerer !== undefined) {
+      const body = this.tinkerer.physicsObject.body;
+      if (body instanceof Phaser.Physics.Arcade.Body) body.enable = false;
+      this.tinkerer.setVisible(false);
+      this.tinkerer.reset(
+        TUTORIAL_WORLD_WIDTH + 500,
+        TUTORIAL_ROOM_HEIGHT + 500,
+      );
+      if (body instanceof Phaser.Physics.Arcade.Body) body.enable = false;
+    }
+    this.roster = new CharacterRoster([this.pilot]);
     this.room02BreakableFloor.reset();
     this.room02Weight.reset();
     this.room02PressurePlate.reset();
@@ -973,6 +1204,12 @@ export class TutorialLabScene extends Phaser.Scene {
       TUTORIAL_ROOM_SPAWN_X,
       TUTORIAL_ROOM_FLOOR_Y - getCharacterDefinition('pilot').height / 2,
     );
+    this.room021DropFloor?.setVisible(true);
+    if (
+      this.room021DropFloor?.body instanceof Phaser.Physics.Arcade.StaticBody
+    ) {
+      this.room021DropFloor.body.enable = true;
+    }
     this.seedRopeLadder();
     this.setCameraToRoom(0);
     this.updateHud();

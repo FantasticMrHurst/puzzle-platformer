@@ -50,6 +50,7 @@ export class TinkererArt {
   private movementFlipped = false;
   private carrySide: -1 | 1 | null = null;
   private reachSeconds = 0;
+  private forceFallPose = false;
 
   public static preload(scene: Phaser.Scene): void {
     scene.load.atlas(TEXTURE_KEY, atlasImage, atlasData);
@@ -71,6 +72,15 @@ export class TinkererArt {
     result: MovementResult,
     { moveX }: { readonly moveX: number },
   ): void {
+    if (this.forceFallPose && !contacts.grounded) {
+      this.setPose('jump_fall');
+      return;
+    }
+    if (this.forceFallPose) {
+      this.forceFallPose = false;
+      this.airborneSeconds = Math.max(this.airborneSeconds, LAND_SECONDS);
+    }
+
     const speed = Math.abs(velocity.x);
     if (speed > IDLE_SPEED) {
       this.movementFlipped = velocity.x < 0;
@@ -118,6 +128,15 @@ export class TinkererArt {
     this.sprite.setDepth(depth);
   }
 
+  public setVisible(visible: boolean): void {
+    this.sprite.setVisible(visible);
+  }
+
+  public setFallPose(active: boolean): void {
+    this.forceFallPose = active;
+    if (active) this.setPose('jump_fall');
+  }
+
   public setPlugCarry(side: -1 | 1 | null): void {
     if (side !== null && this.carrySide === null) {
       this.reachSeconds = PICKUP_REACH_SECONDS;
@@ -136,6 +155,7 @@ export class TinkererArt {
   }
 
   public reset(): void {
+    this.forceFallPose = false;
     this.idleSeconds = 0;
     this.runDistance = 0;
     this.airborneSeconds = 0;
