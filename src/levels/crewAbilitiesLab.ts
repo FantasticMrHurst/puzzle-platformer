@@ -7,6 +7,8 @@ export const CREW_ABILITIES_LAB_ID = 'crew-abilities-lab';
 export const CREW_ABILITIES_LAYOUT = {
   camera: { lookAbovePx: 180, verticalDeadzonePx: 48 },
   barrier: { x: 800, y: 240, width: 84, height: 26 },
+  pulleyBarrel: { x: 840, y: 520, width: 80, height: 80 },
+  pulleyWheel: { x: 1_210, y: 320, radius: 16, mountX: 1_210, mountY: 300 },
   secretAlcove: {
     wall: { x: 1754, y: 800, width: 26, height: 180 },
     room: { x: 1530, y: 800, width: 250, height: 180 },
@@ -20,6 +22,17 @@ export const CREW_ABILITIES_LAYOUT = {
     height: 55,
     requiredArchetype: 'brute',
     channel: 'floor-broken',
+    maxPushX: 1118,
+    pushSpeed: 300,
+  } satisfies PushableBlockData,
+  tutorialCounterweight: {
+    id: 'tutorial-pulley-counterweight',
+    x: 1_194,
+    y: 410,
+    width: 64,
+    height: 55,
+    requiredArchetype: 'brute',
+    channel: 'pulley-released',
     maxPushX: 1118,
     pushSpeed: 300,
   } satisfies PushableBlockData,

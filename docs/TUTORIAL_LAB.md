@@ -1,8 +1,11 @@
 # Tutorial room transition lab
 
-The tutorial prototype has three connected rooms labeled 0-1, 0-2, and 0-3.
-Each room is 3840 × 1440. The active room stays within the camera bounds until
-the required crew reach its exit, which starts a camera pan to the next room.
+The tutorial prototype progresses through 0-1, 0-2, 0-2.1, then 0-3. Rooms
+0-1 and 0-2 use 3840 px wide tutorial spaces; transition room 0-2.1 is a
+2048 px straight corridor with a shaft at its exit. Rooms 0-1 and 0-2 use a
+camera pan at their exits. At the end of 0-2.1, the camera follows the crew
+down through the shaft into 0-3. Room 0-3 reuses the Crew Abilities Lab scene
+and its authored layout and mechanics, positioned below the shaft.
 
 ## Room 0-1 blockout
 
@@ -80,3 +83,43 @@ vertical complexity comes from the raised route within the enclosed space.
 The platform reach and spike reset are hypotheses until play-tested, as is
 whether the continuous pit offers an unintended route around the door before
 it opens.
+
+## Room 0-2.1 transition blockout
+
+Room 0-2.1 is a short, straight corridor at the same start elevation as 0-2.
+It has no traversal obstacles. The exit is centered over a 448 px covered
+shaft, with enough room for Pilot, Brute, and Tinkerer to stand together.
+Entering this room adds the fully animated Tinkerer to the party. The roster
+persists through resets in this room and into 0-3; restarting the whole
+tutorial returns the party to Pilot and Brute until 0-2.1 is entered again.
+
+All three characters must overlap the exit before the cover disappears. They
+are aligned with the lab's authored start positions, then fall through the
+walled shaft using their normal airborne animations. The camera follows the
+fall continuously. The lab's main deck sits below the shaft; the scene handoff
+preserves the camera position and crew coordinates so they continue falling
+into the lab and land at its start positions without a camera pan or reset.
+
+## Room 0-3 base
+
+Room 0-3 loads the existing Crew Abilities Lab data and gameplay systems as the
+tutorial's final room. It provides Pilot's rope and wall traversal, Brute's
+smashable pulley release and counterweight puzzle, and Tinker's plug powered
+lift. The room continues below 0-2.1 without a second roof, leaving open vertical
+space above the arriving crew. Keep the left boundary and door pillar; the
+door pillar still rises to the top of the room. In the Brute puzzle, a crushable
+barrel sits on the first platform between the arriving crew and the pressure
+plate, just beyond the landing-side wall. A fixed pulley hangs suspended in the
+air near the pressure plate, with the weight on the rope's right end. Smashing
+the barrel releases the rope and lets the weight fall under gravity onto the
+deck close to, but not centered on, the pressure plate. Brute must grip and move
+the weight onto the plate. The weight can be pushed or pulled across the room's
+connected floors; it is not dropped onto the plate or snapped to a limited travel
+range. The rest of the lab's routes and mechanisms are preserved.
+The layout is offset beneath the 0-2.1 shaft, with the main deck aligned to the
+crew's fall. The scene handoff translates the lab geometry and mechanisms while
+preserving the camera scroll; its normal floor positions remain the restart
+checkpoints. Reusing the existing scene keeps tutorial mechanics aligned with
+the lab implementation while the room receives its tutorial label. Its
+challenge pacing and geometry remain open to a dedicated playtest and future
+revision.

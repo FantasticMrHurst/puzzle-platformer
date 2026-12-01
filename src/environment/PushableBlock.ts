@@ -12,6 +12,8 @@ export class PushableBlock {
 
   private readonly body: Phaser.Physics.Arcade.Body;
   private readonly statusText: Phaser.GameObjects.Text;
+  private readonly minPushX: number;
+  private readonly maxPushX: number;
   private grippedCharacterId: string | null = null;
   private gripSide: GripSide | null = null;
   private falling = false;
@@ -19,16 +21,20 @@ export class PushableBlock {
   public constructor(
     scene: Phaser.Scene,
     public readonly data: PushableBlockData,
+    horizontalLimits?: { readonly minX: number; readonly maxX: number },
   ) {
+    this.minPushX = horizontalLimits?.minX ?? data.x;
+    this.maxPushX = horizontalLimits?.maxX ?? data.maxPushX;
+    const isCounterweight = data.id === 'tutorial-pulley-counterweight';
     this.physicsObject = scene.add
       .rectangle(
         data.x + data.width / 2,
         data.y + data.height / 2,
         data.width,
         data.height,
-        0x64748b,
+        isCounterweight ? 0x8a5a22 : 0x64748b,
       )
-      .setStrokeStyle(3, 0xe2e8f0)
+      .setStrokeStyle(3, isCounterweight ? 0xfbbf24 : 0xe2e8f0)
       .setDepth(4);
     scene.physics.add.existing(this.physicsObject);
 
@@ -42,12 +48,17 @@ export class PushableBlock {
     this.body.setMaxVelocity(data.pushSpeed, 0);
 
     this.statusText = scene.add
-      .text(data.x + data.width / 2, data.y + data.height / 2, 'LOCKED', {
-        color: '#f8fafc',
-        fontFamily: 'ui-monospace, monospace',
-        fontSize: '12px',
-        fontStyle: 'bold',
-      })
+      .text(
+        data.x + data.width / 2,
+        data.y + data.height / 2,
+        isCounterweight ? 'WEIGHT · HELD' : 'LOCKED',
+        {
+          color: '#f8fafc',
+          fontFamily: 'ui-monospace, monospace',
+          fontSize: '12px',
+          fontStyle: 'bold',
+        },
+      )
       .setOrigin(0.5)
       .setDepth(6);
   }
@@ -90,8 +101,8 @@ export class PushableBlock {
       );
 
       if (
-        (blockVelocityX < 0 && this.getLeft() <= this.data.x) ||
-        (blockVelocityX > 0 && this.getLeft() >= this.data.maxPushX)
+        (blockVelocityX < 0 && this.getLeft() <= this.minPushX) ||
+        (blockVelocityX > 0 && this.getLeft() >= this.maxPushX)
       ) {
         blockVelocityX = 0;
       }
@@ -101,10 +112,22 @@ export class PushableBlock {
 
     const gripped = this.grippedCharacterId !== null;
     this.physicsObject.setFillStyle(
-      gripped ? 0xfacc15 : signalActive ? 0xf97316 : 0x64748b,
+      gripped
+        ? 0xfacc15
+        : signalActive
+          ? 0xf97316
+          : this.data.id === 'tutorial-pulley-counterweight'
+            ? 0x8a5a22
+            : 0x64748b,
     );
     this.statusText.setText(
-      gripped ? 'GRIPPED ↔' : signalActive ? 'HOLD F' : 'LOCKED',
+      gripped
+        ? 'GRIPPED ↔'
+        : signalActive
+          ? 'HOLD F'
+          : this.data.id === 'tutorial-pulley-counterweight'
+            ? 'WEIGHT · HELD'
+            : 'LOCKED',
     );
   }
 
@@ -132,15 +155,12 @@ export class PushableBlock {
     if (this.falling && this.body.blocked.down) {
       this.stopFalling();
     }
-    if (this.getLeft() < this.data.x) {
-      this.body.reset(this.data.x + this.data.width / 2, this.body.center.y);
+    if (this.getLeft() < this.minPushX) {
+      this.body.reset(this.minPushX + this.data.width / 2, this.body.center.y);
       this.body.setVelocity(0, 0);
     }
-    if (this.getLeft() > this.data.maxPushX) {
-      this.body.reset(
-        this.data.maxPushX + this.data.width / 2,
-        this.body.center.y,
-      );
+    if (this.getLeft() > this.maxPushX) {
+      this.body.reset(this.maxPushX + this.data.width / 2, this.body.center.y);
       this.body.setVelocity(0, 0);
     }
     this.statusText.setPosition(this.physicsObject.x, this.physicsObject.y);
@@ -153,14 +173,21 @@ export class PushableBlock {
       this.data.y + this.data.height / 2,
     );
     this.body.setVelocity(0, 0);
-    this.physicsObject.setFillStyle(0x64748b);
+    this.physicsObject.setFillStyle(
+      this.data.id === 'tutorial-pulley-counterweight' ? 0x8a5a22 : 0x64748b,
+    );
     this.statusText.setPosition(this.physicsObject.x, this.physicsObject.y);
-    this.statusText.setText('LOCKED');
+    this.statusText.setText(
+      this.data.id === 'tutorial-pulley-counterweight'
+        ? 'WEIGHT · HELD'
+        : 'LOCKED',
+    );
     this.releaseGrip();
   }
 
   public drop(): void {
     this.falling = true;
+    this.body.setVelocityX(0);
     this.body.setImmovable(false).setAllowGravity(true);
     this.body.setMaxVelocity(this.data.pushSpeed, 1_000);
   }

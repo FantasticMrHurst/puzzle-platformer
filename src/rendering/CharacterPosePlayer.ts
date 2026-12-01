@@ -43,6 +43,7 @@ export class CharacterPosePlayer {
     readonly pose: RopeCastPose;
     readonly direction: -1 | 1;
   } | null = null;
+  private forceFallPose = false;
 
   public static create(
     scene: Phaser.Scene,
@@ -94,6 +95,15 @@ export class CharacterPosePlayer {
       this.facingRight = this.ropeCast.direction > 0;
       this.stop(this.art.rope[this.ropeCast.pose]);
       return;
+    }
+
+    if (this.forceFallPose && !contacts.grounded) {
+      this.stop(this.art.jump.fall);
+      return;
+    }
+    if (this.forceFallPose) {
+      this.forceFallPose = false;
+      this.airSeconds = Math.max(this.airSeconds, LANDING_SECONDS);
     }
 
     const speed = Math.abs(velocity.x);
@@ -210,6 +220,16 @@ export class CharacterPosePlayer {
     this.ropeGear?.setDepth(depth + 0.1);
   }
 
+  public setVisible(visible: boolean): void {
+    this.sprite.setVisible(visible);
+    this.ropeGear?.setVisible(visible);
+  }
+
+  public setFallPose(active: boolean): void {
+    this.forceFallPose = active;
+    if (active) this.stop(this.art.jump.fall);
+  }
+
   public setRopeEquipment(
     carrying: boolean,
     pose?: RopeCastPose,
@@ -225,6 +245,7 @@ export class CharacterPosePlayer {
   }
 
   public reset(): void {
+    this.forceFallPose = false;
     this.setRopeEquipment(true);
     this.facingRight = true;
     this.previousSpeed = 0;
