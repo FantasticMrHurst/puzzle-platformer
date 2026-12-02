@@ -228,11 +228,7 @@ export class TestRoomScene extends Phaser.Scene {
       if (this.tutorialRoom03) {
         this.smashablePulley = new SmashablePulley(
           this,
-          offsetRectangle(
-            { ...pulleyBarrel, x: 900 },
-            offset.x,
-            offset.y,
-          ),
+          offsetRectangle({ ...pulleyBarrel, x: 900 }, offset.x, offset.y),
           {
             ...pulleyWheel,
             x: 1_516 + offset.x,
@@ -291,9 +287,7 @@ export class TestRoomScene extends Phaser.Scene {
           x:
             sign.x +
             offset.x +
-            (this.tutorialRoom03
-              ? TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION
-              : 0),
+            (this.tutorialRoom03 ? TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION : 0),
           floorY: sign.floorY + offset.y,
         }),
       );
@@ -376,15 +370,12 @@ export class TestRoomScene extends Phaser.Scene {
         groundY ?? this.level.world.height,
         this.level.id === CREW_ABILITIES_LAB_ID &&
           plug.id === CREW_ABILITIES_LAYOUT.power.plugId
-          ? offsetPlugOutlets(
-              CREW_ABILITIES_LAYOUT.power.outlets,
-              {
-                ...this.getTutorialRoom03Offset(),
-                x:
-                  this.getTutorialRoom03Offset().x +
-                  TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
-              },
-            )
+          ? offsetPlugOutlets(CREW_ABILITIES_LAYOUT.power.outlets, {
+              ...this.getTutorialRoom03Offset(),
+              x:
+                this.getTutorialRoom03Offset().x +
+                TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+            })
           : undefined,
       );
     });
