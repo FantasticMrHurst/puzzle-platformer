@@ -25,6 +25,24 @@ interface PuzzlePlatformerTestState {
     readonly doorOpen?: boolean;
     readonly weightOnPlate?: boolean;
     readonly cameraBounds: { readonly x: number; readonly width: number };
+    readonly sectionId?: string;
+    readonly fallStarted?: boolean;
+    readonly landed?: boolean;
+    readonly worldHeight?: number;
+    readonly landingWalls?: readonly {
+      readonly id: string;
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+    }[];
+    readonly corridorGeometry?: readonly {
+      readonly id: string;
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+    }[];
   };
 }
 

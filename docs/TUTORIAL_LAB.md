@@ -1,11 +1,12 @@
 # Tutorial room transition lab
 
-The tutorial prototype progresses through 0-1, 0-2, 0-2.1, then 0-3. Rooms
-0-1 and 0-2 use 3840 px wide tutorial spaces; transition room 0-2.1 is a
-2048 px straight corridor with a shaft at its exit. Rooms 0-1 and 0-2 use a
-camera pan at their exits. At the end of 0-2.1, the camera follows the crew
-down through the shaft into 0-3. Room 0-3 reuses the Crew Abilities Lab scene
-and its authored layout and mechanics, positioned below the shaft.
+The tutorial progresses through 0-1, 0-2, 0-2.1, then 0-3. Rooms 0-1 and
+0-2 use 3840 px wide tutorial spaces; 0-2.1 is a 2048 px straight corridor
+with a shaft at its exit. Rooms 0-1 and 0-2 use a camera pan at their exits.
+The corridor and basement are now two labeled sections in one playable scene:
+after the 0-2 transition, the party enters 0-2.1, gathers at the shaft exit,
+and falls continuously into 0-3. Room 0-3 reuses the Crew Abilities Lab layout
+and mechanics below the corridor.
 
 ## Room 0-1 blockout
 
@@ -87,26 +88,42 @@ it opens.
 ## Room 0-2.1 transition blockout
 
 Room 0-2.1 is a short, straight corridor at the same start elevation as 0-2.
-It has no traversal obstacles. The exit is centered over a 448 px covered
-shaft, with enough room for Pilot, Brute, and Tinkerer to stand together.
+It has no traversal obstacles. The exit is centered over the covered drop and
+keeps the whole crew inside the 288 px opening between 0-3's original pillars.
 Entering this room adds the fully animated Tinkerer to the party. The roster
 persists through resets in this room and into 0-3; restarting the whole
 tutorial returns the party to Pilot and Brute until 0-2.1 is entered again.
 
-All three characters must overlap the exit before the cover disappears. They
-are aligned with the lab's authored start positions, then fall through the
-walled shaft using their normal airborne animations. The camera follows the
-fall continuously. The lab's main deck sits below the shaft; the scene handoff
-preserves the camera position and crew coordinates so they continue falling
-into the lab and land at its start positions without a camera pan or reset.
+All three characters must overlap the exit before the cover disappears. The
+floor cover is removed in the same scene that contains the 0-3 basement, so
+the crew and camera continue through the open shaft without a scene handoff
+during the fall. The combined world retains its 2400 px height. Keep all
+0-2.1 collision geometry at corridor height, with 32 px floor slabs on either
+side of the hatch. This preserves the original headroom above both 0-3 landing
+pillars. Use the existing main deck as the landing surface and
+retain the lab's lower-room spawn points as restart checkpoints after the crew
+lands.
+The combined scene fixes the reported black-screen handoff without redesigning
+0-3. Preserve the original landing pocket: the crew lands wedged between its
+two purple pillars, and the Pilot wall-jumps out and deploys the ladder as the
+first action. Keep the shaft open through the floor and preserve 0-3's authored
+walls and room shell; add no new geometry to the basement as part of the
+transition merge. Verify the camera tracks the fall and landing while
+preserving the pulley, hidden room, plug puzzle, and elevator.
 
 ## Room 0-3 base
+
+**Working baseline, 2026-12-02.** The player completed 0-3 with no reported
+issues after the 0-2.1 corridor floors were reduced to 32 px slabs. A browser
+check also confirmed that the crew lands between the original pillars and
+Pilot can wall-jump out to the right ledge. Use this version as the reference
+for future edits. Room tuning remains open.
 
 Room 0-3 loads the existing Crew Abilities Lab data and gameplay systems as the
 tutorial's final room. It provides Pilot's rope and wall traversal, Brute's
 smashable pulley release and counterweight puzzle, and Tinker's plug powered
-lift. The 0-2.1 shaft's side walls continue flush into the receiving walls at
-the top of 0-3; do not add a separate roof at the handoff. Keep the existing
+lift. The open drop aligns with the space between 0-3's original pillars.
+Keep the existing
 solid wall above and around the service door, but make the moving door panel
 only 96 px tall, slightly taller than the 72 px characters. In the Brute
 puzzle, a crushable barrel sits on the first platform between the arriving crew
@@ -119,12 +136,14 @@ blocks it. Brute can then grip and move it onto the plate. The weight is not
 dropped onto the plate or snapped to a limited travel range. Preserve the hidden
 room, plug puzzle, lift, and the remaining lab routes and mechanisms unchanged.
 The layout is offset beneath the 0-2.1 shaft, with the main deck aligned to the
-crew's fall. The scene handoff translates the lab geometry and mechanisms while
-preserving the camera scroll; its normal floor positions remain the restart
-checkpoints. Reusing the existing scene keeps tutorial mechanics aligned with
-the lab implementation while the room receives its tutorial label. Its
-challenge pacing and geometry remain open to a dedicated playtest and future
-revision.
+crew's fall. One scene owns the corridor, open shaft, landing space, and
+basement mechanisms; the camera follows continuously between the two labeled
+sections. Preserve 0-3's existing geometry and mechanics during this
+transition-only change, including the two-pillar landing pocket and Pilot's
+wall-jump-and-ladder escape. Its normal floor positions remain the restart
+checkpoints after the initial drop. Reusing the existing lab systems keeps the
+tutorial mechanics aligned with the lab implementation. Its challenge pacing
+and geometry remain open to a dedicated playtest and future revision.
 
 Current blockout iteration: extend the tutorial version of 0-3 by 600 px to
 the right, lengthen the main deck and lower chamber floor to match, and move the

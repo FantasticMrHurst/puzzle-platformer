@@ -17,6 +17,8 @@ fit, and propose a harder or more interesting option when it serves the level.
 Before sketching or editing a level:
 
 1. Read this rulebook, the level's current notes, and relevant playtest notes.
+   Identify the last accepted baseline and the parts of it the new work must
+   preserve.
    Use rooms 0-1 and 0-2 as accepted references for spacing, flow, and
    challenge structure, not as layouts to copy.
 2. Review the relevant character movement profiles and abilities. Separate
@@ -29,7 +31,11 @@ Before sketching or editing a level:
 The GitHub **Level design session** issue form asks contributors to confirm
 this review before starting a level-design task. Repository contributors and
 coding agents should follow the same review even when work starts outside
-GitHub.
+GitHub. This applies to every level-design session, whether the work is done
+by you, your brother, or an assistant. It also applies when the
+task is framed as a code or art change if that change can affect level
+geometry, reachability, gating, room flow, or transitions. Re-read this guide
+at the start of each such session; do not rely on memory or an earlier review.
 
 ## Movement and collision
 
@@ -105,6 +111,59 @@ it.
   player has learned the skill, the challenge is readable, and retry cost is
   fair. For a tutorial, prefer shorter steps that teach before combining.
 
+## World connectivity and movement-fit planning
+
+Metroidvania references inform the campaign-scale map as well as the shape of
+individual rooms. Do not confuse the two scales: our early tutorial rooms are
+deliberately linear and teach the crew, while later regions can use more
+interconnected routes, ability gates, returns, and shortcuts.
+
+- Sketch a world graph before detailed room geometry. Mark entrances, exits,
+  locked routes, loops, shortcuts, and where a newly acquired ability makes a
+  previously seen obstacle passable. A connection should be deliberate and
+  remain understandable after a return visit.
+- Show a useful landmark or a glimpse of a blocked route before or near the
+  gate when camera and room framing allow. Use consistent visual language to
+  distinguish a character-ability gate, a puzzle-state gate, a one-way drop,
+  and a route that is merely optional.
+- When a new ability opens an old route, make the changed affordance obvious
+  and rewarding. Use landmarks, room silhouettes, signs, maps, or a clear
+  return path so backtracking tests recognition rather than memory alone.
+- Do not make every passage a lock or every obstacle a gate. Keep navigable
+  space between major decisions; alternate traversal, puzzle, discovery, and
+  recovery beats. A compact linear sequence can be the right design for a
+  tutorial or a focused challenge room.
+- Keep optional secrets optional. They can reward curiosity and system
+  knowledge, but the critical route must not depend on an invisible entrance,
+  an unexplained trick, or an object behavior the player has not learned.
+
+Before placing platforms, derive the movement envelope from current controller
+code/configuration and test it in the running build. Record at least the
+character collision size; short-press and full-press jump height; practical
+horizontal reach at a walking start and a running start; wall-jump direction,
+separation, and repeatability; and fall/recovery behavior. Use estimates to
+draft, then verify the actual launch and landing positions. Do not reuse a
+single character's envelope for the whole crew.
+
+- Leave launch room for acceleration and a clear landing surface with margin.
+  If a character can change jump height or horizontal speed in the air, check
+  the intended jump from both a conservative and a generous input.
+- For a wall-jump maze, set beam spacing and height from the actual wall-jump
+  impulse, cling duration, and collision box. Confirm the player has room to
+  contact, push off, cross, and contact the opposite wall repeatedly. Test the
+  tallest required climb and each transition out of the shaft.
+- Use the grid to keep blockout geometry aligned and easy to edit, not as a
+  proxy for reachability. The game moves smoothly; collision boundaries and
+  playable movement envelopes decide whether a jump works.
+- When one area needs more room, change only the intended area and explicitly
+  preserve adjacent tested geometry. If the whole level must grow, move or
+  extend connected pieces as a coherent group, then check every seam, height,
+  transition, camera limit, and important jump again. This guards against the
+  0-3 pulley-space edit displacing the nearby wall-jump start or elevator.
+- Recheck capability gates with every character after edits. Body size, jump
+  range, wall behavior, and interaction reach can make an unintended bypass
+  appear even when the drawn shape looks unchanged.
+
 ## Spatial clarity and meaning
 
 - Frame the entry so players can understand where they are and what is nearby.
@@ -174,6 +233,78 @@ it.
 Use **design review** for feedback about a proposal that has not yet been
 playtested. Do not describe a layout critique as a player observation.
 
+## Level completion and learning loop
+
+Close every level build session with a short record of the accepted baseline,
+what broke, what fixed it, how it was checked, and any open tweaks. If there
+was no playtest, mark the result as pending. Use this record at the next
+kickoff to decide what to preserve and what to recheck.
+
+When a room or level is ready for a playtest handoff, close it out before
+starting the next one:
+
+1. Compare the built route with its promise and beat plan. Check the entry,
+   intended route, alternate routes, gates, character jobs, exits, and room
+   transitions.
+2. Play the intended route with the relevant characters. Check boundary seams,
+   collision geometry, camera framing, reachability, puzzle bypasses, reset
+   behavior, and any adjacent areas affected by edits.
+3. Record what changed, what the player did, what felt clear or unclear, the
+   build/version, and what remains unverified in the playtest notes.
+4. Update this guide's learning log. Label each note as **observation**,
+   **hypothesis**, **validated lesson**, or **open question**. Promote a
+   finding only after repeatable evidence across relevant playtests; keep
+   player preferences attached to the room and context that produced them.
+5. At the next level-design kickoff, review the log and relevant previous
+   room notes with this rulebook before sketching or changing geometry.
+
+Never assume that a fix in one room is safe in another. Preserve what was
+accepted, test what changed, and carry forward the cause of a fix rather than
+blindly copying its coordinates.
+
+## Reference study: useful patterns, not templates
+
+These games offer different lessons. **The Lost Vikings** is a puzzle
+platformer, not a Metroidvania; it is included because its distinct playable
+roles are useful for our switchable crew. For Castlevania, use **Symphony of
+the Night** when studying interconnected exploration; the older stage-based
+Castlevania games are a separate source for focused obstacle sequences.
+Recorded footage gives examples to inspect, not proof that a pattern will
+work in our controller. Treat each transfer below as a design hypothesis and
+verify it with our characters and level scale.
+
+| Reference | Study for | Transfer to our game |
+| --- | --- | --- |
+| **Super Metroid** | Ability-gated routes within a connected map; seeing a blocker, gaining a tool, then recognizing an earlier route differently. | Put gates on meaningful paths, give them a readable affordance, and make return trips purposeful. Keep our early tutorial rooms more direct. |
+| **Castlevania: Symphony of the Night** | A large structure whose rooms, vertical passages, and connectors form a navigable whole. | Use room silhouettes, landmarks, doors, lifts, and map connections to help players orient after a return. Do not let decorative corridors obscure the intended route. |
+| **The Lost Vikings** | Different character abilities solve linked parts of a puzzle; the sequence depends on role clarity and deliberate character placement. | Give each crew member a visible, necessary job. Make it clear which character can reach a switch, move an object, traverse a barrier, or support another character. Avoid unclear handoffs and idle waiting. |
+| **Hollow Knight** | A region network with vertical shafts, ability upgrades, repeated landmarks, and paths that become traversable after new movement skills. The sampled wall-jump sequence makes its intended left-right climb legible. | Use a changing mix of climb, cross, drop, and regroup beats. Show a clear destination and recovery/reset rule around demanding sections; do not borrow its exact map or difficulty. |
+| **Ori and the Will of the Wisps** | The impression of movement as a connected traversal sequence, with momentum and movement tools carrying the player between obstacles. | Connect jumps and ability uses into a readable route rhythm; let a character's movement identity shape the platform forms. Verify spacing against our measured limits rather than Ori's more expansive movement. |
+| **Animal Well** | Compact interconnected rooms, layered vertical passages, objects with surprising puzzle uses, and optional secrets that reward observation and experimentation. | Give reusable objects consistent affordances and let optional routes reward curiosity. Keep required tutorial solutions signposted enough that players can infer them without hidden knowledge. |
+
+Do not copy layouts, art, enemy placement, or signature mechanics from these
+references. The useful comparison is structural: what the route asks the
+player to notice, what movement can reach, how adjoining spaces connect, and
+how the level signals progress.
+
+## Free course takeaways
+
+The free [Level Design & World Building course](https://playermotion.games/lessons/ztgc-12-level-design-worlds)
+provides a full 2D platformer workflow. Its relevant sequence is to write a
+short level promise, sketch a route, greybox the required route, add visual
+cues and meaningful obstacles, then test navigation and adjust cues. The
+course specifically has the designer try jumps from conservative and generous
+launch positions, test with people who have not seen the level, observe
+without coaching, change one misleading cue at a time, and compare a second
+test before drawing conclusions. These fit our existing blockout and
+observation-first playtest process.
+
+Adapt the course's workflow, not its sample Godot dimensions or jump numbers.
+Use the project's Phaser controller, current character profiles, and actual
+collision geometry as the source of truth. Add art only after the plain-shape
+route communicates and plays correctly; then retest because visuals and
+camera framing can hide routes or introduce collision confusion.
+
 ## Accepted design references: rooms 0-1 and 0-2
 
 The player is satisfied with the current 0-1 and 0-2 structures for now. Use
@@ -220,19 +351,45 @@ current open playtest questions.
 
 ## Learning log
 
+### 0-2.1 to 0-3 — accepted working baseline, 2026-12-02
+
+- The previous scene handoff could show a black screen. Keep the floor drop,
+  crew, camera, and basement in a single continuous scene. Room labels can
+  mark separate spaces in the same scene.
+- A coordinate offset sent the original pillars and separate puzzle objects
+  to different places. Apply the existing room layout in its local coordinates
+  first, then translate the whole room and its mechanisms together. Compare
+  the result with the accepted room's dimensions and relative positions.
+- Removing the extra shaft walls still left the crew trapped. The corridor
+  floors extended roughly 800 px down into the basement and took away the
+  headroom above the original purple pillars. The fix keeps the corridor
+  floors 32 px thick, with the hatch aligned to the original landing pocket.
+  Check collision from adjoining rooms as well as the destination's own
+  geometry. World height and a successful landing alone cannot prove a route
+  is open.
+- The browser check confirmed all three characters landed and Pilot could
+  wall-jump out and reach the right ledge. The player then completed 0-3 with
+  no reported issues. Use this layout and puzzle sequence as the working
+  baseline. Future tuning is open. For transition changes, replay the fall,
+  climb out, use the ladder, and finish the room with the crew.
+
 Add concise, evidence-backed entries as the team learns. Include the level,
 what was observed, the change or conclusion, and what still needs checking.
 
 | Status | Level / session | Lesson or open question |
 | --- | --- | --- |
+| Reference study (hypotheses) | Research review, 2026-12-02 | Study Super Metroid and Castlevania: Symphony of the Night for ability-gated routes and readable connected spaces; Hollow Knight for region landmarks and vertical climbs; Ori and the Will of the Wisps for continuous traversal rhythm; Animal Well for optional, observation-led secrets; and The Lost Vikings for complementary character roles. These are inspiration sources, not validated rules or layouts to copy. Try structural ideas in our own geometry and keep only what playtests support. |
+| Process reference | Free course review, 2026-12-02 | The Level Design & World Building course reinforces a promise-first workflow: plan the route, greybox only the required path, test actual jumps and navigation, observe unfamiliar players without coaching, then adjust one cue and retest. Adapt its process to our Phaser controller; do not reuse its Godot sample dimensions or movement values. |
 | Design acceptance | Tutorial 0-1 review | The player is satisfied with 0-1 for now. Keep its roomy ladder approach, controlled wall-slide drop, one early recovery edge, clear wall-jump shaft, and concise finish as a spacing and flow reference. It remains open to future improvement; do not copy its geometry. |
 | Design acceptance | Tutorial 0-2 review | The player is satisfied with 0-2 for now. Keep its enclosed, character-specific puzzle flow, flush adjoining terrain edges, offset puzzle targets, clear Pilot wall-jump sequence, sparse spike crossing, and optional Brute pit staircase as references. The room remains open to further tweaks; future rooms should be distinct. Jump reach and hazard reset still need playtesting. |
 | Design review | Tutorial 0-2 reviews | Keep the pressure plate and smash hatch away from pit-wall edges. The door must not be jumpable, but its moving panel should stay at character height and out of the pit; fixed wall geometry can close the space above it to the roof. Give Pilot a vertical climb-and-cross maze rather than a short, flat beam sequence. |
 | Design review | Tutorial 0-2 pit | The pit had too much empty space between the pressure plate and right wall. Give large open areas a deliberate movement or puzzle purpose; this pit gets one optional three-tier Brute jump, kept out of the heavy-block route. Keep the rest open enough to push the block clearly. |
 | Observation | Tutorial 0-2 playtest | Pilot could not clear the first pillar of the second wall-jump shaft. The next iteration makes both shafts the same height as the first shaft; playtest again to confirm the second climb is reachable and still teaches wall-jumping. |
 | Hypothesis | Tutorial 0-2 current blockout | Keep Brute's smash/drop and heavy-object plate inside a flat, walled pit; only the block activates the plate. A 96 px door opens at the bridge floor, with a fixed wall above it to the roof. Pilot climbs two equal-height wall-jump shafts, drops to the rest platform between them, then makes one jump to a single small platform over spikes before reaching the rope ledge. Spike contact returns Pilot to the jump entrance while preserving the solved puzzle. Brute may use the shallow optional pit steps; the heavy-block route remains clear. Verify jump reach, spike reset, Brute step clearance, and that the door cannot be bypassed through the pit before activation. |
-| Design hypothesis | Tutorial 0-2.1 → 0-3 | Use a short, obstacle-free corridor to let the player regroup the full party. Recruit Tinkerer on entry, require all three crew at the shaft exit, then remove the cover and let their normal airborne poses sell the drop. Keep the camera following down through the shaft and preserve its position at the handoff, with 0-3's main deck directly below so the crew land in its authored start positions. Reuse the Crew Abilities Lab for 0-3 so Pilot, Brute, and Tinkerer each apply an established ability. Playtest that the exit gathers all three comfortably, the fall reads clearly, and the reused lab's scale and pacing feel like a coherent next tutorial step. |
-| Design hypothesis | Tutorial 0-3 opening | Continue the 0-2.1 shaft side walls flush into 0-3's receiving walls, with no separate roof at the handoff. Keep the existing service wall solid above and around the doorway; the moving panel is 96 px high, slightly above the crew's 72 px character height. Preserve the hidden room, plug puzzle, elevator, and all other lab systems while correcting this entry section. |
+| Previous hypothesis | Tutorial 0-2.1 → 0-3 | The original plan handed the crew and camera from the corridor scene to a separately offset 0-3 scene during the fall. Player reports later showed this transition could produce a black screen. Replace that scene-handoff plan with the combined-section design below; retain the fall and recruitment beats. |
+| Observation / design hypothesis | Tutorial 0-2.1 → 0-3 transition review | The player reports that entering 0-3 from 0-2.1 can show a black screen. Combine the labeled corridor and basement within one playable scene so removing the floor continues the same physics world and camera through the fall. This is a transition fix only: preserve 0-3's original geometry and mechanics, including the two purple pillars that wedge the crew on landing. The Pilot's first action is to wall-jump out of that pocket and deploy the ladder. Do not add side walls, roof pieces, or other geometry around the 0-3 landing pocket. Preserve the pulley/weight, pressure plate, hidden room, plug puzzle, elevator, and other authored lab systems. Verify the full fall, landing, Pilot escape, ladder, and remaining mechanisms in playtest. |
+| Implementation observation | Tutorial 0-2.1 → 0-3 combined scene | The 0-3 layout transform expects a room-local horizontal offset. Passing the tutorial world's absolute X to that transform split the coordinate spaces: most geometry moved globally while custom pillar positions remained room-local. Keep the established local transform unchanged, then translate the entire transformed room and all its mechanics by the tutorial room's world X. Keep the 0-2.1 drop open-sided; additional walls above the original 0-3 landing pillars turn a short wall-jump exit into a tall enclosed shaft and trap the crew. Preserve the original 0-3 world height and relative coordinates exactly. |
+| Design clarification | Tutorial 0-3 opening | The two purple pillars around the landing pocket are intentional traversal geometry, not stray blockers. Crew land between them; Pilot wall-jumps out and deploys the ladder to bring the others along. Keep the existing service wall solid above and around the doorway, with only the 96 px moving door panel. Preserve the hidden room, plug puzzle, elevator, and all other lab systems while fixing the corridor-to-basement transition. |
 | Design hypothesis | Tutorial 0-3 Brute device | Replace only the Brute's floor-smash puzzle with a smashable barrel on the first platform between the arriving crew and pressure plate, just beyond the landing-side wall. Suspend a fixed pulley in the air close to the pressure plate, with the weight hanging from the rope's right end. Breaking the barrel disconnects its anchor and releases the weight to fall under gravity to the deck. Treat it as a ragdoll-like dynamic body that tumbles and rolls clear when blocked by a character or object; Brute then grips and moves it onto the plate. Keep movement across the connected floors unrestricted. Playtest that the barrel is reachable, the weight reaches the floor, clears blockers, and the push route remains clear. |
 
 ## Further reading
@@ -242,6 +399,13 @@ what was observed, the change or conclusion, and what still needs checking.
 - [Level Design Principles for 2D Platformers](https://egmatic.com/blog/level-design-2d-platformers): a practitioner overview of mechanic teaching, jump envelopes, rhythm, visual signposting, and forgiving input. Treat its recommendations as heuristics and validate them against this game's controls.
 - Jeffrey Chou, [Flow Theory: Example from Celeste](https://medium.com/@chow0531/flow-theory-336c9278dbd0): an example-based discussion of challenge, player skill, and low-cost retries. Its high-difficulty example is not a default target for this tutorial.
 - Peter McDonald, [Run and Jump: The Meaning of the 2D Platformer](https://mitpress.mit.edu/9780262547390/run-and-jump/): how movement, pacing, and other formal choices communicate meaning.
+- [Super Metroid full playthrough](https://www.youtube.com/watch?v=Y9tufNHthJE): inspect ability-gated traversal and how room connections reward revisiting.
+- [Castlevania: Symphony of the Night full walkthrough](https://www.youtube.com/watch?v=NIT21yxwDUk): inspect castle room connections, vertical routes, and travel between landmarks.
+- [The Lost Vikings SNES longplay](https://www.youtube.com/watch?v=jcqziDlhhRI): inspect the separate character abilities and how stage geometry asks the player to use them together. This is a puzzle-platformer comparison, not a Metroidvania example.
+- [Hollow Knight full walkthrough](https://www.youtube.com/watch?v=PYINIXlZWGk): chaptered route with movement ability milestones, including dash and wall jump; inspect how new traversal changes reachable routes.
+- [Ori and the Will of the Wisps full walkthrough](https://www.youtube.com/watch?v=fXUrR6EiEcY): inspect traversal sequences and the continuity between movement abilities and platforms.
+- [Animal Well full walkthrough](https://www.youtube.com/watch?v=hdBpAOv877I): inspect connected rooms, tool-based puzzles, vertical paths, and the optional secret layer.
+- [Free Level Design & World Building course](https://playermotion.games/lessons/ztgc-12-level-design-worlds): promise, route sketch, greybox, visual guidance, measured jumps, playtest notes, and camera checks. The project has different physics; use the workflow only.
 
 ## Visual references from the team
 
