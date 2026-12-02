@@ -11,7 +11,9 @@ import {
   TUTORIAL_ROOM_03_LAB_OFFSET_Y,
   TUTORIAL_ROOM_02_1_WIDTH,
   TUTORIAL_ROOM_HEIGHT,
+  TUTORIAL_ROOMS,
 } from '../../levels/tutorialLab';
+import { TUTORIAL_ROOM_021_START_Y } from '../../levels/tutorialRoom021';
 
 export class BootScene extends Phaser.Scene {
   public constructor() {
@@ -54,6 +56,25 @@ export class BootScene extends Phaser.Scene {
           this.cameras.main.height / 2 -
           TUTORIAL_CAMERA_LOOK_ABOVE_PX,
         cameraOverview: params.get('testOverview') === '1',
+      });
+      return;
+    }
+
+    if (
+      import.meta.env.MODE !== 'production' &&
+      params.get('level') === TUTORIAL_LAB_ID &&
+      params.get('startRoom') === '0-2.1'
+    ) {
+      this.scene.start('test-room', {
+        tutorialRoom03: true,
+        tutorialRoom021Start: true,
+        offsetX: TUTORIAL_ROOM_03_LAB_OFFSET_X,
+        worldOffsetX: TUTORIAL_ROOMS[2]!.x,
+        offsetY: TUTORIAL_ROOM_03_LAB_OFFSET_Y,
+        worldHeight: TUTORIAL_ROOM_HEIGHT,
+        cameraScrollX: TUTORIAL_ROOMS[2]!.x,
+        cameraScrollY:
+          TUTORIAL_ROOM_021_START_Y - this.cameras.main.height / 2 - 160,
       });
       return;
     }

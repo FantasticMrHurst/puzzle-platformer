@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 interface TutorialProbe {
   readonly scene: string;
+  readonly activeCharacterId: string;
   readonly roster: readonly {
     readonly id: string;
     readonly position: { readonly x: number; readonly y: number };
@@ -13,6 +14,24 @@ interface TutorialProbe {
     readonly cameraScrollY: number;
     readonly ladderDeployed: boolean;
     readonly cameraBounds: { readonly x: number; readonly width: number };
+    readonly sectionId?: string;
+    readonly fallStarted?: boolean;
+    readonly landed?: boolean;
+    readonly worldHeight?: number;
+    readonly landingWalls?: readonly {
+      readonly id: string;
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+    }[];
+    readonly corridorGeometry?: readonly {
+      readonly id: string;
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+    }[];
   };
   readonly movement: {
     readonly position: { readonly x: number; readonly y: number };
@@ -61,6 +80,48 @@ test('loads the 0-3 handoff scene and lands the crew on its deck', async ({
     .toBe(true);
 });
 
+test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.goto('/?level=tutorial-lab&startRoom=0-2.1&testDrop=1');
+  await page.waitForFunction(
+    () =>
+      window.__PUZZLE_PLATFORMER_TEST__?.scene === 'test-room' &&
+      window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.sectionId === '0-2.1',
+  );
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).tutorial?.fallStarted, {
+      timeout: 5_000,
+    })
+    .toBe(true);
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).tutorial?.landed, {
+      timeout: 10_000,
+    })
+    .toBe(true);
+  const landed = await readTutorialProbe(page);
+  expect(landed.scene).toBe('test-room');
+  expect(landed.tutorial?.sectionId).toBe('0-3');
+  expect(landed.tutorial?.worldHeight).toBe(2_400);
+  expect(landed.tutorial?.landingWalls).toEqual([
+    { id: 'shaft-west', x: 9_008, y: 1_465, width: 208, height: 335 },
+    { id: 'shaft-east', x: 9_504, y: 1_440, width: 260, height: 360 },
+  ]);
+  expect(landed.tutorial?.corridorGeometry).toHaveLength(5);
+  for (const piece of landed.tutorial!.corridorGeometry!) {
+    expect(piece.y + piece.height, piece.id).toBeLessThanOrEqual(672);
+  }
+  expect(landed.roster).toHaveLength(3);
+  expect(landed.roster.every(({ position }) => position.y > 1_700)).toBe(true);
+  expect(
+    landed.roster.every(
+      ({ position }) => position.x > 9_216 && position.x < 9_504,
+    ),
+  ).toBe(true);
+});
+
 test('frames Pilot low and takes him from the starter rope to the shaft', async ({
   page,
 }) => {
@@ -89,20 +150,15 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
 
   await page.keyboard.down('w');
   await expect
-    .poll(async () => (await readTutorialProbe(page)).movement.position.y, {
-      timeout: 12_000,
-    })
-    .toBeLessThan(880);
-  await page.keyboard.up('w');
-
-  await expect
-    .poll(async () => {
-      const probe = await readTutorialProbe(page);
-      return (
-        probe.movement.contacts.grounded && probe.movement.position.y < 880
-      );
-    })
+    .poll(
+      async () => {
+        const { movement } = await readTutorialProbe(page);
+        return movement.contacts.grounded && movement.position.y < 880;
+      },
+      { timeout: 12_000 },
+    )
     .toBe(true);
+  await page.keyboard.up('w');
   await page.keyboard.down('f');
   await page.waitForTimeout(100);
   await page.keyboard.up('f');

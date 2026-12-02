@@ -26,9 +26,6 @@ import {
   TUTORIAL_ROOM_03_HANDOFF_Y,
   TUTORIAL_ROOM_03_LAB_OFFSET_X,
   TUTORIAL_ROOM_03_LAB_OFFSET_Y,
-  TUTORIAL_ROOM_03_X,
-  TUTORIAL_ROOM_03_CONTINUATION_WALL,
-  TUTORIAL_ROOM_03_PULLEY_PLATFORM,
   TUTORIAL_ROOM_FLOOR_Y,
   TUTORIAL_ROOM_CREW_SPAWN_X,
   TUTORIAL_ROOM_HEIGHT,
@@ -202,26 +199,12 @@ export class TutorialLabScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       this.speechBubble.destroy(),
     );
-    const startRoom = new URLSearchParams(window.location.search).get(
-      'startRoom',
+    this.setCameraToRoom(0);
+    this.showDialogue(
+      this.pilot,
+      PILOT_OPENING_LINE,
+      PILOT_OPENING_LINE_DURATION_MS,
     );
-    if (import.meta.env.MODE !== 'production' && startRoom === '0-2.1') {
-      this.roomIndex = 2;
-      this.prepareRoom02Crew(
-        TUTORIAL_ROOMS[1]!.x,
-        getCharacterDefinition('pilot'),
-      );
-      this.prepareRoom021Crew(TUTORIAL_ROOMS[2]!.x);
-      this.setCameraToRoom(this.roomIndex);
-      this.statusHud.setText('ROOM 0-2.1 · MOVE · JUMP · CHARACTER SWITCH');
-    } else {
-      this.setCameraToRoom(0);
-      this.showDialogue(
-        this.pilot,
-        PILOT_OPENING_LINE,
-        PILOT_OPENING_LINE_DURATION_MS,
-      );
-    }
   }
 
   public override update(_time: number, delta: number): void {
@@ -690,56 +673,6 @@ export class TutorialLabScene extends Phaser.Scene {
         .setOrigin(0.5, 0)
         .setDepth(3);
     }
-    this.createRoom03Preview();
-  }
-
-  private createRoom03Preview(): void {
-    for (const geometry of [
-      ...crewAbilitiesLab.staticGeometry,
-      TUTORIAL_ROOM_03_CONTINUATION_WALL,
-      TUTORIAL_ROOM_03_PULLEY_PLATFORM,
-    ]) {
-      this.createStaticGeometry({
-        ...geometry,
-        x: TUTORIAL_ROOM_03_X + geometry.x,
-        y: TUTORIAL_ROOM_03_LAB_OFFSET_Y + geometry.y,
-        surface: geometry.surface as SurfaceKind,
-      });
-    }
-    this.add
-      .text(
-        TUTORIAL_ROOM_03_X + 76,
-        TUTORIAL_ROOM_03_LAB_OFFSET_Y + ROOM_TOP + 54,
-        'ROOM 0-3 · CREW ABILITIES LAB',
-        {
-          color: '#e2e8f0',
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: '24px',
-          fontStyle: 'bold',
-          backgroundColor: '#080b16cc',
-          padding: { x: 12, y: 8 },
-        },
-      )
-      .setDepth(3);
-    const exit = crewAbilitiesLab.exit;
-    const exitX = TUTORIAL_ROOM_03_X + exit.x;
-    const exitY = TUTORIAL_ROOM_03_LAB_OFFSET_Y + exit.y;
-    this.add
-      .graphics()
-      .setDepth(2)
-      .lineStyle(4, 0xfbbf24, 1)
-      .strokeRect(exitX, exitY, exit.width, exit.height);
-    this.add
-      .text(exitX + exit.width / 2, exitY + 12, 'EXIT', {
-        color: '#f8fafc',
-        fontFamily: 'ui-monospace, monospace',
-        fontSize: '16px',
-        fontStyle: 'bold',
-        backgroundColor: '#080b16cc',
-        padding: { x: 8, y: 4 },
-      })
-      .setOrigin(0.5, 0)
-      .setDepth(3);
   }
 
   private createStaticRectangle(
@@ -1055,6 +988,20 @@ export class TutorialLabScene extends Phaser.Scene {
       ease: 'Sine.easeInOut',
       onComplete: () => {
         this.roomIndex = nextRoomIndex;
+        if (nextRoomIndex === 2) {
+          this.statusHud.setText('ROOM 0-2.1 · THE CREW GATHERS');
+          this.scene.start('test-room', {
+            tutorialRoom03: true,
+            tutorialRoom021Start: true,
+            offsetX: TUTORIAL_ROOM_03_LAB_OFFSET_X,
+            worldOffsetX: nextRoom.x,
+            offsetY: TUTORIAL_ROOM_03_LAB_OFFSET_Y,
+            worldHeight: TUTORIAL_ROOM_HEIGHT,
+            cameraScrollX: nextRoom.x,
+            cameraScrollY: this.cameras.main.scrollY,
+          });
+          return;
+        }
         this.setCameraToRoom(nextRoomIndex);
         this.transitioning = false;
         this.updateHud();
