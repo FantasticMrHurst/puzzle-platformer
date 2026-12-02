@@ -105,17 +105,19 @@ into the lab and land at its start positions without a camera pan or reset.
 Room 0-3 loads the existing Crew Abilities Lab data and gameplay systems as the
 tutorial's final room. It provides Pilot's rope and wall traversal, Brute's
 smashable pulley release and counterweight puzzle, and Tinker's plug powered
-lift. The room continues below 0-2.1 without a second roof, leaving open vertical
-space above the arriving crew. Keep the left boundary and door pillar; the
-door pillar still rises to the top of the room. In the Brute puzzle, a crushable
-barrel sits on the first platform between the arriving crew and the pressure
-plate, just beyond the landing-side wall. A fixed pulley hangs suspended in the
-air near the pressure plate, with the weight on the rope's right end. Smashing
-the barrel releases the rope and lets the weight fall under gravity onto the
-deck close to, but not centered on, the pressure plate. Brute must grip and move
-the weight onto the plate. The weight can be pushed or pulled across the room's
-connected floors; it is not dropped onto the plate or snapped to a limited travel
-range. The rest of the lab's routes and mechanisms are preserved.
+lift. The 0-2.1 shaft's side walls continue flush into the receiving walls at
+the top of 0-3; do not add a separate roof at the handoff. Keep the existing
+solid wall above and around the service door, but make the moving door panel
+only 96 px tall, slightly taller than the 72 px characters. In the Brute
+puzzle, a crushable barrel sits on the first platform between the arriving crew
+and pressure plate, just beyond the landing-side wall. A fixed pulley hangs
+suspended in the air near the pressure plate, with the weight on the rope's
+right end. Smashing the barrel disconnects its rope anchor and releases the
+weight to fall under gravity to the deck. Treat the weight as a ragdoll-like
+dynamic physics object: it tumbles, and rolls clear if a character or object
+blocks it. Brute can then grip and move it onto the plate. The weight is not
+dropped onto the plate or snapped to a limited travel range. Preserve the hidden
+room, plug puzzle, lift, and the remaining lab routes and mechanisms unchanged.
 The layout is offset beneath the 0-2.1 shaft, with the main deck aligned to the
 crew's fall. The scene handoff translates the lab geometry and mechanisms while
 preserving the camera scroll; its normal floor positions remain the restart
@@ -123,3 +125,25 @@ checkpoints. Reusing the existing scene keeps tutorial mechanics aligned with
 the lab implementation while the room receives its tutorial label. Its
 challenge pacing and geometry remain open to a dedicated playtest and future
 revision.
+
+Current blockout iteration: extend the tutorial version of 0-3 by 600 px to
+the right, lengthen the main deck and lower chamber floor to match, and move the
+exit gallery, exit, end wall, and lower-room powered plug puzzle group (signs,
+plug, outlet, and decoys) right by the same amount so their spacing stays
+consistent. Preserve the 120 px overlap between the main deck and gallery.
+Move the service door/header to local x=1600 so the door-to-gallery corridor is
+longer while its surrounding wall still reaches the ceiling. Move the service
+lift and its call point right by the same 600 px as the exit gallery, keeping
+its right edge aligned with the gallery start and its top stop aligned with the
+platform height. Move the Brute's barrel 60 px right, raise the fixed pulley
+40 px, and separate the released weight from the pressure plate by about 288 px
+for a purposeful drag. Keep the hidden room fixed, and do not change the
+standalone abilities lab. Treat the new spacing as pending playtest, not a
+validated final layout.
+
+For the start-pocket adjustment, move only the right-hand purple pillar 96 px
+toward the left pillar. Keep the pillar's size, both floor positions, and the
+level bounds unchanged. This reduces the wall-jump span while opening more
+clearance between that pillar and the barrel; the pulley machinery and the
+rest of the level stay fixed. Confirm the Pilot can alternate wall jumps
+through the narrower pocket without trapping the starting crew.

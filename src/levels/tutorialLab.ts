@@ -19,6 +19,15 @@ export const TUTORIAL_ROOM_03_LAB_OFFSET_X = 1_328;
 export const TUTORIAL_ROOM_03_LAB_OFFSET_Y = 1_200;
 export const TUTORIAL_ROOM_03_HANDOFF_Y = 1_600;
 export const TUTORIAL_ROOM_03_LANDING_Y = TUTORIAL_ROOM_03_LAB_OFFSET_Y + 600;
+export const TUTORIAL_ROOM_03_DOOR_HEIGHT = 96;
+export const TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION = 600;
+export const TUTORIAL_ROOM_03_DOOR_X = 1_600;
+export const TUTORIAL_ROOM_03_MAIN_DECK_WIDTH =
+  1_780 + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION;
+export const TUTORIAL_ROOM_03_EXIT_DECK_X =
+  1_660 + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION;
+export const TUTORIAL_ROOM_03_PRESSURE_PLATE_X = 1_140;
+export const TUTORIAL_ROOM_03_START_PILLAR_SHIFT_X = 96;
 
 export const TUTORIAL_ROOM_03_CONTINUATION_WALL: StaticGeometryData = {
   id: 'tutorial-03-west-wall-upper',
@@ -31,8 +40,8 @@ export const TUTORIAL_ROOM_03_CONTINUATION_WALL: StaticGeometryData = {
 
 export const TUTORIAL_ROOM_03_PULLEY_PLATFORM: StaticGeometryData = {
   id: 'tutorial-03-pulley-support',
-  x: 1_176,
-  y: 300,
+  x: 1_488,
+  y: 240,
   width: 68,
   height: 16,
   surface: 'platform',
