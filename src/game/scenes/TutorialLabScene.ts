@@ -202,12 +202,26 @@ export class TutorialLabScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       this.speechBubble.destroy(),
     );
-    this.setCameraToRoom(0);
-    this.showDialogue(
-      this.pilot,
-      PILOT_OPENING_LINE,
-      PILOT_OPENING_LINE_DURATION_MS,
+    const startRoom = new URLSearchParams(window.location.search).get(
+      'startRoom',
     );
+    if (import.meta.env.MODE !== 'production' && startRoom === '0-2.1') {
+      this.roomIndex = 2;
+      this.prepareRoom02Crew(
+        TUTORIAL_ROOMS[1]!.x,
+        getCharacterDefinition('pilot'),
+      );
+      this.prepareRoom021Crew(TUTORIAL_ROOMS[2]!.x);
+      this.setCameraToRoom(this.roomIndex);
+      this.statusHud.setText('ROOM 0-2.1 · MOVE · JUMP · CHARACTER SWITCH');
+    } else {
+      this.setCameraToRoom(0);
+      this.showDialogue(
+        this.pilot,
+        PILOT_OPENING_LINE,
+        PILOT_OPENING_LINE_DURATION_MS,
+      );
+    }
   }
 
   public override update(_time: number, delta: number): void {
@@ -970,7 +984,10 @@ export class TutorialLabScene extends Phaser.Scene {
       offsetY: TUTORIAL_ROOM_03_LAB_OFFSET_Y,
       entryY: TUTORIAL_ROOM_03_HANDOFF_Y,
       worldHeight: TUTORIAL_ROOM_HEIGHT,
-      cameraScrollX: this.cameras.main.scrollX - room.x,
+      // Convert the tutorial-world camera position into the shifted 0-3 lab
+      // coordinates. The lab geometry and crew spawns both start at this X.
+      cameraScrollX:
+        this.cameras.main.scrollX - room.x + TUTORIAL_ROOM_03_LAB_OFFSET_X,
       cameraScrollY: this.cameras.main.scrollY,
     });
   }

@@ -4,8 +4,15 @@ import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import type { PushableBlockData } from '../levels/LevelSchema';
 
 const CONTACT_TOLERANCE_PX = 16;
+const RAGDOLL_ROLL_SPEED = 190;
+const RAGDOLL_SPIN_SPEED = 300;
 
 type GripSide = 'left' | 'right';
+
+export interface PushableBlockOptions {
+  readonly horizontalLimits?: { readonly minX: number; readonly maxX: number };
+  readonly ragdollOnDrop?: boolean;
+}
 
 export class PushableBlock {
   public readonly physicsObject: Phaser.GameObjects.Rectangle;
@@ -14,17 +21,20 @@ export class PushableBlock {
   private readonly statusText: Phaser.GameObjects.Text;
   private readonly minPushX: number;
   private readonly maxPushX: number;
+  private readonly ragdollOnDrop: boolean;
   private grippedCharacterId: string | null = null;
   private gripSide: GripSide | null = null;
   private falling = false;
+  private ragdollReleased = false;
 
   public constructor(
     scene: Phaser.Scene,
     public readonly data: PushableBlockData,
-    horizontalLimits?: { readonly minX: number; readonly maxX: number },
+    options: PushableBlockOptions = {},
   ) {
-    this.minPushX = horizontalLimits?.minX ?? data.x;
-    this.maxPushX = horizontalLimits?.maxX ?? data.maxPushX;
+    this.minPushX = options.horizontalLimits?.minX ?? data.x;
+    this.maxPushX = options.horizontalLimits?.maxX ?? data.maxPushX;
+    this.ragdollOnDrop = options.ragdollOnDrop ?? false;
     const isCounterweight = data.id === 'tutorial-pulley-counterweight';
     this.physicsObject = scene.add
       .rectangle(
@@ -91,8 +101,10 @@ export class PushableBlock {
       this.releaseGrip();
     }
 
-    let blockVelocityX = 0;
-    if (this.grippedCharacterId === activeCharacter.id && moveX !== 0) {
+    const gripped = this.grippedCharacterId !== null;
+    let blockVelocityX =
+      this.ragdollReleased && !gripped ? this.body.velocity.x : 0;
+    if (gripped && moveX !== 0) {
       const characterVelocityX = activeCharacter.getDebugState().velocity.x;
       blockVelocityX = Phaser.Math.Clamp(
         characterVelocityX,
@@ -109,8 +121,11 @@ export class PushableBlock {
     }
 
     this.body.setVelocityX(blockVelocityX);
+    if (this.ragdollReleased && gripped) {
+      this.body.setAngularVelocity(0);
+      this.physicsObject.setAngle(0);
+    }
 
-    const gripped = this.grippedCharacterId !== null;
     this.physicsObject.setFillStyle(
       gripped
         ? 0xfacc15
@@ -153,7 +168,16 @@ export class PushableBlock {
 
   public completeStep(): void {
     if (this.falling && this.body.blocked.down) {
-      this.stopFalling();
+      if (this.ragdollReleased) {
+        this.falling = false;
+      } else {
+        this.stopFalling();
+      }
+    }
+    if (this.ragdollReleased && this.body.blocked.left) {
+      this.rollAwayFromDirection(1);
+    } else if (this.ragdollReleased && this.body.blocked.right) {
+      this.rollAwayFromDirection(-1);
     }
     if (this.getLeft() < this.minPushX) {
       this.body.reset(this.minPushX + this.data.width / 2, this.body.center.y);
@@ -172,6 +196,7 @@ export class PushableBlock {
       this.data.x + this.data.width / 2,
       this.data.y + this.data.height / 2,
     );
+    this.physicsObject.setAngle(0);
     this.body.setVelocity(0, 0);
     this.physicsObject.setFillStyle(
       this.data.id === 'tutorial-pulley-counterweight' ? 0x8a5a22 : 0x64748b,
@@ -187,15 +212,46 @@ export class PushableBlock {
 
   public drop(): void {
     this.falling = true;
+    this.ragdollReleased = this.ragdollOnDrop;
     this.body.setVelocityX(0);
     this.body.setImmovable(false).setAllowGravity(true);
     this.body.setMaxVelocity(this.data.pushSpeed, 1_000);
+    if (this.ragdollReleased) {
+      this.body
+        .setMass(8)
+        .setBounce(0.08, 0.12)
+        .setDragX(220)
+        .setAngularDrag(180)
+        .setAngularVelocity(160);
+      this.body.pushable = true;
+    }
+  }
+
+  public reactToRagdollCollision(obstacleCenterX: number): void {
+    if (!this.ragdollReleased || this.grippedCharacterId !== null) return;
+    const awayFromObstacle = Math.sign(this.physicsObject.x - obstacleCenterX);
+    const direction = awayFromObstacle || Math.sign(this.body.velocity.x);
+    this.rollAwayFromDirection(direction < 0 ? -1 : 1);
   }
 
   private stopFalling(): void {
     this.falling = false;
+    this.ragdollReleased = false;
     this.body.setImmovable(true).setAllowGravity(false).setVelocityY(0);
     this.body.setMaxVelocity(this.data.pushSpeed, 0);
+    this.body
+      .setMass(1)
+      .setBounce(0, 0)
+      .setDrag(0, 0)
+      .setAngularDrag(0)
+      .setAngularVelocity(0);
+    this.body.pushable = false;
+    this.physicsObject.setAngle(0);
+  }
+
+  private rollAwayFromDirection(direction: -1 | 1): void {
+    this.body.setVelocityX(direction * RAGDOLL_ROLL_SPEED);
+    this.body.setAngularVelocity(direction * RAGDOLL_SPIN_SPEED);
   }
 
   private getLeft(): number {

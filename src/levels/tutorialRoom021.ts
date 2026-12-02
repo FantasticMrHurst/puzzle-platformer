@@ -8,6 +8,7 @@ import {
 export const TUTORIAL_ROOM_021_START_Y = 640;
 export const TUTORIAL_ROOM_021_DROP_START_X = 1_504;
 export const TUTORIAL_ROOM_021_DROP_WIDTH = 448;
+export const TUTORIAL_ROOM_021_SHAFT_WALL_THICKNESS = 32;
 export const TUTORIAL_ROOM_021_FALL_TRIGGER_Y = TUTORIAL_ROOM_03_HANDOFF_Y;
 export const TUTORIAL_ROOM_021_EXIT = {
   x: 1_600,
@@ -53,15 +54,18 @@ export const TUTORIAL_ROOM_021_TERRAIN: readonly StaticGeometryData[] = [
     id: 'room-021-shaft-left-wall',
     x: TUTORIAL_ROOM_021_DROP_START_X,
     y: TUTORIAL_ROOM_021_START_Y + 32,
-    width: 32,
+    width: TUTORIAL_ROOM_021_SHAFT_WALL_THICKNESS,
     height: TUTORIAL_ROOM_03_LANDING_Y - TUTORIAL_ROOM_021_START_Y - 32,
     surface: 'wall',
   },
   {
     id: 'room-021-shaft-right-wall',
-    x: TUTORIAL_ROOM_021_DROP_START_X + TUTORIAL_ROOM_021_DROP_WIDTH - 32,
+    x:
+      TUTORIAL_ROOM_021_DROP_START_X +
+      TUTORIAL_ROOM_021_DROP_WIDTH -
+      TUTORIAL_ROOM_021_SHAFT_WALL_THICKNESS,
     y: TUTORIAL_ROOM_021_START_Y + 32,
-    width: 32,
+    width: TUTORIAL_ROOM_021_SHAFT_WALL_THICKNESS,
     height: TUTORIAL_ROOM_03_LANDING_Y - TUTORIAL_ROOM_021_START_Y - 32,
     surface: 'wall',
   },

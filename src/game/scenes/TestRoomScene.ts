@@ -42,10 +42,22 @@ import {
 import { StandardGamepadInput } from '../../input/StandardGamepadInput';
 import { getLevelSource } from '../../levels/LevelCatalog';
 import {
+  TUTORIAL_ROOM_03_DOOR_HEIGHT,
+  TUTORIAL_ROOM_03_DOOR_X,
+  TUTORIAL_ROOM_03_EXIT_DECK_X,
+  TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+  TUTORIAL_ROOM_03_MAIN_DECK_WIDTH,
+  TUTORIAL_ROOM_03_PRESSURE_PLATE_X,
+  TUTORIAL_ROOM_03_START_PILLAR_SHIFT_X,
   TUTORIAL_CAMERA_LOOK_ABOVE_PX,
   TUTORIAL_ROOM_03_CONTINUATION_WALL,
   TUTORIAL_ROOM_03_PULLEY_PLATFORM,
 } from '../../levels/tutorialLab';
+import {
+  TUTORIAL_ROOM_021_DROP_START_X,
+  TUTORIAL_ROOM_021_DROP_WIDTH,
+  TUTORIAL_ROOM_021_SHAFT_WALL_THICKNESS,
+} from '../../levels/tutorialRoom021';
 import {
   CREW_ABILITIES_LAB_ID,
   CREW_ABILITIES_LAYOUT,
@@ -74,6 +86,7 @@ interface TutorialRoom03Handoff {
   readonly worldHeight: number;
   readonly cameraScrollX: number;
   readonly cameraScrollY: number;
+  readonly cameraOverview?: boolean;
 }
 
 export class TestRoomScene extends Phaser.Scene {
@@ -215,13 +228,17 @@ export class TestRoomScene extends Phaser.Scene {
       if (this.tutorialRoom03) {
         this.smashablePulley = new SmashablePulley(
           this,
-          offsetRectangle(pulleyBarrel, offset.x, offset.y),
+          offsetRectangle(
+            { ...pulleyBarrel, x: 900 },
+            offset.x,
+            offset.y,
+          ),
           {
             ...pulleyWheel,
-            x: pulleyWheel.x + offset.x,
-            y: pulleyWheel.y + offset.y,
-            mountX: pulleyWheel.mountX + offset.x,
-            mountY: pulleyWheel.mountY + offset.y,
+            x: 1_516 + offset.x,
+            y: 280 + offset.y,
+            mountX: 1_516 + offset.x,
+            mountY: 260 + offset.y,
           },
         );
       } else {
@@ -242,27 +259,41 @@ export class TestRoomScene extends Phaser.Scene {
           y: counterweightData.y + offset.y,
           maxPushX: counterweightData.maxPushX + offset.x,
         },
-        this.tutorialRoom03
-          ? {
-              minX: offset.x,
-              maxX: this.level.world.width - counterweightData.width,
-            }
-          : undefined,
+        {
+          horizontalLimits: this.tutorialRoom03
+            ? {
+                minX: offset.x,
+                maxX: this.level.world.width - counterweightData.width,
+              }
+            : undefined,
+          ragdollOnDrop: this.tutorialRoom03,
+        },
       );
       this.serviceLift = new ServiceLift(this, {
         ...lift,
-        x: lift.x + offset.x,
+        x:
+          lift.x +
+          offset.x +
+          (this.tutorialRoom03 ? TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION : 0),
         stops: [
           lift.stops[0] + offset.y,
           lift.stops[1] + offset.y,
           lift.stops[2] + offset.y,
         ],
-        callX: lift.callX + offset.x,
+        callX:
+          lift.callX +
+          offset.x +
+          (this.tutorialRoom03 ? TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION : 0),
       });
       power.signs.forEach((sign) =>
         drawPowerSign(this, {
           ...sign,
-          x: sign.x + offset.x,
+          x:
+            sign.x +
+            offset.x +
+            (this.tutorialRoom03
+              ? TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION
+              : 0),
           floorY: sign.floorY + offset.y,
         }),
       );
@@ -347,7 +378,12 @@ export class TestRoomScene extends Phaser.Scene {
           plug.id === CREW_ABILITIES_LAYOUT.power.plugId
           ? offsetPlugOutlets(
               CREW_ABILITIES_LAYOUT.power.outlets,
-              this.getTutorialRoom03Offset(),
+              {
+                ...this.getTutorialRoom03Offset(),
+                x:
+                  this.getTutorialRoom03Offset().x +
+                  TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+              },
             )
           : undefined,
       );
@@ -359,6 +395,7 @@ export class TestRoomScene extends Phaser.Scene {
     );
     this.createSpawnMarkers(this.level);
     this.createCharacters(this.level);
+    this.createTutorialRagdollColliders();
     if (this.tutorialRoom03Handoff !== undefined) {
       this.roster
         .getMembers()
@@ -367,6 +404,11 @@ export class TestRoomScene extends Phaser.Scene {
     this.updateGates();
     this.createHud(this.level);
     this.debugOverlay = new MovementDebugOverlay(this);
+    if (this.tutorialRoom03Handoff?.cameraOverview === true) {
+      this.cameras.main.stopFollow();
+      this.cameras.main.setZoom(0.35);
+      this.cameras.main.setScroll(this.tutorialRoom03Handoff.offsetX, 0);
+    }
 
     if (
       import.meta.env.DEV &&
@@ -762,7 +804,13 @@ export class TestRoomScene extends Phaser.Scene {
         this.physics.add.collider(character.physicsObject, gate.physicsObject),
       );
       this.pushableBlocks.forEach((block) =>
-        this.physics.add.collider(character.physicsObject, block.physicsObject),
+        this.physics.add.collider(
+          character.physicsObject,
+          block.physicsObject,
+          this.tutorialRoom03 && block === this.counterweight
+            ? () => block.reactToRagdollCollision(character.physicsObject.x)
+            : undefined,
+        ),
       );
       this.poweredBridges.forEach((bridge) =>
         this.physics.add.collider(
@@ -809,6 +857,29 @@ export class TestRoomScene extends Phaser.Scene {
         ? CREW_ABILITIES_LAYOUT.camera.verticalDeadzonePx
         : 220,
     );
+  }
+
+  private createTutorialRagdollColliders(): void {
+    const weight = this.tutorialRoom03 ? this.counterweight : undefined;
+    if (weight === undefined) return;
+
+    const connectImpact = (object: {
+      readonly physicsObject: Phaser.GameObjects.Rectangle;
+    }): void => {
+      if (object.physicsObject === weight.physicsObject) return;
+      this.physics.add.collider(
+        weight.physicsObject,
+        object.physicsObject,
+        () => weight.reactToRagdollCollision(object.physicsObject.x),
+      );
+    };
+
+    this.pushableBlocks.forEach(connectImpact);
+    this.gates.forEach(connectImpact);
+    this.poweredBridges.forEach(connectImpact);
+    this.plantStructures.forEach(connectImpact);
+    if (this.serviceLift !== undefined) connectImpact(this.serviceLift);
+    if (this.secretWall !== undefined) connectImpact(this.secretWall);
   }
 
   private createHud(level: LevelData): void {
@@ -1351,6 +1422,7 @@ function readTutorialRoom03Handoff(
     worldHeight: record.worldHeight as number,
     cameraScrollX: record.cameraScrollX as number,
     cameraScrollY: record.cameraScrollY as number,
+    cameraOverview: record.cameraOverview === true,
   };
 }
 
@@ -1396,12 +1468,59 @@ function offsetCrewAbilitiesLevel(
   const move = <T extends { readonly x: number; readonly y: number }>(
     value: T,
   ): T => offsetPosition(value, offsetX, offsetY);
+  const mainDeckY =
+    level.staticGeometry.find(({ id }) => id === 'main-deck')?.y ??
+    level.world.height;
+  const shaftWestInnerEdge =
+    TUTORIAL_ROOM_021_DROP_START_X + TUTORIAL_ROOM_021_SHAFT_WALL_THICKNESS;
+  const shaftEastX =
+    TUTORIAL_ROOM_021_DROP_START_X +
+    TUTORIAL_ROOM_021_DROP_WIDTH -
+    TUTORIAL_ROOM_021_SHAFT_WALL_THICKNESS;
+  const moveTutorialGeometry = (
+    geometry: LevelData['staticGeometry'][number],
+  ): LevelData['staticGeometry'][number] => {
+    const moved = move(geometry);
+    if (geometry.id === 'shaft-west') {
+      return { ...moved, width: shaftWestInnerEdge - moved.x };
+    }
+    if (geometry.id === 'shaft-east') {
+      return {
+        ...moved,
+        x: shaftEastX - TUTORIAL_ROOM_03_START_PILLAR_SHIFT_X,
+      };
+    }
+    if (geometry.id === 'main-deck') {
+      return { ...moved, width: TUTORIAL_ROOM_03_MAIN_DECK_WIDTH };
+    }
+    if (geometry.id === 'blast-door-header') {
+      return {
+        ...moved,
+        x: offsetX + TUTORIAL_ROOM_03_DOOR_X,
+        height: mainDeckY - TUTORIAL_ROOM_03_DOOR_HEIGHT - geometry.y,
+      };
+    }
+    if (geometry.id === 'power-chamber-floor') {
+      return {
+        ...moved,
+        width: geometry.width + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+      };
+    }
+    if (geometry.id === 'exit-deck') {
+      return { ...moved, x: offsetX + TUTORIAL_ROOM_03_EXIT_DECK_X };
+    }
+    if (geometry.id === 'end-wall') {
+      return { ...moved, x: moved.x + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION };
+    }
+    return moved;
+  };
 
   return {
     ...level,
     world: {
       ...level.world,
-      width: level.world.width + offsetX,
+      width:
+        level.world.width + offsetX + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
       height: worldHeight,
       backgroundColor: '#0b1020',
     },
@@ -1409,15 +1528,31 @@ function offsetCrewAbilitiesLevel(
       ...character,
       spawn: move(character.spawn),
     })),
-    exit: move(level.exit),
+    exit: {
+      ...move(level.exit),
+      x: level.exit.x + offsetX + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+    },
     staticGeometry: [
-      ...level.staticGeometry.map(move),
+      ...level.staticGeometry.map(moveTutorialGeometry),
       move(TUTORIAL_ROOM_03_CONTINUATION_WALL),
       move(TUTORIAL_ROOM_03_PULLEY_PLATFORM),
     ],
-    pressurePlates: level.pressurePlates.map(move),
+    pressurePlates: level.pressurePlates.map((plate) =>
+      plate.id === 'weight-plate'
+        ? { ...move(plate), x: offsetX + TUTORIAL_ROOM_03_PRESSURE_PLATE_X }
+        : move(plate),
+    ),
     toggleSwitches: level.toggleSwitches.map(move),
-    gates: level.gates.map(move),
+    gates: level.gates.map((gate) =>
+      gate.id === 'service-gate'
+        ? {
+            ...move(gate),
+            x: offsetX + TUTORIAL_ROOM_03_DOOR_X,
+            y: offsetY + mainDeckY - TUTORIAL_ROOM_03_DOOR_HEIGHT,
+            height: TUTORIAL_ROOM_03_DOOR_HEIGHT,
+          }
+        : move(gate),
+    ),
     pushableBlocks: level.pushableBlocks.map((block) => ({
       ...move(block),
       maxPushX: block.maxPushX + offsetX,
@@ -1429,8 +1564,14 @@ function offsetCrewAbilitiesLevel(
     plantStructures: level.plantStructures.map(move),
     tinkererPlugs: level.tinkererPlugs.map((plug) => ({
       ...plug,
-      plugStart: move(plug.plugStart),
-      outlet: move(plug.outlet),
+      plugStart: {
+        ...move(plug.plugStart),
+        x: plug.plugStart.x + offsetX + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+      },
+      outlet: {
+        ...move(plug.outlet),
+        x: plug.outlet.x + offsetX + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+      },
     })),
   };
 }

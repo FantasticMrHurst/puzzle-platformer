@@ -2,6 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 interface TutorialProbe {
   readonly scene: string;
+  readonly roster: readonly {
+    readonly id: string;
+    readonly position: { readonly x: number; readonly y: number };
+  }[];
   readonly tutorial?: {
     readonly roomId: string;
     readonly transitioning: boolean;
@@ -33,6 +37,28 @@ test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
       window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-1',
   );
   await expect(page.locator('canvas')).toBeVisible();
+});
+
+test('loads the 0-3 handoff scene and lands the crew on its deck', async ({
+  page,
+}) => {
+  await page.goto('/?level=tutorial-lab&testHandoff=0-3');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.scene === 'test-room',
+  );
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect
+    .poll(async () => {
+      const probe = await readTutorialProbe(page);
+      return (
+        probe.roster.length === 3 &&
+        probe.movement.contacts.grounded &&
+        probe.roster.every(
+          ({ position }) => position.y > 1_600 && position.y < 1_800,
+        )
+      );
+    })
+    .toBe(true);
 });
 
 test('frames Pilot low and takes him from the starter rope to the shaft', async ({

@@ -176,12 +176,7 @@ export class SmashablePulley {
     const weightCenterX = weightBounds?.centerX ?? wheelRightX;
 
     if (this.broken) {
-      this.drawRopeSegment(
-        wheelLeftX,
-        wheelY,
-        barrelAnchorX,
-        barrelAnchorY + this.barrel.height - 2,
-      );
+      this.drawRopeSegment(wheelLeftX, wheelY, wheelLeftX - 24, wheelY + 42);
     } else {
       this.drawRopeSegment(barrelAnchorX, barrelAnchorY, wheelLeftX, wheelY);
     }
