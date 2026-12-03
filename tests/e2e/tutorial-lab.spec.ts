@@ -138,7 +138,10 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
     ladderDeployed: true,
     cameraBounds: { x: 0, width: 3_840 },
   });
-  expect(initial.tutorial?.cameraScrollY).toBeGreaterThan(500);
+  const pilotScreenY =
+    initial.movement.position.y - initial.tutorial!.cameraScrollY;
+  expect(pilotScreenY).toBeGreaterThan(400);
+  expect(pilotScreenY).toBeLessThan(450);
 
   await page.keyboard.down('d');
   await expect
@@ -171,6 +174,29 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
     )
     .toBe(false);
 
+  await page.keyboard.down('d');
+  await page.waitForFunction(
+    () =>
+      (window.__PUZZLE_PLATFORMER_TEST__?.movement.position.x ?? 0) >= 1_000,
+    undefined,
+    { timeout: 8_000 },
+  );
+  await page.keyboard.up('d');
+  // Stop on the ledge so the visibility check doesn't depend on catching a
+  // frame during a brief run past the edge on a slow browser runner.
+  await expect
+    .poll(
+      async () => {
+        const { movement, tutorial } = await readTutorialProbe(page);
+        return {
+          onLedge: movement.contacts.grounded && movement.position.y < 880,
+          beforeEdge: movement.position.x < 1_120,
+          lowerFloorInView: (tutorial?.cameraScrollY ?? 0) + 720 > 1_280,
+        };
+      },
+      { timeout: 5_000 },
+    )
+    .toEqual({ onLedge: true, beforeEdge: true, lowerFloorInView: true });
   await page.keyboard.down('d');
   await expect
     .poll(

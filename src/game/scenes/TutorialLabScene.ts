@@ -61,6 +61,9 @@ import {
 } from '../../levels/tutorialRoom021';
 
 const ROOM_TOP = 64;
+const ROOM_01_CAMERA_LOOK_ABOVE_PX = 64;
+const ROOM_01_CAMERA_FALL_LOOK_DOWN_PX = 72;
+const ROOM_01_CAMERA_LEDGE_LOOK_DOWN_PX = 172;
 const PILOT_OPENING_LINE = "I can't believe I survived that.";
 const PILOT_OPENING_LINE_DURATION_MS = 4_000;
 const PILOT_LADDER_LINE = "I don't see anybody's name on this ladder.";
@@ -256,6 +259,14 @@ export class TutorialLabScene extends Phaser.Scene {
       );
     this.speechBubble.update(delta);
     this.ropeLadder.render(activeCharacter);
+
+    if (this.roomIndex === 0 && !this.transitioning) {
+      const { velocity } = activeCharacter.getDebugState();
+      this.cameras.main.setFollowOffset(
+        0,
+        this.getRoom01CameraOffset(activeCharacter.visualObject, velocity.y),
+      );
+    }
 
     if (
       this.fallSequenceActive &&
@@ -759,14 +770,7 @@ export class TutorialLabScene extends Phaser.Scene {
       .getMembers()
       .forEach((character) => character.setActive(character === active));
     if (!this.transitioning) {
-      this.cameras.main.startFollow(
-        active.visualObject,
-        true,
-        0.12,
-        0.12,
-        0,
-        TUTORIAL_CAMERA_LOOK_ABOVE_PX,
-      );
+      this.followActiveCharacter(this.roomIndex);
     }
   }
 
@@ -806,14 +810,15 @@ export class TutorialLabScene extends Phaser.Scene {
       this.room02Weight.prepareStep(
         true,
         active,
-        intent.moveX,
         this.abilityHeld,
+        GAMEPLAY_STEP_SECONDS,
       );
       gripDirection = this.room02Weight.getGripDirection(active.id);
     }
 
     this.ropeLadder.advance(GAMEPLAY_STEP_SECONDS);
     this.physics.world.singleStep();
+    if (this.roomIndex === 1) this.room02Weight.completeStep();
     members.forEach((character) =>
       character.completeSimulationStep(
         GAMEPLAY_STEP_SECONDS,
@@ -822,7 +827,6 @@ export class TutorialLabScene extends Phaser.Scene {
       ),
     );
     if (this.roomIndex === 1) {
-      this.room02Weight.completeStep();
       this.room02PressurePlate.update([
         { physicsObject: this.room02Weight.physicsObject },
       ]);
@@ -981,9 +985,20 @@ export class TutorialLabScene extends Phaser.Scene {
       TUTORIAL_ROOM_HEIGHT,
     );
     this.statusHud.setText(`TRANSITIONING TO ROOM ${nextRoom.id}…`);
+    const camera = this.cameras.main;
+    // Settle into 0-2's framing during the pan from 0-1's lower camera.
+    const destinationScrollY =
+      this.roomIndex === 0
+        ? camera.clampY(
+            this.roster.getActive().visualObject.y -
+              camera.height / 2 -
+              TUTORIAL_CAMERA_LOOK_ABOVE_PX,
+          )
+        : camera.scrollY;
     this.transitionTween = this.tweens.add({
-      targets: this.cameras.main,
+      targets: camera,
       scrollX: nextRoom.x,
+      scrollY: destinationScrollY,
       duration: TUTORIAL_CAMERA_PAN_MS,
       ease: 'Sine.easeInOut',
       onComplete: () => {
@@ -1014,20 +1029,44 @@ export class TutorialLabScene extends Phaser.Scene {
     const camera = this.cameras.main;
     camera.stopFollow();
     camera.setBounds(room.x, 0, room.width, TUTORIAL_ROOM_HEIGHT);
+    this.followActiveCharacter(roomIndex);
+  }
+
+  private followActiveCharacter(roomIndex: number): void {
+    const camera = this.cameras.main;
     const activeCharacter = this.roster.getActive();
-    camera.setScroll(
-      room.x,
-      activeCharacter.visualObject.y -
-        camera.height / 2 -
-        TUTORIAL_CAMERA_LOOK_ABOVE_PX,
-    );
+    const lookAbove =
+      roomIndex === 0
+        ? this.getRoom01CameraOffset(activeCharacter.visualObject, 0)
+        : TUTORIAL_CAMERA_LOOK_ABOVE_PX;
     camera.startFollow(
       activeCharacter.visualObject,
       true,
       0.12,
       0.12,
       0,
-      TUTORIAL_CAMERA_LOOK_ABOVE_PX,
+      lookAbove,
+    );
+  }
+
+  private getRoom01CameraOffset(
+    position: { readonly x: number; readonly y: number },
+    fallSpeed: number,
+  ): number {
+    const { x, y } = position;
+    // Reveal the landing on the approach to the first drop, before Pilot falls.
+    const ledgePreview = Math.min(
+      Phaser.Math.Clamp((x - 870) / 160, 0, 1),
+      Phaser.Math.Clamp((1_450 - x) / 190, 0, 1),
+      Phaser.Math.Clamp((1_200 - y) / 200, 0, 1),
+    );
+    const fallPreview = Phaser.Math.Clamp((fallSpeed - 180) / 560, 0, 1);
+    return (
+      ROOM_01_CAMERA_LOOK_ABOVE_PX -
+      Math.max(
+        ROOM_01_CAMERA_LEDGE_LOOK_DOWN_PX * ledgePreview,
+        ROOM_01_CAMERA_FALL_LOOK_DOWN_PX * fallPreview,
+      )
     );
   }
 
