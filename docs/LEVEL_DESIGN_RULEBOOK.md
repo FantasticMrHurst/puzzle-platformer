@@ -194,6 +194,21 @@ single character's envelope for the whole crew.
   deliberate part of the puzzle. Leave space to approach, grip, push, and see
   when the object activates the target.
 
+## Standard camera
+
+Use the approved room 0-1 camera as the starting point for new rooms and
+camera revisions. On the 720 px viewport, frame the active character about
+64 px below center during ordinary movement. Follow smoothly to keep useful
+space in view above and below the character.
+
+- Ease down before an intended drop so the player can see the next landing
+  or hazard from the ledge. Place the preview according to the room's
+  geometry. Use a smaller downward adjustment during fast falls.
+- Ease into the destination's vertical framing during a room pan. Keep
+  the camera following the crew through continuous falls between sections.
+- Playtest ordinary jumps, climbs, drops, and room transitions when applying
+  this standard. Check what the player can see before leaving the ground.
+
 ## Puzzle gates and bypass checks
 
 - If a mechanic is required to proceed, the route it unlocks must be physically
@@ -212,6 +227,14 @@ single character's envelope for the whole crew.
   door can sit at floor level with fixed wall geometry above it up to the roof
   to prevent a jump-over bypass. Keep gate colliders out of adjacent pits or
   rooms unless that extension is explicitly part of the design.
+
+- For Brute's heavy objects, check reach and footing when he takes hold.
+  Keep the hold through stops, reversals, and blocked movement until the
+  player releases the ability. Use the distance both bodies can travel so
+  they stop together against obstacles or travel limits.
+- Pulley weights fall under gravity and settle without tumbling or rolling.
+  A released rope has a fixed length, stays attached to the weight at one
+  end, and trails freely without pulling the weight or limiting travel.
 
 ## Blockout and iteration
 
@@ -351,6 +374,16 @@ current open playtest questions.
 
 ## Learning log
 
+- **0-1 camera approved, 2026-12-03.** The previous framing hid the lower floor at
+  the first drop. The camera now starts with Pilot slightly below center
+  and eases down on approach. The browser check confirmed the lower floor
+  is visible before Pilot leaves the ledge. The player approved the feel
+  after playtesting and selected it as the standard for future work.
+- When neighboring rooms use different camera framing, ease into the
+  destination's vertical framing during the pan. A browser check with the
+  crew placed at the exits confirmed both pans and the continuous drop
+  into 0-3 after this adjustment.
+
 ### 0-2.1 to 0-3 — accepted working baseline, 2026-12-02
 
 - The previous scene handoff could show a black screen. Keep the floor drop,
@@ -390,7 +423,7 @@ what was observed, the change or conclusion, and what still needs checking.
 | Observation / design hypothesis | Tutorial 0-2.1 → 0-3 transition review | The player reports that entering 0-3 from 0-2.1 can show a black screen. Combine the labeled corridor and basement within one playable scene so removing the floor continues the same physics world and camera through the fall. This is a transition fix only: preserve 0-3's original geometry and mechanics, including the two purple pillars that wedge the crew on landing. The Pilot's first action is to wall-jump out of that pocket and deploy the ladder. Do not add side walls, roof pieces, or other geometry around the 0-3 landing pocket. Preserve the pulley/weight, pressure plate, hidden room, plug puzzle, elevator, and other authored lab systems. Verify the full fall, landing, Pilot escape, ladder, and remaining mechanisms in playtest. |
 | Implementation observation | Tutorial 0-2.1 → 0-3 combined scene | The 0-3 layout transform expects a room-local horizontal offset. Passing the tutorial world's absolute X to that transform split the coordinate spaces: most geometry moved globally while custom pillar positions remained room-local. Keep the established local transform unchanged, then translate the entire transformed room and all its mechanics by the tutorial room's world X. Keep the 0-2.1 drop open-sided; additional walls above the original 0-3 landing pillars turn a short wall-jump exit into a tall enclosed shaft and trap the crew. Preserve the original 0-3 world height and relative coordinates exactly. |
 | Design clarification | Tutorial 0-3 opening | The two purple pillars around the landing pocket are intentional traversal geometry, not stray blockers. Crew land between them; Pilot wall-jumps out and deploys the ladder to bring the others along. Keep the existing service wall solid above and around the doorway, with only the 96 px moving door panel. Preserve the hidden room, plug puzzle, elevator, and all other lab systems while fixing the corridor-to-basement transition. |
-| Design hypothesis | Tutorial 0-3 Brute device | Replace only the Brute's floor-smash puzzle with a smashable barrel on the first platform between the arriving crew and pressure plate, just beyond the landing-side wall. Suspend a fixed pulley in the air close to the pressure plate, with the weight hanging from the rope's right end. Breaking the barrel disconnects its anchor and releases the weight to fall under gravity to the deck. Treat it as a ragdoll-like dynamic body that tumbles and rolls clear when blocked by a character or object; Brute then grips and moves it onto the plate. Keep movement across the connected floors unrestricted. Playtest that the barrel is reachable, the weight reaches the floor, clears blockers, and the push route remains clear. |
+| Browser verification | Tutorial 0-2 and 0-3 heavy objects | Brute held the 0-2 block through movement, the travel limit, and reversal until F was released. In 0-3 the barrel released the weight, the weight dropped with Pilot underneath, Pilot could not shove it after landing, and Brute pulled it onto the plate. The rope stayed attached and reset with the puzzle. The barrel, wheel, weight spawn, and plate positions stayed fixed. |
 
 ## Further reading
 

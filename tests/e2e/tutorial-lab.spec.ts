@@ -138,7 +138,10 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
     ladderDeployed: true,
     cameraBounds: { x: 0, width: 3_840 },
   });
-  expect(initial.tutorial?.cameraScrollY).toBeGreaterThan(500);
+  const pilotScreenY =
+    initial.movement.position.y - initial.tutorial!.cameraScrollY;
+  expect(pilotScreenY).toBeGreaterThan(400);
+  expect(pilotScreenY).toBeLessThan(450);
 
   await page.keyboard.down('d');
   await expect
@@ -172,6 +175,17 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
     .toBe(false);
 
   await page.keyboard.down('d');
+  await page.waitForFunction(() => {
+    const probe = window.__PUZZLE_PLATFORMER_TEST__;
+    if (!probe?.tutorial) return false;
+    const { contacts, position } = probe.movement;
+    return (
+      contacts.grounded &&
+      position.x > 1_030 &&
+      position.x < 1_120 &&
+      probe.tutorial.cameraScrollY + 720 > 1_280
+    );
+  });
   await expect
     .poll(
       async () => {

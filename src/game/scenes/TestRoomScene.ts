@@ -297,7 +297,6 @@ export class TestRoomScene extends Phaser.Scene {
                 maxX: this.level.world.width - counterweightData.width,
               }
             : undefined,
-          ragdollOnDrop: this.tutorialRoom03,
         },
       );
       this.serviceLift = new ServiceLift(this, {
@@ -327,10 +326,6 @@ export class TestRoomScene extends Phaser.Scene {
         }),
       );
       this.pushableBlocks.push(this.counterweight);
-      this.physics.add.collider(
-        this.counterweight.physicsObject,
-        this.staticGeometry,
-      );
       if (this.breakableFloor !== undefined) {
         this.physics.add.collider(
           this.counterweight.physicsObject,
@@ -421,7 +416,7 @@ export class TestRoomScene extends Phaser.Scene {
     );
     this.createSpawnMarkers(this.level);
     this.createCharacters(this.level);
-    this.createTutorialRagdollColliders();
+    this.createPushableBlockColliders();
     if (this.tutorialRoom03Handoff !== undefined) {
       this.roster
         .getMembers()
@@ -627,16 +622,26 @@ export class TestRoomScene extends Phaser.Scene {
           companion.prepareSimulationStep(GAMEPLAY_STEP_SECONDS),
         );
         const moveX = this.pendingIntent.moveX;
-        let gripDirection: -1 | 0 | 1 = 0;
+        const grippedBlock =
+          this.pushableBlocks.find((block) =>
+            block.getGripDirection(activeCharacter.id),
+          ) ??
+          this.pushableBlocks.find((block) =>
+            block.canStartGrip(
+              this.isSignalActive(block.data.channel),
+              activeCharacter,
+            ),
+          );
         for (const block of this.pushableBlocks) {
           block.prepareStep(
             this.isSignalActive(block.data.channel),
             activeCharacter,
-            moveX,
-            this.primaryAbilityHeld,
+            block === grippedBlock && this.primaryAbilityHeld,
+            GAMEPLAY_STEP_SECONDS,
           );
-          gripDirection ||= block.getGripDirection(activeCharacter.id);
         }
+        const gripDirection =
+          grippedBlock?.getGripDirection(activeCharacter.id) ?? 0;
         this.mechanismConsoles.forEach((consoleObject) =>
           consoleObject.update(activeCharacter),
         );
@@ -663,6 +668,17 @@ export class TestRoomScene extends Phaser.Scene {
         );
         this.physics.world.singleStep();
         this.serviceLift?.complete();
+        this.pushableBlocks.forEach((block) => block.completeStep());
+        if (
+          this.smashablePulley !== undefined &&
+          this.counterweight !== undefined
+        ) {
+          this.smashablePulley.advanceRope(
+            this.counterweight.physicsObject,
+            this.staticGeometry,
+            GAMEPLAY_STEP_SECONDS,
+          );
+        }
         this.roster
           .getMembers()
           .forEach((character) =>
@@ -684,7 +700,6 @@ export class TestRoomScene extends Phaser.Scene {
           if (consumed) this.grabPressed = false;
         }
         this.clearConsumedInputEdges();
-        this.pushableBlocks.forEach((block) => block.completeStep());
         this.pressurePlates.forEach((plate) => plate.update(plateOccupants));
         this.updateGates();
         this.updateTutorialRoom021Fall();
@@ -976,9 +991,8 @@ export class TestRoomScene extends Phaser.Scene {
         this.physics.add.collider(
           character.physicsObject,
           block.physicsObject,
-          this.tutorialRoom03 && block === this.counterweight
-            ? () => block.reactToRagdollCollision(character.physicsObject.x)
-            : undefined,
+          undefined,
+          () => block.canCollideWithCharacters(),
         ),
       );
       this.poweredBridges.forEach((bridge) =>
@@ -1028,27 +1042,26 @@ export class TestRoomScene extends Phaser.Scene {
     );
   }
 
-  private createTutorialRagdollColliders(): void {
-    const weight = this.tutorialRoom03 ? this.counterweight : undefined;
-    if (weight === undefined) return;
-
-    const connectImpact = (object: {
-      readonly physicsObject: Phaser.GameObjects.Rectangle;
-    }): void => {
-      if (object.physicsObject === weight.physicsObject) return;
-      this.physics.add.collider(
-        weight.physicsObject,
-        object.physicsObject,
-        () => weight.reactToRagdollCollision(object.physicsObject.x),
-      );
-    };
-
-    this.pushableBlocks.forEach(connectImpact);
-    this.gates.forEach(connectImpact);
-    this.poweredBridges.forEach(connectImpact);
-    this.plantStructures.forEach(connectImpact);
-    if (this.serviceLift !== undefined) connectImpact(this.serviceLift);
-    if (this.secretWall !== undefined) connectImpact(this.secretWall);
+  private createPushableBlockColliders(): void {
+    this.pushableBlocks.forEach((block, index) => {
+      this.physics.add.collider(block.physicsObject, this.staticGeometry);
+      const obstacles = [
+        ...this.pushableBlocks.slice(index + 1),
+        ...this.gates,
+        ...this.poweredBridges,
+        ...this.plantStructures,
+        this.serviceLift,
+        this.secretWall,
+      ];
+      for (const obstacle of obstacles) {
+        if (obstacle !== undefined) {
+          this.physics.add.collider(
+            block.physicsObject,
+            obstacle.physicsObject,
+          );
+        }
+      }
+    });
   }
 
   private createHud(level: LevelData): void {

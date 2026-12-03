@@ -10,6 +10,13 @@ and mechanics below the corridor.
 
 ## Room 0-1 blockout
 
+The camera normally frames Pilot slightly below center. As Pilot approaches
+the first drop after the rope, it eases down to bring the lower floor into
+view before takeoff. Faster falls also get a smaller downward adjustment.
+The browser smoke test confirmed the lower floor enters view while Pilot is
+still on the ledge. The player approved the framing on December 3, 2026.
+Room 0-1 is the reference implementation for the rulebook's camera standard.
+
 Room 0-1 uses the same 64 px grid and colored rectangular formations as the
 other movement labs. The route teaches Pilot’s tools in sequence:
 
@@ -42,7 +49,9 @@ reference for spacing, flow, and difficulty progression in future levels.
 
 Only the active room is within the camera bounds during play. On exit, player
 input locks while the camera pans for 1.2 seconds. The camera bounds expand for
-that pan, then contract to the destination room when it completes.
+that pan, then contract to the destination room when it completes. The pan
+from 0-1 also eases into 0-2's vertical framing so the view stays smooth when
+follow resumes.
 
 ## Room 0-2 blockout
 
@@ -129,12 +138,11 @@ only 96 px tall, slightly taller than the 72 px characters. In the Brute
 puzzle, a crushable barrel sits on the first platform between the arriving crew
 and pressure plate, just beyond the landing-side wall. A fixed pulley hangs
 suspended in the air near the pressure plate, with the weight on the rope's
-right end. Smashing the barrel disconnects its rope anchor and releases the
-weight to fall under gravity to the deck. Treat the weight as a ragdoll-like
-dynamic physics object: it tumbles, and rolls clear if a character or object
-blocks it. Brute can then grip and move it onto the plate. The weight is not
-dropped onto the plate or snapped to a limited travel range. Preserve the hidden
-room, plug puzzle, lift, and the remaining lab routes and mechanisms unchanged.
+right end. Smashing the barrel releases the weight to fall straight down
+under gravity and settle on the deck. The falling weight clears characters
+on its way down. Once settled, it stays put when characters walk into it.
+Brute grips it with F and moves it onto the plate. The rope slips free of
+the pulley, stays tied to the weight, and trails behind it across the floor.
 The layout is offset beneath the 0-2.1 shaft, with the main deck aligned to the
 crew's fall. One scene owns the corridor, open shaft, landing space, and
 basement mechanisms; the camera follows continuously between the two labeled

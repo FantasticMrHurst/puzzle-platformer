@@ -4,14 +4,18 @@ import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import type { PushableBlockData } from '../levels/LevelSchema';
 
 const CONTACT_TOLERANCE_PX = 16;
-const RAGDOLL_ROLL_SPEED = 190;
-const RAGDOLL_SPIN_SPEED = 300;
 
 type GripSide = 'left' | 'right';
 
 export interface PushableBlockOptions {
   readonly horizontalLimits?: { readonly minX: number; readonly maxX: number };
-  readonly ragdollOnDrop?: boolean;
+}
+
+interface GripMovement {
+  readonly characterBody: Phaser.Physics.Arcade.Body;
+  readonly characterStartX: number;
+  readonly blockStartX: number;
+  readonly requestedDeltaX: number;
 }
 
 export class PushableBlock {
@@ -21,11 +25,14 @@ export class PushableBlock {
   private readonly statusText: Phaser.GameObjects.Text;
   private readonly minPushX: number;
   private readonly maxPushX: number;
-  private readonly ragdollOnDrop: boolean;
-  private grippedCharacterId: string | null = null;
-  private gripSide: GripSide | null = null;
+  private readonly isCounterweight: boolean;
+  private grip: {
+    readonly characterId: string;
+    readonly side: GripSide;
+  } | null = null;
+  private gripMovement?: GripMovement;
+  private released = false;
   private falling = false;
-  private ragdollReleased = false;
 
   public constructor(
     scene: Phaser.Scene,
@@ -34,17 +41,16 @@ export class PushableBlock {
   ) {
     this.minPushX = options.horizontalLimits?.minX ?? data.x;
     this.maxPushX = options.horizontalLimits?.maxX ?? data.maxPushX;
-    this.ragdollOnDrop = options.ragdollOnDrop ?? false;
-    const isCounterweight = data.id === 'tutorial-pulley-counterweight';
+    this.isCounterweight = data.id === 'tutorial-pulley-counterweight';
     this.physicsObject = scene.add
       .rectangle(
         data.x + data.width / 2,
         data.y + data.height / 2,
         data.width,
         data.height,
-        isCounterweight ? 0x8a5a22 : 0x64748b,
+        this.isCounterweight ? 0x8a5a22 : 0x64748b,
       )
-      .setStrokeStyle(3, isCounterweight ? 0xfbbf24 : 0xe2e8f0)
+      .setStrokeStyle(3, this.isCounterweight ? 0xfbbf24 : 0xe2e8f0)
       .setDepth(4);
     scene.physics.add.existing(this.physicsObject);
 
@@ -52,16 +58,15 @@ export class PushableBlock {
       throw new TypeError('PushableBlock requires a dynamic Arcade body');
     }
     this.body = this.physicsObject.body;
-    this.body.setAllowGravity(false);
-    this.body.setImmovable(true);
+    this.body.setAllowGravity(false).setImmovable(true);
     this.body.pushable = false;
-    this.body.setMaxVelocity(data.pushSpeed, 0);
+    this.body.setMaxVelocity(data.pushSpeed, 1_000);
 
     this.statusText = scene.add
       .text(
         data.x + data.width / 2,
         data.y + data.height / 2,
-        isCounterweight ? 'WEIGHT · HELD' : 'LOCKED',
+        this.isCounterweight ? 'WEIGHT · HELD' : 'LOCKED',
         {
           color: '#f8fafc',
           fontFamily: 'ui-monospace, monospace',
@@ -76,62 +81,151 @@ export class PushableBlock {
   public prepareStep(
     signalActive: boolean,
     activeCharacter: PlayerCharacter,
-    moveX: number,
     primaryAbilityHeld: boolean,
+    deltaSeconds: number,
   ): void {
-    const canGrip =
-      !this.falling &&
-      signalActive &&
-      activeCharacter.getArchetype() === this.data.requiredArchetype &&
-      activeCharacter.getContacts().grounded &&
-      primaryAbilityHeld;
-
-    if (!canGrip) {
-      this.releaseGrip();
-    } else if (this.grippedCharacterId === null) {
-      const gripSide = this.findGripSide(activeCharacter);
-      if (gripSide !== null) {
-        this.grippedCharacterId = activeCharacter.id;
-        this.gripSide = gripSide;
-      }
-    } else if (
-      this.grippedCharacterId !== activeCharacter.id ||
-      !this.isStillAttached(activeCharacter)
+    const characterBody = activeCharacter.physicsObject.body;
+    if (
+      !primaryAbilityHeld ||
+      !signalActive ||
+      activeCharacter.getArchetype() !== this.data.requiredArchetype ||
+      !(characterBody instanceof Phaser.Physics.Arcade.Body)
     ) {
-      this.releaseGrip();
+      this.grip = null;
+    } else if (this.grip?.characterId !== activeCharacter.id) {
+      const side = this.getAvailableGripSide(activeCharacter);
+      this.grip =
+        side === null ? null : { characterId: activeCharacter.id, side };
     }
 
-    const gripped = this.grippedCharacterId !== null;
-    let blockVelocityX =
-      this.ragdollReleased && !gripped ? this.body.velocity.x : 0;
-    if (gripped && moveX !== 0) {
-      const characterVelocityX = activeCharacter.getDebugState().velocity.x;
-      blockVelocityX = Phaser.Math.Clamp(
-        characterVelocityX,
-        -this.data.pushSpeed,
-        this.data.pushSpeed,
+    this.gripMovement = undefined;
+    this.body
+      .setImmovable(!this.falling && this.grip === null)
+      .setAllowGravity(this.released && (this.falling || this.grip !== null));
+    this.body.setVelocityX(0);
+    if (
+      this.grip !== null &&
+      characterBody instanceof Phaser.Physics.Arcade.Body
+    ) {
+      const speed = this.data.pushSpeed;
+      const requestedDeltaX = Phaser.Math.Clamp(
+        Phaser.Math.Clamp(characterBody.velocity.x, -speed, speed) *
+          deltaSeconds,
+        Math.min(0, this.minPushX - this.body.left),
+        Math.max(0, this.maxPushX - this.body.left),
       );
-
-      if (
-        (blockVelocityX < 0 && this.getLeft() <= this.minPushX) ||
-        (blockVelocityX > 0 && this.getLeft() >= this.maxPushX)
-      ) {
-        blockVelocityX = 0;
-      }
+      const velocityX = requestedDeltaX / deltaSeconds;
+      this.gripMovement = {
+        characterBody,
+        characterStartX: characterBody.x,
+        blockStartX: this.body.x,
+        requestedDeltaX,
+      };
+      this.body.setVelocityX(velocityX);
+      characterBody.setVelocityX(velocityX);
+      characterBody.setVelocityY(Math.max(0, characterBody.velocity.y));
     }
 
-    this.body.setVelocityX(blockVelocityX);
-    if (this.ragdollReleased && gripped) {
-      this.body.setAngularVelocity(0);
-      this.physicsObject.setAngle(0);
-    }
+    this.updatePresentation(signalActive);
+  }
 
+  public canStartGrip(
+    signalActive: boolean,
+    character: PlayerCharacter,
+  ): boolean {
+    return (
+      signalActive &&
+      character.getArchetype() === this.data.requiredArchetype &&
+      this.getAvailableGripSide(character) !== null
+    );
+  }
+
+  public getGripDirection(characterId: string): -1 | 0 | 1 {
+    if (this.grip?.characterId !== characterId) return 0;
+    return this.grip.side === 'left' ? 1 : -1;
+  }
+
+  public canCollideWithCharacters(): boolean {
+    return !this.falling;
+  }
+
+  public completeStep(): void {
+    const movement = this.gripMovement;
+    if (movement !== undefined) {
+      // Both bodies use the shorter travel when either hits an obstacle.
+      const { characterBody, characterStartX, blockStartX, requestedDeltaX } =
+        movement;
+      const direction = Math.sign(requestedDeltaX);
+      const distance = Math.max(
+        0,
+        Math.min(
+          Math.abs(requestedDeltaX),
+          (characterBody.x - characterStartX) * direction,
+          (this.body.x - blockStartX) * direction,
+        ),
+      );
+      const deltaX = distance * direction;
+      const stopped = distance < Math.abs(requestedDeltaX) - 0.001;
+      syncBodyX(characterBody, characterStartX + deltaX, stopped);
+      syncBodyX(this.body, blockStartX + deltaX, stopped);
+    }
+    this.falling =
+      this.body.allowGravity &&
+      !this.body.blocked.down &&
+      !this.body.touching.down;
+    this.statusText.setPosition(this.physicsObject.x, this.physicsObject.y);
+  }
+
+  public reset(): void {
+    this.grip = null;
+    this.gripMovement = undefined;
+    this.released = false;
+    this.falling = false;
+    this.body.setAllowGravity(false).setImmovable(true);
+    this.body.reset(
+      this.data.x + this.data.width / 2,
+      this.data.y + this.data.height / 2,
+    );
+    this.statusText.setPosition(this.physicsObject.x, this.physicsObject.y);
+    this.updatePresentation(false);
+  }
+
+  public drop(): void {
+    if (this.released) return;
+    this.released = true;
+    this.falling = true;
+    this.body.setVelocity(0, 0).setImmovable(false).setAllowGravity(true);
+  }
+
+  private getAvailableGripSide(character: PlayerCharacter): GripSide | null {
+    if (this.falling || !character.getContacts().grounded) return null;
+    const characterBounds = character.physicsObject.getBounds();
+    const blockBounds = this.physicsObject.getBounds();
+    if (
+      characterBounds.bottom <= blockBounds.top ||
+      characterBounds.top >= blockBounds.bottom
+    ) {
+      return null;
+    }
+    if (
+      Math.abs(characterBounds.right - blockBounds.left) <= CONTACT_TOLERANCE_PX
+    ) {
+      return 'left';
+    }
+    return Math.abs(characterBounds.left - blockBounds.right) <=
+      CONTACT_TOLERANCE_PX
+      ? 'right'
+      : null;
+  }
+
+  private updatePresentation(signalActive: boolean): void {
+    const gripped = this.grip !== null;
     this.physicsObject.setFillStyle(
       gripped
         ? 0xfacc15
         : signalActive
           ? 0xf97316
-          : this.data.id === 'tutorial-pulley-counterweight'
+          : this.isCounterweight
             ? 0x8a5a22
             : 0x64748b,
     );
@@ -140,153 +234,23 @@ export class PushableBlock {
         ? 'GRIPPED ↔'
         : signalActive
           ? 'HOLD F'
-          : this.data.id === 'tutorial-pulley-counterweight'
+          : this.isCounterweight
             ? 'WEIGHT · HELD'
             : 'LOCKED',
     );
   }
+}
 
-  public canStartGrip(
-    signalActive: boolean,
-    character: PlayerCharacter,
-  ): boolean {
-    return (
-      !this.falling &&
-      signalActive &&
-      character.getArchetype() === this.data.requiredArchetype &&
-      character.getContacts().grounded &&
-      this.findGripSide(character) !== null
-    );
+function syncBodyX(
+  body: Phaser.Physics.Arcade.Body,
+  x: number,
+  stopped: boolean,
+): void {
+  const correction = x - body.x;
+  body.x = x;
+  body.updateCenter();
+  if (body.gameObject instanceof Phaser.GameObjects.Rectangle) {
+    body.gameObject.x += correction;
   }
-
-  public getGripDirection(characterId: string): -1 | 0 | 1 {
-    if (this.grippedCharacterId !== characterId || this.gripSide === null) {
-      return 0;
-    }
-    return this.gripSide === 'left' ? 1 : -1;
-  }
-
-  public completeStep(): void {
-    if (this.falling && this.body.blocked.down) {
-      if (this.ragdollReleased) {
-        this.falling = false;
-      } else {
-        this.stopFalling();
-      }
-    }
-    if (this.ragdollReleased && this.body.blocked.left) {
-      this.rollAwayFromDirection(1);
-    } else if (this.ragdollReleased && this.body.blocked.right) {
-      this.rollAwayFromDirection(-1);
-    }
-    if (this.getLeft() < this.minPushX) {
-      this.body.reset(this.minPushX + this.data.width / 2, this.body.center.y);
-      this.body.setVelocity(0, 0);
-    }
-    if (this.getLeft() > this.maxPushX) {
-      this.body.reset(this.maxPushX + this.data.width / 2, this.body.center.y);
-      this.body.setVelocity(0, 0);
-    }
-    this.statusText.setPosition(this.physicsObject.x, this.physicsObject.y);
-  }
-
-  public reset(): void {
-    this.stopFalling();
-    this.body.reset(
-      this.data.x + this.data.width / 2,
-      this.data.y + this.data.height / 2,
-    );
-    this.physicsObject.setAngle(0);
-    this.body.setVelocity(0, 0);
-    this.physicsObject.setFillStyle(
-      this.data.id === 'tutorial-pulley-counterweight' ? 0x8a5a22 : 0x64748b,
-    );
-    this.statusText.setPosition(this.physicsObject.x, this.physicsObject.y);
-    this.statusText.setText(
-      this.data.id === 'tutorial-pulley-counterweight'
-        ? 'WEIGHT · HELD'
-        : 'LOCKED',
-    );
-    this.releaseGrip();
-  }
-
-  public drop(): void {
-    this.falling = true;
-    this.ragdollReleased = this.ragdollOnDrop;
-    this.body.setVelocityX(0);
-    this.body.setImmovable(false).setAllowGravity(true);
-    this.body.setMaxVelocity(this.data.pushSpeed, 1_000);
-    if (this.ragdollReleased) {
-      this.body
-        .setMass(8)
-        .setBounce(0.08, 0.12)
-        .setDragX(220)
-        .setAngularDrag(180)
-        .setAngularVelocity(160);
-      this.body.pushable = true;
-    }
-  }
-
-  public reactToRagdollCollision(obstacleCenterX: number): void {
-    if (!this.ragdollReleased || this.grippedCharacterId !== null) return;
-    const awayFromObstacle = Math.sign(this.physicsObject.x - obstacleCenterX);
-    const direction = awayFromObstacle || Math.sign(this.body.velocity.x);
-    this.rollAwayFromDirection(direction < 0 ? -1 : 1);
-  }
-
-  private stopFalling(): void {
-    this.falling = false;
-    this.ragdollReleased = false;
-    this.body.setImmovable(true).setAllowGravity(false).setVelocityY(0);
-    this.body.setMaxVelocity(this.data.pushSpeed, 0);
-    this.body
-      .setMass(1)
-      .setBounce(0, 0)
-      .setDrag(0, 0)
-      .setAngularDrag(0)
-      .setAngularVelocity(0);
-    this.body.pushable = false;
-    this.physicsObject.setAngle(0);
-  }
-
-  private rollAwayFromDirection(direction: -1 | 1): void {
-    this.body.setVelocityX(direction * RAGDOLL_ROLL_SPEED);
-    this.body.setAngularVelocity(direction * RAGDOLL_SPIN_SPEED);
-  }
-
-  private getLeft(): number {
-    return this.body.left;
-  }
-
-  private findGripSide(character: PlayerCharacter): GripSide | null {
-    const characterBounds = character.physicsObject.getBounds();
-    const blockBounds = this.physicsObject.getBounds();
-    const overlapsVertically =
-      characterBounds.bottom > blockBounds.top &&
-      characterBounds.top < blockBounds.bottom;
-    if (!overlapsVertically) {
-      return null;
-    }
-
-    const reachesLeftSide =
-      characterBounds.right >= blockBounds.left - CONTACT_TOLERANCE_PX &&
-      characterBounds.right <= blockBounds.left + CONTACT_TOLERANCE_PX;
-    if (reachesLeftSide) {
-      return 'left';
-    }
-
-    const reachesRightSide =
-      characterBounds.left >= blockBounds.right - CONTACT_TOLERANCE_PX &&
-      characterBounds.left <= blockBounds.right + CONTACT_TOLERANCE_PX;
-    return reachesRightSide ? 'right' : null;
-  }
-
-  private isStillAttached(character: PlayerCharacter): boolean {
-    return this.findGripSide(character) === this.gripSide;
-  }
-
-  private releaseGrip(): void {
-    this.grippedCharacterId = null;
-    this.gripSide = null;
-  }
+  if (stopped) body.setVelocityX(0);
 }

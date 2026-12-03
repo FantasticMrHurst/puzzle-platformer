@@ -4,7 +4,20 @@ import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import type { StaticGeometryData } from '../levels/LevelSchema';
 
 const DEFAULT_BREAK_REACH_PX = 34;
+const ROPE_POINT_SPACING_PX = 18;
+const ROPE_GRAVITY = 1_200;
+const ROPE_DAMPING = 0.985;
+const ROPE_FLOOR_DRAG = 0.72;
+const ROPE_CONSTRAINT_PASSES = 12;
 type PulleyBounds = Pick<StaticGeometryData, 'x' | 'y' | 'width' | 'height'>;
+
+interface RopePoint {
+  x: number;
+  y: number;
+  previousX: number;
+  previousY: number;
+  grounded: boolean;
+}
 
 interface PulleyWheelLayout {
   readonly x: number;
@@ -23,6 +36,8 @@ export class SmashablePulley {
   private readonly barrelArt: Phaser.GameObjects.Graphics;
   private readonly label: Phaser.GameObjects.Text;
   private broken = false;
+  private ropePoints: RopePoint[] = [];
+  private ropeLinkLength = 0;
 
   public constructor(
     scene: Phaser.Scene,
@@ -60,7 +75,78 @@ export class SmashablePulley {
   public render(weight?: Phaser.GameObjects.Rectangle): void {
     this.pulleyArt.clear();
     this.drawMountAndWheel();
-    this.drawRope(weight?.getBounds());
+    const path =
+      this.ropePoints.length > 0
+        ? this.ropePoints
+        : this.getSuspendedPath(weight?.getBounds());
+    this.drawRope(path);
+  }
+
+  public advanceRope(
+    weight: Phaser.GameObjects.Rectangle,
+    terrain: Phaser.Physics.Arcade.StaticGroup,
+    deltaSeconds: number,
+  ): void {
+    if (!this.broken) return;
+
+    const bounds = weight.getBounds();
+    if (this.ropePoints.length === 0) this.releaseRope(bounds);
+    const [anchor, ...freePoints] = this.ropePoints;
+    if (anchor === undefined) return;
+    anchor.x = bounds.centerX;
+    anchor.y = bounds.top;
+    const surfaces = terrain
+      .getChildren()
+      .map(({ body }) => body)
+      .filter(
+        (body): body is Phaser.Physics.Arcade.StaticBody =>
+          body instanceof Phaser.Physics.Arcade.StaticBody && body.enable,
+      );
+
+    for (const point of freePoints) {
+      const drag = ROPE_DAMPING * (point.grounded ? ROPE_FLOOR_DRAG : 1);
+      const velocityX = (point.x - point.previousX) * drag;
+      const velocityY = (point.y - point.previousY) * ROPE_DAMPING;
+      point.previousX = point.x;
+      point.previousY = point.y;
+      point.x += velocityX;
+      point.y += velocityY + ROPE_GRAVITY * deltaSeconds * deltaSeconds;
+      point.grounded = false;
+    }
+
+    for (let pass = 0; pass < ROPE_CONSTRAINT_PASSES; pass++) {
+      for (let i = 1; i < this.ropePoints.length; i++) {
+        const a = this.ropePoints[i - 1]!;
+        const b = this.ropePoints[i]!;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < 0.001) continue;
+        const correction = (distance - this.ropeLinkLength) / distance;
+        if (i > 1) {
+          a.x += dx * correction * 0.5;
+          a.y += dy * correction * 0.5;
+        }
+        const share = i === 1 ? 1 : 0.5;
+        b.x -= dx * correction * share;
+        b.y -= dy * correction * share;
+      }
+      for (const point of freePoints) {
+        for (const surface of surfaces) {
+          const floorY = surface.top - 2;
+          if (
+            point.x >= surface.left &&
+            point.x <= surface.right &&
+            point.y > floorY &&
+            point.previousY <= floorY &&
+            point.y < surface.bottom
+          ) {
+            point.y = floorY;
+            point.grounded = true;
+          }
+        }
+      }
+    }
   }
 
   public tryBreak(character: PlayerCharacter): boolean {
@@ -95,6 +181,7 @@ export class SmashablePulley {
   }
 
   public reset(): void {
+    this.ropePoints = [];
     this.setBroken(false);
   }
 
@@ -166,32 +253,59 @@ export class SmashablePulley {
     this.pulleyArt.fillCircle(x, y, radius * 0.2);
   }
 
-  private drawRope(weightBounds?: Phaser.Geom.Rectangle): void {
-    const { x: wheelX, y: wheelY, radius } = this.wheel;
-    const barrelAnchorX = this.barrel.x + this.barrel.width / 2;
-    const barrelAnchorY = this.barrel.y;
-    const wheelLeftX = wheelX - radius * 0.72;
-    const wheelRightX = wheelX + radius;
-    const ropeEndY = weightBounds?.top ?? wheelY + 90;
-    const weightCenterX = weightBounds?.centerX ?? wheelRightX;
-
-    if (this.broken) {
-      this.drawRopeSegment(wheelLeftX, wheelY, wheelLeftX - 24, wheelY + 42);
-    } else {
-      this.drawRopeSegment(barrelAnchorX, barrelAnchorY, wheelLeftX, wheelY);
-    }
-    this.drawRopeSegment(wheelRightX, wheelY, weightCenterX, ropeEndY);
+  private getSuspendedPath(
+    weight?: Phaser.Geom.Rectangle,
+  ): Phaser.Math.Vector2[] {
+    const { x, y, radius } = this.wheel;
+    return [
+      new Phaser.Math.Vector2(
+        weight?.centerX ?? x + radius,
+        weight?.top ?? y + 90,
+      ),
+      new Phaser.Math.Vector2(x + radius, y),
+      new Phaser.Math.Vector2(x, y - radius),
+      new Phaser.Math.Vector2(x - radius, y),
+      new Phaser.Math.Vector2(
+        this.barrel.x + this.barrel.width / 2,
+        this.barrel.y,
+      ),
+    ];
   }
 
-  private drawRopeSegment(
-    startX: number,
-    startY: number,
-    endX: number,
-    endY: number,
-  ): void {
-    this.pulleyArt.lineStyle(5, 0x1e293b, 1);
-    this.pulleyArt.lineBetween(startX, startY, endX, endY);
-    this.pulleyArt.lineStyle(2, 0xfbbf24, 1);
-    this.pulleyArt.lineBetween(startX, startY, endX, endY);
+  private releaseRope(weight: Phaser.Geom.Rectangle): void {
+    const path = this.getSuspendedPath(weight);
+    const lengths = path.slice(1).map((point, i) => point.distance(path[i]!));
+    const length = lengths.reduce((sum, piece) => sum + piece, 0);
+    const links = Math.max(1, Math.ceil(length / ROPE_POINT_SPACING_PX));
+    this.ropeLinkLength = length / links;
+    let segment = 0;
+    let segmentStart = 0;
+    for (let i = 0; i <= links; i++) {
+      const distance = i * this.ropeLinkLength;
+      while (
+        segment < lengths.length - 1 &&
+        distance > segmentStart + lengths[segment]!
+      ) {
+        segmentStart += lengths[segment]!;
+        segment++;
+      }
+      const fraction = (distance - segmentStart) / (lengths[segment] || 1);
+      const start = path[segment]!;
+      const end = path[segment + 1]!;
+      const x = Phaser.Math.Linear(start.x, end.x, fraction);
+      const y = Phaser.Math.Linear(start.y, end.y, fraction);
+      this.ropePoints.push({
+        x,
+        y,
+        previousX: x,
+        previousY: y,
+        grounded: false,
+      });
+    }
+  }
+
+  private drawRope(points: { readonly x: number; readonly y: number }[]): void {
+    this.pulleyArt.lineStyle(5, 0x1e293b, 1).strokePoints(points);
+    this.pulleyArt.lineStyle(2, 0xfbbf24, 1).strokePoints(points);
   }
 }

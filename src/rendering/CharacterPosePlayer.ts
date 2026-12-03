@@ -109,7 +109,7 @@ export class CharacterPosePlayer {
     const speed = Math.abs(velocity.x);
     const braking = speed < this.previousSpeed - 1;
     this.previousSpeed = speed;
-    if (contacts.grounded && gripDirection !== 0 && !braced) {
+    if (gripDirection !== 0 && !braced) {
       this.facingRight = gripDirection > 0;
     } else if (speed > IDLE_SPEED_PX_PER_SECOND) {
       this.facingRight = velocity.x > 0;
@@ -169,15 +169,17 @@ export class CharacterPosePlayer {
 
     if (braced && brace !== undefined) {
       this.play(brace.frames, seconds / brace.secondsPerFrame, true);
-    } else if (!contacts.grounded) {
-      this.stop(this.getAirFrame(velocity.y));
     } else if (gripDirection !== 0 && grip !== undefined) {
       const pulling =
-        moveX === 0 ? this.clip === grip.pull : moveX * gripDirection < 0;
+        speed > IDLE_SPEED_PX_PER_SECOND
+          ? velocity.x * gripDirection < 0
+          : this.clip === grip.pull;
       this.play(
         pulling ? grip.pull : grip.push,
         moveX === 0 ? 0 : (speed * seconds) / grip.pixelsPerFrame,
       );
+    } else if (!contacts.grounded) {
+      this.stop(this.getAirFrame(velocity.y));
     } else if (this.landingSeconds > 0) {
       this.stop(this.art.land);
     } else if (speed <= IDLE_SPEED_PX_PER_SECOND) {
