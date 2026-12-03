@@ -175,17 +175,29 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
     .toBe(false);
 
   await page.keyboard.down('d');
-  await page.waitForFunction(() => {
-    const probe = window.__PUZZLE_PLATFORMER_TEST__;
-    if (!probe?.tutorial) return false;
-    const { contacts, position } = probe.movement;
-    return (
-      contacts.grounded &&
-      position.x > 1_030 &&
-      position.x < 1_120 &&
-      probe.tutorial.cameraScrollY + 720 > 1_280
-    );
-  });
+  await page.waitForFunction(
+    () =>
+      (window.__PUZZLE_PLATFORMER_TEST__?.movement.position.x ?? 0) >= 1_000,
+    undefined,
+    { timeout: 8_000 },
+  );
+  await page.keyboard.up('d');
+  // Stop on the ledge so the visibility check doesn't depend on catching a
+  // frame during a brief run past the edge on a slow browser runner.
+  await expect
+    .poll(
+      async () => {
+        const { movement, tutorial } = await readTutorialProbe(page);
+        return {
+          onLedge: movement.contacts.grounded && movement.position.y < 880,
+          beforeEdge: movement.position.x < 1_120,
+          lowerFloorInView: (tutorial?.cameraScrollY ?? 0) + 720 > 1_280,
+        };
+      },
+      { timeout: 5_000 },
+    )
+    .toEqual({ onLedge: true, beforeEdge: true, lowerFloorInView: true });
+  await page.keyboard.down('d');
   await expect
     .poll(
       async () => {
