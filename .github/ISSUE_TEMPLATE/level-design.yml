@@ -7,6 +7,7 @@ body:
       value: >-
         Before sketching or editing the level, review the
         [Level Design Rulebook](https://github.com/FantasticMrHurst/puzzle-platformer/blob/main/docs/LEVEL_DESIGN_RULEBOOK.md)
+        the [latest session handoff](https://github.com/FantasticMrHurst/puzzle-platformer/blob/main/docs/SESSION_HANDOFF.md),
         and the target level's notes. This form helps capture the learning
         objective and test plan.
   - type: checkboxes
@@ -14,7 +15,7 @@ body:
     attributes:
       label: Start-of-work review
       options:
-        - label: I reviewed the Level Design Rulebook and the target level's current notes.
+        - label: I reviewed the rulebook, the latest session handoff, and the target level's current notes.
           required: true
   - type: textarea
     id: learning_goal

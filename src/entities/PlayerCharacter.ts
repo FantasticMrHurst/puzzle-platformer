@@ -184,7 +184,15 @@ export class PlayerCharacter {
       this.bodyAdapter.readContacts(),
       this.bodyAdapter.readVelocity(),
       this.lastResult,
-      { braced: this.braced, gripDirection, moveX },
+      {
+        braced: this.braced,
+        gripDirection,
+        moveX,
+        travelX: this.currentPosition.x - this.previousPosition.x,
+        climbTravelY: this.climbing
+          ? this.currentPosition.y - this.previousPosition.y
+          : undefined,
+      },
     );
   }
 

@@ -14,6 +14,24 @@ The project is in pre-production. The first milestone is a movement prototype us
 
 ## Working agreements
 
+- Before starting any work session, open and read the current
+  [rulebook](docs/LEVEL_DESIGN_RULEBOOK.md) and the newest entry in the
+  [session handoff](docs/SESSION_HANDOFF.md) on the branch you are using.
+  Do this after opening or syncing the checkout and before planning or
+  editing. It applies to both project owners and coding agents, including
+  returning contributors and work on code, art, tests, or documentation.
+  Confirm the review at kickoff and name the baseline or open issue that
+  matters for the task. Follow links to relevant decisions and detailed
+  notes before revisiting an area.
+- Capture lessons as they emerge from feedback, playtests, research,
+  failed attempts, or debugging. Do this without waiting for a reminder.
+  Treat requests to remember or carry something forward as an instruction
+  to record it even when the wording varies.
+- At the end of every work session, add a dated handoff entry and include
+  it with the session changes. Record the baseline, outcomes, verification,
+  and next open step. Record reusable game design and development lessons
+  in the rulebook and link to detailed notes. Update superseded guidance
+  when a decision changes.
 - Work on a dedicated feature branch and keep changes small enough to review independently.
 - Check `git status` before editing. Preserve changes you did not create and do not rewrite unrelated work.
 - Associate changes with a GitHub Issue and explain the player-facing or developer-facing outcome in the pull request.
@@ -58,13 +76,9 @@ When the application is scaffolded, use the structure described in `docs/ARCHITE
 
 ## Level and puzzle rules
 
-- At the start of every level-design session, read
-  `docs/LEVEL_DESIGN_RULEBOOK.md`, `docs/PLATFORMING_LEVEL_DESIGN.md`, and the
-  target level's current notes before planning or changing geometry, puzzle
-  flow, or code/art that affects reachability, gating, room flow, or
-  transitions. This applies to every contributor, including the project
-  owners and coding agents. Review movement and physics references when the
-  layout relies on a specific movement capability.
+- For level work, also read `docs/PLATFORMING_LEVEL_DESIGN.md` and the
+  target level's current notes. Review movement and physics references when
+  the layout relies on a specific movement capability.
 - Close each level build session by recording the working baseline, reported
   problems, fixes, verification, and open tweaks in the level notes. Carry
   reusable lessons into the rulebook learning log and review them at the next
@@ -114,5 +128,6 @@ A change is done when:
 - `docs/ARCHITECTURE.md`: technical boundaries, data flow, proposed structure, and architectural decisions.
 - `docs/ROADMAP.md`: milestone sequence and proposed GitHub Issues.
 - `docs/LEVEL_DESIGN_RULEBOOK.md`: required pre-work review and evolving level-design principles.
+- `docs/SESSION_HANDOFF.md`: newest session notes, approved baselines, and open work.
 - `docs/PLATFORMING_LEVEL_DESIGN.md`: room 0-1 pacing and spacing reference.
 

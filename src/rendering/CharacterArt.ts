@@ -4,6 +4,7 @@ import bruteSpecs from '../assets/sprites/brute/brute_sprite_specs.json';
 import pilotAtlas from '../assets/sprites/pilot/pilot_atlas.json?url';
 import pilotTexture from '../assets/sprites/pilot/pilot_atlas.png';
 import { getCharacterDefinition } from '../entities/CharacterCatalog';
+import type { ClimbingCharacter } from './LadderClimbAnimation';
 import type { CharacterArchetype } from '../levels/LevelSchema';
 import {
   DEFAULT_BRUTE_POSE_TUNING,
@@ -23,6 +24,7 @@ export interface CharacterArt {
   readonly tuning: PoseTuning;
   readonly idle: Clip;
   readonly run: Clip;
+  readonly climb: ClimbingCharacter;
   readonly brake: string;
   readonly land: string;
   readonly rope?: Readonly<Record<RopeCastPose, string>>;
@@ -44,7 +46,8 @@ export interface CharacterArt {
   readonly grip?: {
     readonly push: Clip;
     readonly pull: Clip;
-    readonly pixelsPerFrame: number;
+    readonly cycleWorldPx: number;
+    readonly frameEnds: readonly number[];
   };
   readonly brace?: {
     readonly frames: Clip;
@@ -89,6 +92,7 @@ export const CHARACTER_ART = {
     atlasUrl: pilotAtlas,
     previewFlag: 'pilotArt',
     tuning: DEFAULT_PILOT_POSE_TUNING,
+    climb: 'pilot',
     rope: {
       reach: 'pilot_rope_reach',
       lift: 'pilot_rope_lift',
@@ -109,10 +113,13 @@ export const CHARACTER_ART = {
     atlasUrl: bruteAtlas,
     previewFlag: 'bruteArt',
     tuning: DEFAULT_BRUTE_POSE_TUNING,
+    climb: 'brute',
     grip: {
       push: numberedFrames('brute_push', 4),
       pull: numberedFrames('brute_pull', 4),
-      pixelsPerFrame: 12,
+      cycleWorldPx: 80,
+      // Give the two planted poses more of the stride than the weight shifts.
+      frameEnds: [0.325, 0.5, 0.825, 1],
     },
     brace: {
       frames: numberedFrames('brute_brace', 4),

@@ -13,6 +13,10 @@ import {
 import type { Position } from './interpolatePosition';
 import type { PoseTuning } from './PoseTuning';
 import { drawRopeBundle } from './RopeLadderArt';
+import {
+  LADDER_CLIMB_TEXTURE,
+  LadderClimbAnimation,
+} from './LadderClimbAnimation';
 
 const LANDING_SECONDS = 0.1;
 const IDLE_SPEED_PX_PER_SECOND = 12;
@@ -22,12 +26,14 @@ const FALL_SPEED_PX_PER_SECOND = 390;
 interface PoseAction {
   readonly braced: boolean;
   readonly gripDirection: -1 | 0 | 1;
-  readonly moveX: number;
+  readonly travelX: number;
+  readonly climbTravelY?: number;
 }
 
 export class CharacterPosePlayer {
   private readonly sprite: Phaser.GameObjects.Image;
   private readonly ropeGear?: Phaser.GameObjects.Graphics;
+  private readonly ladder: LadderClimbAnimation;
   private tuning: PoseTuning;
   private facingRight = true;
   private previousSpeed = 0;
@@ -77,6 +83,7 @@ export class CharacterPosePlayer {
     private readonly bodyHeight: number,
   ) {
     this.tuning = art.tuning;
+    this.ladder = new LadderClimbAnimation(art.climb);
     this.sprite = scene.add
       .image(x, y, art.textureKey, art.idle[0])
       .setOrigin(...art.origin);
@@ -89,8 +96,25 @@ export class CharacterPosePlayer {
     contacts: MovementContacts,
     velocity: MovementVelocity,
     movement: MovementResult,
-    { braced, gripDirection, moveX }: PoseAction,
+    { braced, gripDirection, travelX, climbTravelY }: PoseAction,
   ): void {
+    const climbFrame = this.ladder.update(climbTravelY);
+    if (climbFrame !== undefined) {
+      this.clip = undefined;
+      this.airSeconds = 0;
+      this.liftoffSeconds = 0;
+      this.landingSeconds = 0;
+      this.previousSpeed = 0;
+      this.forceFallPose = false;
+      if (this.sprite.texture.key !== LADDER_CLIMB_TEXTURE) {
+        this.sprite.setTexture(LADDER_CLIMB_TEXTURE, climbFrame);
+        this.applyScale();
+      } else if (Number(this.sprite.frame.name) !== climbFrame) {
+        this.sprite.setFrame(climbFrame);
+      }
+      this.sprite.setFlipX(false);
+      return;
+    }
     if (this.ropeCast !== null && this.art.rope !== undefined) {
       this.facingRight = this.ropeCast.direction > 0;
       this.stop(this.art.rope[this.ropeCast.pose]);
@@ -170,14 +194,7 @@ export class CharacterPosePlayer {
     if (braced && brace !== undefined) {
       this.play(brace.frames, seconds / brace.secondsPerFrame, true);
     } else if (gripDirection !== 0 && grip !== undefined) {
-      const pulling =
-        speed > IDLE_SPEED_PX_PER_SECOND
-          ? velocity.x * gripDirection < 0
-          : this.clip === grip.pull;
-      this.play(
-        pulling ? grip.pull : grip.push,
-        moveX === 0 ? 0 : (speed * seconds) / grip.pixelsPerFrame,
-      );
+      this.playGrip(grip, gripDirection, travelX);
     } else if (!contacts.grounded) {
       this.stop(this.getAirFrame(velocity.y));
     } else if (this.landingSeconds > 0) {
@@ -247,6 +264,7 @@ export class CharacterPosePlayer {
   }
 
   public reset(): void {
+    this.ladder.update(undefined);
     this.forceFallPose = false;
     this.setRopeEquipment(true);
     this.facingRight = true;
@@ -288,8 +306,28 @@ export class CharacterPosePlayer {
       : next % frames.length;
   }
 
+  private playGrip(
+    grip: NonNullable<CharacterArt['grip']>,
+    directionTowardBlock: -1 | 1,
+    travelX: number,
+  ): void {
+    if (this.clip !== grip.push && this.clip !== grip.pull) this.phase = 0;
+    const pulling =
+      Math.abs(travelX) > 0.001
+        ? travelX * directionTowardBlock < 0
+        : this.clip === grip.pull;
+    const frames = pulling ? grip.pull : grip.push;
+    this.clip = frames;
+    this.phase = (this.phase + Math.abs(travelX) / grip.cycleWorldPx) % 1;
+    const frame = grip.frameEnds.findIndex((end) => this.phase < end);
+    this.show(frames[frame] ?? frames[0], !this.facingRight);
+  }
+
   private show(frame: string, flipX: boolean): void {
-    if (this.sprite.frame.name !== frame) {
+    if (this.sprite.texture.key !== this.art.textureKey) {
+      this.sprite.setTexture(this.art.textureKey, frame).updateDisplayOrigin();
+      this.applyScale();
+    } else if (this.sprite.frame.name !== frame) {
       this.sprite.setFrame(frame, true, false).updateDisplayOrigin();
       this.applyScale();
     }

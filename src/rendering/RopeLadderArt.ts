@@ -13,7 +13,7 @@ export type RopeEnd = 'top' | 'bottom';
 
 const ROLLOUT_SECONDS = 0.15;
 export const ROPE_DEPLOY_SECONDS = 0.72;
-const RUNG_SPACING_PX = 18;
+export const RUNG_SPACING_PX = 18;
 const HALF_WIDTH = 12;
 const OUTLINE = 0x211d2e;
 const ROPE_SHADE = 0x9f693e;
