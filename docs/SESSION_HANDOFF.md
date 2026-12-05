@@ -49,6 +49,10 @@ the rulebook and record what evidence supports them.
 - **Pre-commit check:** Chromium settled 8 px from the target because Phaser
   rounds the damped camera to whole pixels. The smoke test allows that
   rounding while still checking the approved framing after landing.
+- **PR check:** The Linux runner missed the brief mid-fall observation when
+  the test waited for a separate poll first. Capture camera samples from
+  page startup and check them after landing. Verify both movement during
+  the drop and the final framing.
 
 ### 2026-12-05 — Pilot rope ladder controls
 

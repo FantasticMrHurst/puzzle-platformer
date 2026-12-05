@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+declare global {
+  interface Window {
+    tutorialFallCameraSamples: { playerY: number; cameraY: number }[];
+  }
+}
+
 interface TutorialProbe {
   readonly scene: string;
   readonly activeCharacterId: string;
@@ -84,6 +90,21 @@ test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
   page,
 }) => {
   test.setTimeout(60_000);
+  await page.addInitScript(() => {
+    window.tutorialFallCameraSamples = [];
+    function sampleFallCamera(): void {
+      const probe = window.__PUZZLE_PLATFORMER_TEST__;
+      if (probe?.tutorial?.landed) return;
+      if (probe?.tutorial?.fallStarted) {
+        window.tutorialFallCameraSamples.push({
+          playerY: probe.movement.position.y,
+          cameraY: probe.tutorial.cameraScrollY,
+        });
+      }
+      requestAnimationFrame(sampleFallCamera);
+    }
+    requestAnimationFrame(sampleFallCamera);
+  });
   await page.goto('/?level=tutorial-lab&startRoom=0-2.1&testDrop=1');
   await page.waitForFunction(
     () =>
@@ -92,27 +113,27 @@ test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
   );
   await expect(page.locator('canvas')).toBeVisible();
   await expect
-    .poll(async () => (await readTutorialProbe(page)).tutorial?.fallStarted, {
-      timeout: 5_000,
-    })
-    .toBe(true);
-  await page.waitForFunction(() => {
-    const probe = window.__PUZZLE_PLATFORMER_TEST__;
-    if (probe?.tutorial === undefined) return false;
-    const screenY = probe.movement.position.y - probe.tutorial.cameraScrollY;
-    return (
-      !probe.tutorial.landed &&
-      probe.movement.position.y > 1_250 &&
-      probe.tutorial.cameraScrollY > 650 &&
-      screenY > 0 &&
-      screenY < 720
-    );
-  });
-  await expect
     .poll(async () => (await readTutorialProbe(page)).tutorial?.landed, {
       timeout: 10_000,
     })
     .toBe(true);
+  const fallSamples = await page.evaluate(
+    () => window.tutorialFallCameraSamples,
+  );
+  const firstSample = fallSamples[0];
+  expect(firstSample).toBeDefined();
+  expect(
+    fallSamples.some(({ playerY, cameraY }) => {
+      const screenY = playerY - cameraY;
+      return (
+        playerY - firstSample!.playerY > 180 &&
+        cameraY - firstSample!.cameraY > 120 &&
+        screenY > 0 &&
+        screenY < 720
+      );
+    }),
+    'the camera follows the crew before they land',
+  ).toBe(true);
   const landed = await readTutorialProbe(page);
   expect(landed.scene).toBe('test-room');
   expect(landed.tutorial?.sectionId).toBe('0-3');
