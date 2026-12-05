@@ -8,6 +8,11 @@ after the 0-2 transition, the party enters 0-2.1, gathers at the shaft exit,
 and falls continuously into 0-3. Room 0-3 reuses the Crew Abilities Lab layout
 and mechanics below the corridor.
 
+All tutorial rooms use the shared platform camera. It frames the active
+character 64 px below center in normal movement and looks down during fast
+falls. The two horizontal pans ease into the destination framing, and the
+camera follows the crew through the drop from 0-2.1 into the basement.
+
 ## Room 0-1 blockout
 
 The camera normally frames Pilot slightly below center. As Pilot approaches
@@ -15,7 +20,7 @@ the first drop after the rope, it eases down to bring the lower floor into
 view before takeoff. Faster falls also get a smaller downward adjustment.
 The browser smoke test confirmed the lower floor enters view while Pilot is
 still on the ledge. The player approved the framing on December 3, 2026.
-Room 0-1 is the reference implementation for the rulebook's camera standard.
+Room 0-1 is the playtest reference for the rulebook's camera standard.
 
 Room 0-1 uses the same 64 px grid and colored rectangular formations as the
 other movement labs. The route teaches Pilot’s tools in sequence:
@@ -143,6 +148,10 @@ under gravity and settle on the deck. The falling weight clears characters
 on its way down. Once settled, it stays put when characters walk into it.
 Brute grips it with F and moves it onto the plate. The rope slips free of
 the pulley, stays tied to the weight, and trails behind it across the floor.
+The barrel only releases the counterweight. The service door opens while
+Brute stands on the pressure plate or the weight rests on it. Pilot and
+Tinkerer are too light to press it, and Brute can press it even while the
+barrel is intact.
 The layout is offset beneath the 0-2.1 shaft, with the main deck aligned to the
 crew's fall. One scene owns the corridor, open shaft, landing space, and
 basement mechanisms; the camera follows continuously between the two labeled

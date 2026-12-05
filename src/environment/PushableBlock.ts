@@ -159,6 +159,10 @@ export class PushableBlock {
     return !this.falling;
   }
 
+  public isFalling(): boolean {
+    return this.falling;
+  }
+
   public completeStep(): void {
     const movement = this.gripMovement;
     if (movement !== undefined) {

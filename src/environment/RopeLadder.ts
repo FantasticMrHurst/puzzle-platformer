@@ -4,6 +4,10 @@ import type {
   PlayerCharacter,
   LadderMotion,
 } from '../entities/PlayerCharacter';
+import {
+  NEUTRAL_PLAYER_INTENT,
+  type PlayerIntent,
+} from '../input/PlayerIntent';
 import type { LevelData } from '../levels/LevelSchema';
 import type { Position } from '../rendering/interpolatePosition';
 import {
@@ -37,7 +41,9 @@ interface Deployment {
   readonly ledge: RopeLedge;
   readonly pilot: PlayerCharacter;
   readonly origin: Position;
+  readonly anchorsPilot: boolean;
   age: number;
+  retractRequested?: boolean;
   retraction?: Retraction;
 }
 
@@ -52,6 +58,10 @@ export class RopeLadder {
   private swaySpeed = 0;
   private topReachedHandler?: (character: PlayerCharacter) => void;
   private topReached = false;
+  private lastMoveX = 0;
+  private lastClimbAxis = 0;
+  private suppressedMoveX = 0;
+  private suppressedClimbAxis = 0;
 
   public constructor(
     scene: Phaser.Scene,
@@ -102,19 +112,7 @@ export class RopeLadder {
         from === undefined
       )
         return false;
-      const direction =
-        ledge.x === actor.centerX
-          ? character.getFacingDirection()
-          : ledge.x < actor.centerX
-            ? -1
-            : 1;
-      this.deployment.retraction = {
-        from,
-        direction,
-        age: 0,
-        satchel: { x: actor.centerX - direction * 10, y: actor.bottom - 32 },
-      };
-      pilot.setRopeEquipment(false, 'throw', direction);
+      this.beginRetraction(this.deployment, from);
     } else {
       const ledge = this.findLedge(character);
       if (ledge === undefined) return false;
@@ -122,6 +120,7 @@ export class RopeLadder {
         ledge,
         pilot: character,
         origin: { x: actor.centerX + ledge.direction * 28, y: ledge.top - 42 },
+        anchorsPilot: true,
         age: 0,
       };
       this.topReached = false;
@@ -142,6 +141,7 @@ export class RopeLadder {
       ledge,
       pilot: character,
       origin: { x: ledge.x, y: ledge.top + 5 },
+      anchorsPilot: false,
       age: READY_SECONDS,
     };
     this.topReached = false;
@@ -161,9 +161,44 @@ export class RopeLadder {
   public isCasting(character: PlayerCharacter): boolean {
     return (
       this.deployment?.pilot === character &&
-      (this.deployment.age < FOLLOW_THROUGH_SECONDS ||
-        this.deployment.retraction !== undefined)
+      (this.deployment.anchorsPilot || this.deployment.retraction !== undefined)
     );
+  }
+
+  public filterControls(
+    character: PlayerCharacter,
+    intent: PlayerIntent,
+    climbAxis: -1 | 0 | 1,
+    actionPressed: boolean,
+  ): { intent: PlayerIntent; climbAxis: -1 | 0 | 1; locked: boolean } {
+    const freshCommand =
+      intent.jumpPressed ||
+      actionPressed ||
+      (intent.moveX !== 0 && intent.moveX !== this.lastMoveX) ||
+      (climbAxis !== 0 && climbAxis !== this.lastClimbAxis);
+    this.lastMoveX = intent.moveX;
+    this.lastClimbAxis = climbAxis;
+    // A held direction stays consumed after packing until the player changes it.
+    if (intent.moveX !== this.suppressedMoveX) this.suppressedMoveX = 0;
+    if (climbAxis !== this.suppressedClimbAxis) this.suppressedClimbAxis = 0;
+
+    if (this.isCasting(character)) {
+      if (this.deployment?.anchorsPilot && freshCommand) {
+        this.deployment.retractRequested = true;
+      }
+      this.suppressedMoveX = intent.moveX;
+      this.suppressedClimbAxis = climbAxis;
+      return { intent: NEUTRAL_PLAYER_INTENT, climbAxis: 0, locked: true };
+    }
+
+    if (!character.hasAbility('deploy-rope')) {
+      return { intent, climbAxis, locked: false };
+    }
+    return {
+      intent: this.suppressedMoveX === 0 ? intent : { ...intent, moveX: 0 },
+      climbAxis: this.suppressedClimbAxis === 0 ? climbAxis : 0,
+      locked: false,
+    };
   }
 
   public prepare(
@@ -175,7 +210,8 @@ export class RopeLadder {
     if (
       this.deployment === null ||
       this.deployment.age < READY_SECONDS ||
-      this.deployment.retraction !== undefined
+      this.deployment.retraction !== undefined ||
+      this.isCasting(character)
     ) {
       return undefined;
     }
@@ -242,7 +278,7 @@ export class RopeLadder {
       const lastAge = retraction.age;
       retraction.age += deltaSeconds;
       if (retraction.age >= REEL_SECONDS + PACK_SECONDS) {
-        this.reset();
+        this.clearDeployment();
         return;
       }
       if (lastAge < REEL_SECONDS && retraction.age >= REEL_SECONDS) {
@@ -251,17 +287,25 @@ export class RopeLadder {
     }
     const lastAge = this.deployment.age;
     this.deployment.age += deltaSeconds;
-    const { ledge, age } = this.deployment;
+    const { ledge, age, anchorsPilot, retractRequested } = this.deployment;
     if (lastAge < FOLLOW_THROUGH_SECONDS) {
       const pose =
         age < LIFT_SECONDS
           ? 'reach'
           : age < RELEASE_SECONDS
             ? 'lift'
-            : age < FOLLOW_THROUGH_SECONDS
+            : age < FOLLOW_THROUGH_SECONDS || anchorsPilot
               ? 'throw'
               : undefined;
       pilot.setRopeEquipment(age < RELEASE_SECONDS, pose, ledge.direction);
+    }
+    if (
+      retractRequested &&
+      retraction === undefined &&
+      age >= READY_SECONDS &&
+      this.climbers.size === 0
+    ) {
+      this.beginRetraction(this.deployment, 'top');
     }
     this.swaySpeed -=
       (SWAY_SPRING * this.sway + SWAY_DAMPING * this.swaySpeed) * deltaSeconds;
@@ -285,7 +329,15 @@ export class RopeLadder {
       return;
     }
 
-    const { ledge, age, origin, pilot, retraction } = this.deployment;
+    const {
+      ledge,
+      age,
+      origin,
+      pilot,
+      anchorsPilot,
+      retractRequested,
+      retraction,
+    } = this.deployment;
     if (retraction !== undefined) {
       this.art.drawRetraction(
         ledge,
@@ -310,14 +362,26 @@ export class RopeLadder {
       ledge,
       age < READY_SECONDS
         ? 'UNROLLING ROPE'
-        : retractEnd !== undefined
-          ? '↑ / ↓ · F TO RETRACT'
-          : '↑ / ↓ · CLIMB',
+        : active === pilot && anchorsPilot
+          ? retractRequested
+            ? 'WAITING FOR CREW TO DISMOUNT'
+            : 'MOVE OR PRESS F TO RETRACT'
+          : retractEnd !== undefined
+            ? '↑ / ↓ · F TO RETRACT'
+            : '↑ / ↓ · CLIMB',
       retractEnd,
     );
   }
 
   public reset(): void {
+    this.lastMoveX = 0;
+    this.lastClimbAxis = 0;
+    this.suppressedMoveX = 0;
+    this.suppressedClimbAxis = 0;
+    this.clearDeployment();
+  }
+
+  private clearDeployment(): void {
     this.deployment?.pilot.setRopeEquipment(true);
     this.deployment = null;
     this.climbers.clear();
@@ -326,6 +390,24 @@ export class RopeLadder {
     this.swaySpeed = 0;
     this.art.clear();
     this.label.setVisible(false);
+  }
+
+  private beginRetraction(deployment: Deployment, from: RopeEnd): void {
+    const { pilot, ledge } = deployment;
+    const actor = pilot.physicsObject.getBounds();
+    const direction =
+      ledge.x === actor.centerX
+        ? pilot.getFacingDirection()
+        : ledge.x < actor.centerX
+          ? -1
+          : 1;
+    deployment.retraction = {
+      from,
+      direction,
+      age: 0,
+      satchel: { x: actor.centerX - direction * 10, y: actor.bottom - 32 },
+    };
+    pilot.setRopeEquipment(false, 'throw', direction);
   }
 
   private showLabel(

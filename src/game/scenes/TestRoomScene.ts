@@ -49,7 +49,6 @@ import {
   TUTORIAL_ROOM_03_MAIN_DECK_WIDTH,
   TUTORIAL_ROOM_03_PRESSURE_PLATE_X,
   TUTORIAL_ROOM_03_START_PILLAR_SHIFT_X,
-  TUTORIAL_CAMERA_LOOK_ABOVE_PX,
   TUTORIAL_ROOM_03_CONTINUATION_WALL,
   TUTORIAL_ROOM_03_PULLEY_PLATFORM,
   TUTORIAL_ROOM_03_X,
@@ -75,6 +74,11 @@ import type {
 } from '../../levels/LevelSchema';
 import { MovementDebugOverlay } from '../../ui/MovementDebugOverlay';
 import { FixedStepClock, GAMEPLAY_STEP_SECONDS } from '../FixedStepClock';
+import {
+  getPlatformCameraOffsetY,
+  PLATFORM_CAMERA_LOOK_ABOVE_PX,
+  startPlatformCameraFollow,
+} from '../PlatformCamera';
 import { publishTestState } from '../TestProbe';
 
 const SURFACE_COLORS: Readonly<Record<SurfaceKind, number>> = {
@@ -418,6 +422,11 @@ export class TestRoomScene extends Phaser.Scene {
     this.createCharacters(this.level);
     this.createPushableBlockColliders();
     if (this.tutorialRoom03Handoff !== undefined) {
+      const camera = this.cameras.main;
+      camera.setScroll(
+        camera.clampX(this.tutorialRoom03Handoff.cameraScrollX),
+        camera.clampY(this.tutorialRoom03Handoff.cameraScrollY),
+      );
       this.roster
         .getMembers()
         .forEach((character) => character.setFallPose(true));
@@ -595,22 +604,34 @@ export class TestRoomScene extends Phaser.Scene {
       this.counterweight === undefined
         ? characters
         : [...characters, this.counterweight];
+    const brute = this.tutorialRoom03
+      ? characters.find((character) => character.getArchetype() === 'brute')
+      : undefined;
 
     this.stepsThisFrame = this.fixedStepClock.advance(
       this.game.loop.rawDelta / 1_000,
       () => {
         const activeCharacter = this.roster.getActive();
-        this.applyPrimaryAbility(activeCharacter);
+        const controls = this.ropeLadder?.filterControls(
+          activeCharacter,
+          this.pendingIntent,
+          climbAxis,
+          this.primaryAbilityPressed || this.grabPressed,
+        );
+        if (!controls?.locked) this.applyPrimaryAbility(activeCharacter);
+        const activeIntent = this.ropeLadder?.isCasting(activeCharacter)
+          ? NEUTRAL_PLAYER_INTENT
+          : (controls?.intent ?? this.pendingIntent);
         this.toggleSwitches.forEach((toggle) => toggle.update(activeCharacter));
         characters.forEach((character) => {
           const active = character === activeCharacter;
-          const intent = active ? this.pendingIntent : NEUTRAL_PLAYER_INTENT;
+          const intent = active ? activeIntent : NEUTRAL_PLAYER_INTENT;
           character.prepareSimulationStep(
             GAMEPLAY_STEP_SECONDS,
             intent,
             this.ropeLadder?.prepare(
               character,
-              active ? climbAxis : 0,
+              active ? (controls?.climbAxis ?? climbAxis) : 0,
               intent.moveX,
               GAMEPLAY_STEP_SECONDS,
             ),
@@ -621,7 +642,7 @@ export class TestRoomScene extends Phaser.Scene {
         this.tinkererCompanions.forEach((companion) =>
           companion.prepareSimulationStep(GAMEPLAY_STEP_SECONDS),
         );
-        const moveX = this.pendingIntent.moveX;
+        const moveX = activeIntent.moveX;
         const grippedBlock =
           this.pushableBlocks.find((block) =>
             block.getGripDirection(activeCharacter.id),
@@ -694,13 +715,24 @@ export class TestRoomScene extends Phaser.Scene {
         for (const puzzle of this.tinkererPlugPuzzles) {
           const consumed = puzzle.update(
             activeCharacter,
-            this.grabPressed,
+            this.grabPressed && !controls?.locked,
             GAMEPLAY_STEP_SECONDS,
           );
           if (consumed) this.grabPressed = false;
         }
         this.clearConsumedInputEdges();
-        this.pressurePlates.forEach((plate) => plate.update(plateOccupants));
+        for (const plate of this.pressurePlates) {
+          if (this.tutorialRoom03 && plate.data.id === 'weight-plate') {
+            const weightOccupants = [];
+            if (brute?.getContacts().grounded) weightOccupants.push(brute);
+            if (this.counterweight && !this.counterweight.isFalling()) {
+              weightOccupants.push(this.counterweight);
+            }
+            plate.update(weightOccupants);
+          } else {
+            plate.update(plateOccupants);
+          }
+        }
         this.updateGates();
         this.updateTutorialRoom021Fall();
 
@@ -727,6 +759,12 @@ export class TestRoomScene extends Phaser.Scene {
     this.tinkererPlugPuzzles.forEach((puzzle) => puzzle.render());
 
     const snapshot = this.createDebugSnapshot();
+    if (this.tutorialRoom03 && !this.tutorialRoom03Handoff?.cameraOverview) {
+      this.cameras.main.setFollowOffset(
+        0,
+        getPlatformCameraOffsetY(snapshot.velocity.y),
+      );
+    }
     this.debugOverlay.update(snapshot);
     publishTestState({
       scene: this.scene.key,
@@ -787,14 +825,10 @@ export class TestRoomScene extends Phaser.Scene {
     const { width, height } = level.world;
 
     this.cameras.main.setBackgroundColor(level.world.backgroundColor);
-    this.cameras.main.setBounds(0, 0, width, height);
+    const cameraLeft = this.tutorialRoom021Start ? TUTORIAL_ROOMS[2]!.x : 0;
+    this.cameras.main.setBounds(cameraLeft, 0, width - cameraLeft, height);
     if (this.tutorialRoom03Handoff === undefined) {
       this.centerCameraOnSpawn();
-    } else {
-      this.cameras.main.setScroll(
-        this.tutorialRoom03Handoff.cameraScrollX,
-        this.tutorialRoom03Handoff.cameraScrollY,
-      );
     }
     this.physics.world.setBounds(0, 0, width, height);
   }
@@ -1034,12 +1068,14 @@ export class TestRoomScene extends Phaser.Scene {
         );
     }
     this.applyActiveSelection();
-    this.cameras.main.setDeadzone(
-      360,
-      this.level.id === CREW_ABILITIES_LAB_ID
-        ? CREW_ABILITIES_LAYOUT.camera.verticalDeadzonePx
-        : 220,
-    );
+    if (!this.tutorialRoom03) {
+      this.cameras.main.setDeadzone(
+        360,
+        this.level.id === CREW_ABILITIES_LAB_ID
+          ? CREW_ABILITIES_LAYOUT.camera.verticalDeadzonePx
+          : 220,
+      );
+    }
   }
 
   private createPushableBlockColliders(): void {
@@ -1424,6 +1460,12 @@ export class TestRoomScene extends Phaser.Scene {
     this.roster
       .getMembers()
       .forEach((character) => character.setActive(character === active));
+    if (this.tutorialRoom03) {
+      if (!this.tutorialRoom03Handoff?.cameraOverview) {
+        startPlatformCameraFollow(this.cameras.main, active.visualObject);
+      }
+      return;
+    }
     this.cameras.main.startFollow(
       active.visualObject,
       true,
@@ -1449,7 +1491,7 @@ export class TestRoomScene extends Phaser.Scene {
 
   private cameraLookAbovePx(): number {
     return this.tutorialRoom03
-      ? TUTORIAL_CAMERA_LOOK_ABOVE_PX
+      ? PLATFORM_CAMERA_LOOK_ABOVE_PX
       : this.level.id === CREW_ABILITIES_LAB_ID
         ? CREW_ABILITIES_LAYOUT.camera.lookAbovePx
         : 0;
@@ -1523,6 +1565,7 @@ export class TestRoomScene extends Phaser.Scene {
       : CREW_ABILITIES_LAYOUT.counterweight.channel;
     if (
       this.level.id === CREW_ABILITIES_LAB_ID &&
+      !this.tutorialRoom03 &&
       channel === CREW_ABILITIES_LAYOUT.power.gateChannel &&
       !releaseBroken
     )
