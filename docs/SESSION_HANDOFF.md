@@ -16,6 +16,56 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-05 — Room 0-3 pressure plate
+
+- **Branch:** `feature/tutorial-level-next`.
+- **Fix:** The service door responds to Brute standing on the plate or to
+  the counterweight resting on it. Pilot and Tinkerer are too light. The
+  barrel only releases the weight, so the plate works with the barrel intact.
+- **Verified:** The Edge playtest checked all three characters with the
+  barrel intact, smashed the barrel with Brute, confirmed the drop left the
+  door closed, checked Pilot and Tinkerer again, then pulled the weight onto
+  the plate. The weight held the door open after Brute stepped away.
+- **Accepted:** The player approved the 0-3 setup after playtesting. Carry
+  forward the independent pulley release and pressure-plate signal. Check both
+  directions when changing either mechanic: Brute can open the door before
+  smashing the barrel, and the door stays closed when the weight drops clear
+  of the plate.
+
+### 2026-12-05 — Shared tutorial camera
+
+- **Branch:** `feature/tutorial-level-next`.
+- **Standard:** All tutorial rooms use the shared 0-1 camera profile. In a
+  720 px viewport, ordinary framing places the active character 64 px below
+  center, and fast falls bring more of the landing into view. Keep the
+  ledge preview specific to the room's geometry.
+- **Transition lesson:** Aim each pan at the destination spawn framing.
+  Restore the incoming scroll after Phaser starts following in the receiving
+  scene. Starting the follow can otherwise replace the scroll set by the pan.
+- **Verified:** Edge checks placed the crew at the two exits and ran both
+  horizontal pans. The corridor-to-basement smoke test confirmed the active
+  character stays visible mid-fall and returns to the standard framing after
+  landing.
+- **Pre-commit check:** Chromium settled 8 px from the target because Phaser
+  rounds the damped camera to whole pixels. The smoke test allows that
+  rounding while still checking the approved framing after landing.
+
+### 2026-12-05 — Pilot rope ladder controls
+
+- **Branch:** `feature/tutorial-level-next`.
+- **Decision:** Pilot stays in his deploy pose after throwing a rope ladder.
+  His first fresh command requests retraction and is consumed. After the rope
+  packs, the player presses the desired control again. A held direction cannot
+  carry over from the first press.
+- **Crew use:** Character switching leaves the ladder available. A request
+  waits for anyone on the ladder to dismount. The pre-placed starter ladder
+  is available for Pilot to climb and stow as before.
+- **Verified:** The 0-1 Edge smoke test climbed and stowed the starter rope,
+  then verified that holding Move or Jump only stowed a thrown rope. A fresh
+  jump and movement worked afterward. All six browser smoke tests, all 48
+  unit tests, and the production build passed. Check the feel of switching
+  and retracting during a full crew rescue in the next playtest.
+
 ### 2026-12-05 — Tutorial crew animation
 
 - **Branch:** `feature/tutorial-level-next`.

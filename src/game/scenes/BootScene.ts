@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 
 import { TinkererCompanion } from '../../entities/TinkererCompanion';
+import { getCharacterDefinition } from '../../entities/CharacterCatalog';
+import { PLATFORM_CAMERA_LOOK_ABOVE_PX } from '../PlatformCamera';
 import { CHARACTER_ART } from '../../rendering/CharacterArt';
 import { TinkererArt } from '../../rendering/TinkererArt';
 import { LadderClimbAnimation } from '../../rendering/LadderClimbAnimation';
 import {
   TUTORIAL_LAB_ID,
-  TUTORIAL_CAMERA_LOOK_ABOVE_PX,
   TUTORIAL_ROOM_03_HANDOFF_Y,
   TUTORIAL_ROOM_03_LAB_OFFSET_X,
   TUTORIAL_ROOM_03_LAB_OFFSET_Y,
@@ -56,7 +57,7 @@ export class BootScene extends Phaser.Scene {
         cameraScrollY:
           TUTORIAL_ROOM_03_HANDOFF_Y -
           this.cameras.main.height / 2 -
-          TUTORIAL_CAMERA_LOOK_ABOVE_PX,
+          PLATFORM_CAMERA_LOOK_ABOVE_PX,
         cameraOverview: params.get('testOverview') === '1',
       });
       return;
@@ -76,7 +77,10 @@ export class BootScene extends Phaser.Scene {
         worldHeight: TUTORIAL_ROOM_HEIGHT,
         cameraScrollX: TUTORIAL_ROOMS[2]!.x,
         cameraScrollY:
-          TUTORIAL_ROOM_021_START_Y - this.cameras.main.height / 2 - 160,
+          TUTORIAL_ROOM_021_START_Y -
+          getCharacterDefinition('pilot').height / 2 -
+          this.cameras.main.height / 2 -
+          PLATFORM_CAMERA_LOOK_ABOVE_PX,
       });
       return;
     }

@@ -77,6 +77,12 @@ Do not assume a label or color makes a challenge character-specific. Check the
 actual collision and movement envelope for every crew member who could reach
 it.
 
+When Pilot throws a rope ladder, his position is the anchor. Switch to another
+crew member to use the ladder. Pilot's first fresh move or action input only
+requests retraction. Once the rope is packed, press the desired control again.
+Test held inputs across that boundary so a long press cannot move him by
+accident. The pre-placed starter ladder can be climbed before it is stowed.
+
 ## Route shape and rhythm
 
 - Give every platform, gap, wall, drop, bridge, switch, and recovery area a
@@ -197,14 +203,15 @@ single character's envelope for the whole crew.
 
 ## Standard camera
 
-Use the approved room 0-1 camera as the starting point for new rooms and
-camera revisions. On the 720 px viewport, frame the active character about
-64 px below center during ordinary movement. Follow smoothly to keep useful
-space in view above and below the character.
+Use the [shared platform camera](../src/game/PlatformCamera.ts) for new rooms
+and camera revisions. It implements the approved 0-1 framing used throughout
+the tutorial. On the 720 px viewport, frame the active character about 64 px
+below center during ordinary movement. Follow smoothly to keep useful space
+in view above and below the character.
 
 - Ease down before an intended drop so the player can see the next landing
   or hazard from the ledge. Place the preview according to the room's
-  geometry. Use a smaller downward adjustment during fast falls.
+  geometry. Use the shared, smaller downward adjustment during fast falls.
 - Ease into the destination's vertical framing during a room pan. Keep
   the camera following the crew through continuous falls between sections.
 - Playtest ordinary jumps, climbs, drops, and room transitions when applying
@@ -236,6 +243,15 @@ space in view above and below the character.
 - Pulley weights fall under gravity and settle without tumbling or rolling.
   A released rope has a fixed length, stays attached to the weight at one
   end, and trails freely without pulling the weight or limiting travel.
+- Give each puzzle trigger one clear job. A release changes the object's
+  state. The door responds to its own pressure plate. Keep those signals
+  independent unless the design calls for an explicit dependency. Verify an
+  empty plate stays inactive through the release and a valid occupant can
+  activate it before the release.
+- Declare which occupants can press each weight plate and test them one at
+  a time. Use the approved 0-3 setup as a reference. Brute standing on the
+  plate or the counterweight resting on it opens the service door. Pilot and
+  Tinkerer are too light. Room 0-2 has its own block-only plate rule.
 
 ## Blockout and iteration
 

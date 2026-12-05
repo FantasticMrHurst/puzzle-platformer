@@ -96,6 +96,18 @@ test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
       timeout: 5_000,
     })
     .toBe(true);
+  await page.waitForFunction(() => {
+    const probe = window.__PUZZLE_PLATFORMER_TEST__;
+    if (probe?.tutorial === undefined) return false;
+    const screenY = probe.movement.position.y - probe.tutorial.cameraScrollY;
+    return (
+      !probe.tutorial.landed &&
+      probe.movement.position.y > 1_250 &&
+      probe.tutorial.cameraScrollY > 650 &&
+      screenY > 0 &&
+      screenY < 720
+    );
+  });
   await expect
     .poll(async () => (await readTutorialProbe(page)).tutorial?.landed, {
       timeout: 10_000,
@@ -105,6 +117,13 @@ test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
   expect(landed.scene).toBe('test-room');
   expect(landed.tutorial?.sectionId).toBe('0-3');
   expect(landed.tutorial?.worldHeight).toBe(2_400);
+  // Whole-pixel rounding can leave the damped camera a few pixels off target.
+  await expect
+    .poll(async () => {
+      const { movement, tutorial } = await readTutorialProbe(page);
+      return Math.abs(movement.position.y - tutorial!.cameraScrollY - 424);
+    })
+    .toBeLessThan(10);
   expect(landed.tutorial?.landingWalls).toEqual([
     { id: 'shaft-west', x: 9_008, y: 1_465, width: 208, height: 335 },
     { id: 'shaft-east', x: 9_504, y: 1_440, width: 260, height: 360 },
@@ -173,6 +192,51 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
       },
     )
     .toBe(false);
+
+  const anchor = (await readTutorialProbe(page)).movement.position;
+  await page.keyboard.down('f');
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).tutorial?.ladderDeployed)
+    .toBe(true);
+  await page.keyboard.up('f');
+
+  // The first movement press only reels the rope, even when held after packing.
+  await page.keyboard.down('d');
+  await expect
+    .poll(
+      async () => (await readTutorialProbe(page)).tutorial?.ladderDeployed,
+      { timeout: 4_000 },
+    )
+    .toBe(false);
+  await page.waitForTimeout(150);
+  expect((await readTutorialProbe(page)).movement.position).toEqual(anchor);
+  await page.keyboard.up('d');
+
+  await page.keyboard.down('f');
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).tutorial?.ladderDeployed)
+    .toBe(true);
+  await page.keyboard.up('f');
+  await page.keyboard.down('Space');
+  await expect
+    .poll(
+      async () => (await readTutorialProbe(page)).tutorial?.ladderDeployed,
+      { timeout: 4_000 },
+    )
+    .toBe(false);
+  expect((await readTutorialProbe(page)).movement.position).toEqual(anchor);
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(100);
+  await page.keyboard.down('Space');
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).movement.position.y)
+    .toBeLessThan(anchor.y - 10);
+  await page.keyboard.up('Space');
+  await expect
+    .poll(
+      async () => (await readTutorialProbe(page)).movement.contacts.grounded,
+    )
+    .toBe(true);
 
   await page.keyboard.down('d');
   await page.waitForFunction(

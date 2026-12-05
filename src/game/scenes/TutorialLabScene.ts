@@ -17,7 +17,6 @@ import {
 } from '../../input/PlayerIntent';
 import { RopeLadder } from '../../environment/RopeLadder';
 import {
-  TUTORIAL_CAMERA_LOOK_ABOVE_PX,
   TUTORIAL_CAMERA_PAN_MS,
   TUTORIAL_LAB_NAME,
   TUTORIAL_ROOM_02_BRUTE_SPAWN_X,
@@ -50,6 +49,11 @@ import {
 } from '../../levels/tutorialRoom02';
 import type { StaticGeometryData, SurfaceKind } from '../../levels/LevelSchema';
 import { FixedStepClock, GAMEPLAY_STEP_SECONDS } from '../FixedStepClock';
+import {
+  getPlatformCameraOffsetY,
+  PLATFORM_CAMERA_LOOK_ABOVE_PX,
+  startPlatformCameraFollow,
+} from '../PlatformCamera';
 import { publishTestState } from '../TestProbe';
 import { SpeechBubble } from '../../ui/SpeechBubble';
 import crewAbilitiesLab from '../../levels/data/crew-abilities-lab.json';
@@ -61,9 +65,6 @@ import {
 } from '../../levels/tutorialRoom021';
 
 const ROOM_TOP = 64;
-const ROOM_01_CAMERA_LOOK_ABOVE_PX = 64;
-const ROOM_01_CAMERA_FALL_LOOK_DOWN_PX = 72;
-const ROOM_01_CAMERA_LEDGE_LOOK_DOWN_PX = 172;
 const PILOT_OPENING_LINE = "I can't believe I survived that.";
 const PILOT_OPENING_LINE_DURATION_MS = 4_000;
 const PILOT_LADDER_LINE = "I don't see anybody's name on this ladder.";
@@ -260,11 +261,11 @@ export class TutorialLabScene extends Phaser.Scene {
     this.speechBubble.update(delta);
     this.ropeLadder.render(activeCharacter);
 
-    if (this.roomIndex === 0 && !this.transitioning) {
+    if (!this.transitioning) {
       const { velocity } = activeCharacter.getDebugState();
       this.cameras.main.setFollowOffset(
         0,
-        this.getRoom01CameraOffset(activeCharacter.visualObject, velocity.y),
+        this.cameraOffsetY(this.roomIndex, activeCharacter, velocity.y),
       );
     }
 
@@ -776,24 +777,31 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private simulateStep(): void {
     if (this.transitioning || this.complete) return;
-    const intent = this.pendingIntent;
     const active = this.roster.getActive();
-    if (this.abilityPressed) {
+    const { intent, climbAxis, locked } = this.ropeLadder.filterControls(
+      active,
+      this.pendingIntent,
+      this.pendingClimbAxis,
+      this.abilityPressed,
+    );
+    if (this.abilityPressed && !locked) {
       if (this.roomIndex === 1 && this.room02BreakableFloor.tryBreak(active)) {
         this.statusHud.setText('FLOOR SMASHED · THE PIT IS OPEN');
       } else {
         this.ropeLadder.tryUse(active);
       }
-      this.abilityPressed = false;
     }
+    this.abilityPressed = false;
 
     const members = this.roster.getMembers();
     members.forEach((character) => {
       const isActive = character === active;
-      const characterIntent = isActive ? intent : NEUTRAL_PLAYER_INTENT;
+      const casting = this.ropeLadder.isCasting(character);
+      const characterIntent =
+        isActive && !casting ? intent : NEUTRAL_PLAYER_INTENT;
       const ladderMotion = this.ropeLadder.prepare(
         character,
-        isActive ? this.pendingClimbAxis : 0,
+        isActive ? climbAxis : 0,
         characterIntent.moveX,
         GAMEPLAY_STEP_SECONDS,
       );
@@ -801,7 +809,7 @@ export class TutorialLabScene extends Phaser.Scene {
         GAMEPLAY_STEP_SECONDS,
         characterIntent,
         ladderMotion,
-        this.ropeLadder.isCasting(character),
+        casting,
       );
     });
 
@@ -986,15 +994,11 @@ export class TutorialLabScene extends Phaser.Scene {
     );
     this.statusHud.setText(`TRANSITIONING TO ROOM ${nextRoom.id}…`);
     const camera = this.cameras.main;
-    // Settle into 0-2's framing during the pan from 0-1's lower camera.
-    const destinationScrollY =
-      this.roomIndex === 0
-        ? camera.clampY(
-            this.roster.getActive().visualObject.y -
-              camera.height / 2 -
-              TUTORIAL_CAMERA_LOOK_ABOVE_PX,
-          )
-        : camera.scrollY;
+    const destinationScrollY = camera.clampY(
+      this.roster.getActive().visualObject.y -
+        camera.height / 2 -
+        PLATFORM_CAMERA_LOOK_ABOVE_PX,
+    );
     this.transitionTween = this.tweens.add({
       targets: camera,
       scrollX: nextRoom.x,
@@ -1033,41 +1037,29 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private followActiveCharacter(roomIndex: number): void {
-    const camera = this.cameras.main;
     const activeCharacter = this.roster.getActive();
-    const lookAbove =
-      roomIndex === 0
-        ? this.getRoom01CameraOffset(activeCharacter.visualObject, 0)
-        : TUTORIAL_CAMERA_LOOK_ABOVE_PX;
-    camera.startFollow(
+    startPlatformCameraFollow(
+      this.cameras.main,
       activeCharacter.visualObject,
-      true,
-      0.12,
-      0.12,
-      0,
-      lookAbove,
+      this.cameraOffsetY(roomIndex, activeCharacter, 0),
     );
   }
 
-  private getRoom01CameraOffset(
-    position: { readonly x: number; readonly y: number },
+  private cameraOffsetY(
+    roomIndex: number,
+    character: PlayerCharacter,
     fallSpeed: number,
   ): number {
-    const { x, y } = position;
+    if (roomIndex !== 0) return getPlatformCameraOffsetY(fallSpeed);
+
+    const { x, y } = character.visualObject;
     // Reveal the landing on the approach to the first drop, before Pilot falls.
     const ledgePreview = Math.min(
       Phaser.Math.Clamp((x - 870) / 160, 0, 1),
       Phaser.Math.Clamp((1_450 - x) / 190, 0, 1),
       Phaser.Math.Clamp((1_200 - y) / 200, 0, 1),
     );
-    const fallPreview = Phaser.Math.Clamp((fallSpeed - 180) / 560, 0, 1);
-    return (
-      ROOM_01_CAMERA_LOOK_ABOVE_PX -
-      Math.max(
-        ROOM_01_CAMERA_LEDGE_LOOK_DOWN_PX * ledgePreview,
-        ROOM_01_CAMERA_FALL_LOOK_DOWN_PX * fallPreview,
-      )
-    );
+    return getPlatformCameraOffsetY(fallSpeed, ledgePreview);
   }
 
   private updateHud(): void {
