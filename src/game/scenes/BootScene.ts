@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { TinkererCompanion } from '../../entities/TinkererCompanion';
 import { CHARACTER_ART } from '../../rendering/CharacterArt';
 import { TinkererArt } from '../../rendering/TinkererArt';
+import { LadderClimbAnimation } from '../../rendering/LadderClimbAnimation';
 import {
   TUTORIAL_LAB_ID,
   TUTORIAL_CAMERA_LOOK_ABOVE_PX,
@@ -32,6 +33,7 @@ export class BootScene extends Phaser.Scene {
       }
     }
     TinkererArt.preload(this);
+    LadderClimbAnimation.preload(this);
     TinkererCompanion.preload(this);
   }
 

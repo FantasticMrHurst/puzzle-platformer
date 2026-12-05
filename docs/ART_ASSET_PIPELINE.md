@@ -50,6 +50,49 @@ Start with 4–8 idle and 6–8 run frames per character. A jump needs clear lif
 - **Jump, wall, ladder, and landing.** Bind poses to gameplay phase and direction. Verify short and full jumps, both wall sides, climbing pause, and the first and last rungs. Enter and leave poses when the movement or action changes.
 - **State ownership.** Gameplay decides when contact, breaking, deployment, power, and lift movement happen. Presentation chooses a clip and places effects using contact markers. Keep required frame IDs, timing, and origin in one character definition and fail on missing frame IDs during development.
 
+### Ladder climbing
+
+The player approved the second pass after testing it in the tutorial.
+The first pass established working climb poses, but in play the frequent
+limb changes looked rushed and alternating side views made the head and
+torso swivel. The revision uses a consistent rear view and keeps the
+body facing the ladder through the whole cycle. Only the limbs change
+their reach and footing. The animation advances more slowly over the
+same climb distance, with the traversal speed unchanged.
+
+Pilot, Brute, and Tinkerer each have a four-pose climb cycle in the shared
+ladder sheet. One cycle covers three rung spacings for a more deliberate
+climb. Use signed vertical travel while attached, hold the current pose on
+a pause, and reverse the cycle on descent. Return to normal movement
+poses on a dismount. Tinkerer's plug carry pose keeps priority while
+holding a plug so it stays attached to its existing hand anchor.
+
+Review the full cycle in the game before approving it. Watch whether the
+head and torso hold steady while hands and feet alternate. The browser
+check covered all four poses, pauses, descent, and top dismounts for each
+character. The player playtest confirmed the look and pacing.
+
+### Moving objects
+
+Keep the hands aligned with the grip point as the character takes weight.
+Use distinct silhouettes for pushing and pulling. For a heavy load, make
+each step readable with a planted foot, a lifted foot passing it, and a
+clear transfer of weight to the next foot. Let the object's weight inform
+the pace and how long the planted pose holds.
+
+Advance the feet from actual travel after collisions. If the character
+is holding an object against an obstacle, hold the grip pose with the feet
+still. Check starts, stops, reversals, and both facings at gameplay scale.
+
+Brute's approved heavy-object gait is the reference. Its planted frames stay visible longer than
+the weight shifts. The four-frame cycle advances over 80 world pixels of
+actual travel after collision resolution and pauses when the pair stops.
+The first tuning pass caps movement at 96 px/s pulling and 132 px/s pushing.
+The push and pull frames show two planted poses and two passing poses with
+one boot lifted. Brute faces the object and steps backward during a pull.
+Use the same principles for other interactions and tune the cadence to the
+character and load.
+
 A handoff can be this small. These are example values to show the format. Translate the reviewed clip data into the runtime art definition.
 
 ```json

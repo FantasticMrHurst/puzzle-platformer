@@ -2,6 +2,13 @@
 
 A browser-based 2D puzzle-platformer about coordinating three characters with complementary abilities. The project is currently building its first movement-focused vertical slice.
 
+## Start a work session
+
+After pulling the files, read the [rulebook](docs/LEVEL_DESIGN_RULEBOOK.md)
+and [latest session handoff](docs/SESSION_HANDOFF.md) before planning or
+editing. Confirm the review at kickoff, then include a new handoff entry
+when you share your work.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 22.13 or newer (Node 22 LTS recommended)

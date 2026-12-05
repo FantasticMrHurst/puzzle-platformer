@@ -14,6 +14,12 @@ fit, and propose a harder or more interesting option when it serves the level.
 
 ## Start-of-work review
 
+Every work session starts with this rulebook and the newest
+[session handoff](./SESSION_HANDOFF.md), including art, code, tests, and
+documentation work. After opening or syncing the branch, read both and
+confirm the baseline or open issue relevant to the session. This applies
+to both project owners and coding agents.
+
 Before sketching or editing a level:
 
 1. Read this rulebook, the level's current notes, and relevant playtest notes.
@@ -28,14 +34,9 @@ Before sketching or editing a level:
 4. Draw the room boundaries, entrances, exits, gates, and challenge beats
    before placing detailed platforms. Try likely bypasses on paper.
 
-The GitHub **Level design session** issue form asks contributors to confirm
-this review before starting a level-design task. Repository contributors and
-coding agents should follow the same review even when work starts outside
-GitHub. This applies to every level-design session, whether the work is done
-by you, your brother, or an assistant. It also applies when the
-task is framed as a code or art change if that change can affect level
-geometry, reachability, gating, room flow, or transitions. Re-read this guide
-at the start of each such session; do not rely on memory or an earlier review.
+The GitHub **Level design session** issue form records this review for
+level work. Confirm the review in the session chat when starting outside
+GitHub. Use the current files on the working branch at each kickoff.
 
 ## Movement and collision
 
@@ -258,10 +259,18 @@ playtested. Do not describe a layout critique as a player observation.
 
 ## Level completion and learning loop
 
-Close every level build session with a short record of the accepted baseline,
-what broke, what fixed it, how it was checked, and any open tweaks. If there
-was no playtest, mark the result as pending. Use this record at the next
-kickoff to decide what to preserve and what to recheck.
+Close every work session with a dated [handoff](./SESSION_HANDOFF.md)
+recording the accepted baseline, what broke, what fixed it, how it was
+checked, and any open tweaks. If there was no playtest, mark the result as
+pending. Read the newest entry at the next kickoff.
+
+Capture lessons without waiting for a reminder. Player feedback, failed
+attempts, regressions, and research can teach us as much as accepted
+changes. Add reusable lessons from art, design, implementation, and
+testing to the rulebook. Keep project decisions, examples, and supporting
+evidence in the relevant notes and link them from the handoff. Label a
+promising idea as a hypothesis until it has been checked. Update the
+current guidance when later playtests change a decision.
 
 When a room or level is ready for a playtest handoff, close it out before
 starting the next one:
@@ -373,6 +382,18 @@ them. See [Tutorial Lab](./TUTORIAL_LAB.md) for the authored geometry and
 current open playtest questions.
 
 ## Learning log
+
+- **Crew ladder climb approved.** In the first pass, rapid limb changes
+  and shifting side views made the climb look sporadic. A consistent rear
+  view and a longer cycle fixed the sway and gave each reach time to read.
+  Keep the cycle tied to vertical travel, including pauses and descent.
+  See the [ladder animation notes](./ART_ASSET_PIPELINE.md#ladder-climbing).
+
+- **Brute's push and pull gait approved.** Keep the slower pace, visible
+  alternating steps, and stable hand contact as the reference for moving
+  heavy objects. Drive stepping from actual travel so the feet stop when
+  collision stops the object. See the [art asset pipeline](./ART_ASSET_PIPELINE.md#moving-objects)
+  for the animation checks.
 
 - **0-1 camera approved, 2026-12-03.** The previous framing hid the lower floor at
   the first drop. The camera now starts with Pilot slightly below center

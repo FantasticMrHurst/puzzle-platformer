@@ -4,6 +4,8 @@ import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import type { PushableBlockData } from '../levels/LevelSchema';
 
 const CONTACT_TOLERANCE_PX = 16;
+const BRUTE_PUSH_SPEED = 132;
+const BRUTE_PULL_SPEED = 96;
 
 type GripSide = 'left' | 'right';
 
@@ -107,7 +109,15 @@ export class PushableBlock {
       this.grip !== null &&
       characterBody instanceof Phaser.Physics.Arcade.Body
     ) {
-      const speed = this.data.pushSpeed;
+      const directionTowardBlock = this.grip.side === 'left' ? 1 : -1;
+      const pulling = characterBody.velocity.x * directionTowardBlock < 0;
+      const speed =
+        activeCharacter.getArchetype() === 'brute'
+          ? Math.min(
+              this.data.pushSpeed,
+              pulling ? BRUTE_PULL_SPEED : BRUTE_PUSH_SPEED,
+            )
+          : this.data.pushSpeed;
       const requestedDeltaX = Phaser.Math.Clamp(
         Phaser.Math.Clamp(characterBody.velocity.x, -speed, speed) *
           deltaSeconds,

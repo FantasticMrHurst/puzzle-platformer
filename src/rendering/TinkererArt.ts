@@ -8,6 +8,10 @@ import type {
   MovementVelocity,
 } from '../movement/MovementController';
 import type { Position } from './interpolatePosition';
+import {
+  LADDER_CLIMB_TEXTURE,
+  LadderClimbAnimation,
+} from './LadderClimbAnimation';
 
 const TEXTURE_KEY = 'tinkerer-art';
 const IDLE_SPEED = 12;
@@ -42,6 +46,8 @@ type Pose = keyof typeof atlasData.frames;
 
 export class TinkererArt {
   private readonly sprite: Phaser.GameObjects.Image;
+  private readonly ladder = new LadderClimbAnimation('tinkerer');
+  private climbFrame?: number;
   private idleSeconds = 0;
   private runDistance = 0;
   private airborneSeconds = 0;
@@ -70,8 +76,20 @@ export class TinkererArt {
     contacts: MovementContacts,
     velocity: MovementVelocity,
     result: MovementResult,
-    { moveX }: { readonly moveX: number },
+    {
+      moveX,
+      climbTravelY,
+    }: { readonly moveX: number; readonly climbTravelY?: number },
   ): void {
+    this.climbFrame = this.ladder.update(climbTravelY);
+    if (this.climbFrame !== undefined) {
+      this.forceFallPose = false;
+      this.airborneSeconds = 0;
+      this.landingSeconds = 0;
+      this.runDistance = 0;
+      this.setPose('idle');
+      return;
+    }
     if (this.forceFallPose && !contacts.grounded) {
       this.setPose('jump_fall');
       return;
@@ -134,7 +152,10 @@ export class TinkererArt {
 
   public setFallPose(active: boolean): void {
     this.forceFallPose = active;
-    if (active) this.setPose('jump_fall');
+    if (active) {
+      this.climbFrame = this.ladder.update(undefined);
+      this.setPose('jump_fall');
+    }
   }
 
   public setPlugCarry(side: -1 | 1 | null): void {
@@ -155,6 +176,7 @@ export class TinkererArt {
   }
 
   public reset(): void {
+    this.climbFrame = this.ladder.update(undefined);
     this.forceFallPose = false;
     this.idleSeconds = 0;
     this.runDistance = 0;
@@ -198,8 +220,19 @@ export class TinkererArt {
   }
 
   private applyPose(): void {
+    if (this.carrySide === null && this.climbFrame !== undefined) {
+      if (this.sprite.texture.key !== LADDER_CLIMB_TEXTURE) {
+        this.sprite.setTexture(LADDER_CLIMB_TEXTURE, this.climbFrame);
+      } else if (Number(this.sprite.frame.name) !== this.climbFrame) {
+        this.sprite.setFrame(this.climbFrame);
+      }
+      this.sprite.setFlipX(false);
+      return;
+    }
     const pose = this.carrySide === null ? this.movementPose : this.carryPose();
-    if (this.sprite.frame.name !== pose) {
+    if (this.sprite.texture.key !== TEXTURE_KEY) {
+      this.sprite.setTexture(TEXTURE_KEY, pose);
+    } else if (this.sprite.frame.name !== pose) {
       this.sprite.setFrame(pose);
     }
     this.sprite.setFlipX(
