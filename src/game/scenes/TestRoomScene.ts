@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 
-import { drawPowerSign } from '../../rendering/PowerMarkings';
+import {
+  drawPowerChalkboard,
+  drawPowerSign,
+} from '../../rendering/PowerMarkings';
 
 import type { MovementDebugSnapshot } from '../../debug/MovementDebugSnapshot';
 import { calculateExitProgress } from '../../environment/ExitProgress';
@@ -304,7 +307,7 @@ export class TestRoomScene extends Phaser.Scene {
         },
       );
       this.serviceLift = new ServiceLift(this, {
-        ...lift,
+        width: lift.width,
         x:
           lift.x +
           offset.x +
@@ -314,21 +317,27 @@ export class TestRoomScene extends Phaser.Scene {
           lift.stops[1] + offset.y,
           lift.stops[2] + offset.y,
         ],
-        callX:
-          lift.callX +
-          offset.x +
-          (this.tutorialRoom03 ? TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION : 0),
+        control: this.tutorialRoom03
+          ? 'station'
+          : { callX: lift.callX + offset.x },
       });
-      power.signs.forEach((sign) =>
-        drawPowerSign(this, {
-          ...sign,
-          x:
-            sign.x +
+      if (this.tutorialRoom03) {
+        drawPowerChalkboard(
+          this,
+          power.tutorial.chalkboard.x +
             offset.x +
-            (this.tutorialRoom03 ? TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION : 0),
-          floorY: sign.floorY + offset.y,
-        }),
-      );
+            TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+          power.tutorial.chalkboard.floorY + offset.y,
+        );
+      } else {
+        power.signs.forEach((sign) =>
+          drawPowerSign(this, {
+            ...sign,
+            x: sign.x + offset.x,
+            floorY: sign.floorY + offset.y,
+          }),
+        );
+      }
       this.pushableBlocks.push(this.counterweight);
       if (this.breakableFloor !== undefined) {
         this.physics.add.collider(
@@ -398,20 +407,30 @@ export class TestRoomScene extends Phaser.Scene {
         )
         .map(({ y }) => y)
         .sort((a, b) => a - b)[0];
-      return new TinkererPlugPuzzle(
-        this,
-        plug,
-        groundY ?? this.level.world.height,
-        this.level.id === CREW_ABILITIES_LAB_ID &&
-          plug.id === CREW_ABILITIES_LAYOUT.power.plugId
-          ? offsetPlugOutlets(CREW_ABILITIES_LAYOUT.power.outlets, {
-              ...this.getTutorialRoom03Offset(),
-              x:
-                this.getTutorialRoom03Offset().x +
-                TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
-            })
-          : undefined,
-      );
+      const floorY = groundY ?? this.level.world.height;
+      const { power } = CREW_ABILITIES_LAYOUT;
+      if (this.level.id !== CREW_ABILITIES_LAB_ID || plug.id !== power.plugId) {
+        return new TinkererPlugPuzzle(this, plug, floorY);
+      }
+      const offset = this.getTutorialRoom03Offset();
+      const offsetX = offset.x + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION;
+      if (this.tutorialRoom03) {
+        const outlets = power.tutorial.outlets;
+        return new TinkererPlugPuzzle(this, plug, floorY, {
+          ...outlets,
+          decoys: outlets.decoys.map((outlet) => ({
+            ...outlet,
+            position: offsetPosition(outlet.position, offsetX, offset.y),
+          })),
+        });
+      }
+      return new TinkererPlugPuzzle(this, plug, floorY, {
+        ...power.outlets,
+        decoys: power.outlets.decoys.map((outlet) => ({
+          ...outlet,
+          position: offsetPosition(outlet.position, offsetX, offset.y),
+        })),
+      });
     });
     this.exitPresentation = new LevelExit(
       this,
@@ -612,16 +631,21 @@ export class TestRoomScene extends Phaser.Scene {
       this.game.loop.rawDelta / 1_000,
       () => {
         const activeCharacter = this.roster.getActive();
-        const controls = this.ropeLadder?.filterControls(
-          activeCharacter,
-          this.pendingIntent,
-          climbAxis,
-          this.primaryAbilityPressed || this.grabPressed,
-        );
-        if (!controls?.locked) this.applyPrimaryAbility(activeCharacter);
-        const activeIntent = this.ropeLadder?.isCasting(activeCharacter)
-          ? NEUTRAL_PLAYER_INTENT
-          : (controls?.intent ?? this.pendingIntent);
+        const shocked = activeCharacter.isShocked();
+        const controls = shocked
+          ? undefined
+          : this.ropeLadder?.filterControls(
+              activeCharacter,
+              this.pendingIntent,
+              climbAxis,
+              this.primaryAbilityPressed || this.grabPressed,
+            );
+        if (!shocked && !controls?.locked)
+          this.applyPrimaryAbility(activeCharacter);
+        const activeIntent =
+          shocked || this.ropeLadder?.isCasting(activeCharacter)
+            ? NEUTRAL_PLAYER_INTENT
+            : (controls?.intent ?? this.pendingIntent);
         this.toggleSwitches.forEach((toggle) => toggle.update(activeCharacter));
         characters.forEach((character) => {
           const active = character === activeCharacter;
@@ -629,12 +653,14 @@ export class TestRoomScene extends Phaser.Scene {
           character.prepareSimulationStep(
             GAMEPLAY_STEP_SECONDS,
             intent,
-            this.ropeLadder?.prepare(
-              character,
-              active ? (controls?.climbAxis ?? climbAxis) : 0,
-              intent.moveX,
-              GAMEPLAY_STEP_SECONDS,
-            ),
+            character.isShocked()
+              ? undefined
+              : this.ropeLadder?.prepare(
+                  character,
+                  active ? (controls?.climbAxis ?? climbAxis) : 0,
+                  intent.moveX,
+                  GAMEPLAY_STEP_SECONDS,
+                ),
             this.ropeLadder?.isCasting(character),
           );
         });
@@ -715,7 +741,7 @@ export class TestRoomScene extends Phaser.Scene {
         for (const puzzle of this.tinkererPlugPuzzles) {
           const consumed = puzzle.update(
             activeCharacter,
-            this.grabPressed && !controls?.locked,
+            this.grabPressed && !shocked && !controls?.locked,
             GAMEPLAY_STEP_SECONDS,
           );
           if (consumed) this.grabPressed = false;
@@ -1194,7 +1220,7 @@ export class TestRoomScene extends Phaser.Scene {
     const mixedLabHint =
       level.id === CREW_ABILITIES_LAB_ID
         ? this.tutorialRoom03
-          ? 'Pilot: F at ledge, ↑/↓ climb · Brute: F to smash pulley release, hold F to grip · Tinkerer: C for plug, F on lift'
+          ? 'Pilot: F at ledge, ↑/↓ climb · Brute: F to smash pulley release, hold F to grip · Tinkerer: C for plug, F at lift console'
           : 'Pilot: F at ledge, ↑/↓ climb · Brute: F to break, hold F to grip · Tinkerer: C for plug, F on lift'
         : level.id === 'relay-station'
           ? 'Restore the service crossing and get the whole crew through the exit airlock.'
@@ -1699,19 +1725,6 @@ function offsetRectangle<T extends { readonly x: number; readonly y: number }>(
   offsetY: number,
 ): T {
   return offsetPosition(rectangle, offsetX, offsetY);
-}
-
-function offsetPlugOutlets(
-  outlets: typeof CREW_ABILITIES_LAYOUT.power.outlets,
-  offset: { readonly x: number; readonly y: number },
-): typeof CREW_ABILITIES_LAYOUT.power.outlets {
-  return {
-    ...outlets,
-    decoys: outlets.decoys.map((decoy) => ({
-      ...decoy,
-      position: offsetPosition(decoy.position, offset.x, offset.y),
-    })),
-  };
 }
 
 function offsetLevelX(level: LevelData, offsetX: number): LevelData {

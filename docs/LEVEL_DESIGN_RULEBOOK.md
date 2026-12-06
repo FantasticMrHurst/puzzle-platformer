@@ -248,6 +248,14 @@ in view above and below the character.
   independent unless the design calls for an explicit dependency. Verify an
   empty plate stays inactive through the release and a valid occupant can
   activate it before the release.
+- Show when a connection is seated and when it supplies power. If a wrong
+  connection can seat, give immediate feedback and let the player retry in
+  place after the reaction. Check that wrong connections leave the machine
+  offline, disconnecting the correct one cuts power, and reset clears both
+  connection and power state.
+- Put the operating prompt at the control the player can use. Repeat a
+  recognizable mark between a clue and the machine it powers. Show machine
+  state with text as well as a light, especially when the input is out of view.
 - Declare which occupants can press each weight plate and test them one at
   a time. Use the approved 0-3 setup as a reference. Brute standing on the
   plate or the counterweight resting on it opens the service door. Pilot and
@@ -399,6 +407,24 @@ current open playtest questions.
 
 ## Learning log
 
+- **Playtest feedback, Tinkerer shock.** The first raised-arm overlay did
+  not read as part of Tinkerer. For pose changes, check the full character
+  silhouette at gameplay scale with the effect hidden as well as visible.
+  See the [shock animation notes](./ART_ASSET_PIPELINE.md#tinkerer-shock).
+
+- **Art feedback, Tinkerer shock.** The player asked for electricity that
+  surrounds the whole character. Test a connected shape behind the sprite
+  with smaller arcs in front so the helmet, gloves, and boots stay legible.
+
+- **Playtest feedback, static shock pose.** Moving cutout limbs made the
+  body's pixels and proportions look distorted. Hold a whole atlas frame
+  with a small sprite-wide tilt and lift. Keep the motion in the electricity.
+  See the [shock animation notes](./ART_ASSET_PIPELINE.md#tinkerer-shock).
+
+- **Playtest feedback, shock brightness.** The static pose read well, and
+  the bright background drew too much attention. Keep the full-body aura
+  faint and let the foreground arcs carry the strongest highlights.
+
 - **Crew ladder climb approved.** In the first pass, rapid limb changes
   and shifting side views made the climb look sporadic. A consistent rear
   view and a longer cycle fixed the sway and gave each reach time to read.
@@ -421,6 +447,35 @@ current open playtest questions.
   crew placed at the exits confirmed both pans and the continuous drop
   into 0-3 after this adjustment.
 
+### Room 0-3 plug and lift — accepted working baseline, 2026-12-06
+
+- **Clue.** A chalkboard replaces the three signs. It shows a yellow square
+  plus a blue square equals a yellow lightning bolt. The same bolt appears on
+  the lift console. The intended deduction is that yellow and blue point to
+  the green outlet.
+- **Connection and power.** The gray plug seats in any of the three unmarked
+  outlets. Green supplies power while connected. Red and purple seat the plug,
+  show `CONNECTED · NO POWER`, and immediately shock Tinkerer. Press C again
+  near the plug to unplug it after recovery and retry in place.
+- **Shock.** The five-second lock holds Tinkerer's movement and interactions
+  while crew switching remains available. The accepted look uses one intact
+  atlas pose, lifted slightly and tilted back, with a faint yellow aura behind
+  him and brighter arcs in front.
+- **Lift.** The console rides on the platform. Its lamp pulses green when
+  power is restored and returns to red when power is cut. Tinkerer operates
+  it from beside the cabinet to cycle Ground, Service, and Exit. Reset
+  restores the plug, lamp, and lift to their starting states.
+- **Verified in Edge.** Both wrong outlets accepted the plug and triggered
+  the timed shock. The green outlet powered the lift. The browser check also
+  covered console range, each stop, recovery, unplugging, and reset.
+- **Open playtest questions.** Watch a first-time player infer green from the
+  chalkboard without coaching. Check how the five-second lock feels on a
+  wrong attempt.
+
+See the [power chamber notes](./TUTORIAL_LAB.md#room-0-3-power-chamber),
+[lift console notes](./TUTORIAL_LAB.md#room-0-3-lift-console), and
+[shock animation notes](./ART_ASSET_PIPELINE.md#tinkerer-shock).
+
 ### 0-2.1 to 0-3 — accepted working baseline, 2026-12-02
 
 - The previous scene handoff could show a black screen. Keep the floor drop,
@@ -439,8 +494,9 @@ current open playtest questions.
   is open.
 - The browser check confirmed all three characters landed and Pilot could
   wall-jump out and reach the right ledge. The player then completed 0-3 with
-  no reported issues. Use this layout and puzzle sequence as the working
-  baseline. Future tuning is open. For transition changes, replay the fall,
+  no reported issues. Use this layout and transition as the working
+  baseline. See the December 6 baseline for the plug and lift puzzle. For
+  transition changes, replay the fall,
   climb out, use the ladder, and finish the room with the crew.
 
 Add concise, evidence-backed entries as the team learns. Include the level,

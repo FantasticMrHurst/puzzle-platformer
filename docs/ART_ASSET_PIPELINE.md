@@ -50,6 +50,19 @@ Start with 4–8 idle and 6–8 run frames per character. A jump needs clear lif
 - **Jump, wall, ladder, and landing.** Bind poses to gameplay phase and direction. Verify short and full jumps, both wall sides, climbing pause, and the first and last rungs. Enter and leave poses when the movement or action changes.
 - **State ownership.** Gameplay decides when contact, breaking, deployment, power, and lift movement happen. Presentation chooses a clip and places effects using contact markers. Keep required frame IDs, timing, and origin in one character definition and fail on missing frame IDs during development.
 
+### Tinkerer shock
+
+The raised-arm overlay looked foreign to Tinkerer, and the next recoil loop
+distorted his silhouette when it moved atlas fragments. The shock now holds
+the intact `jump_rise` atlas frame. The whole sprite lifts 5 px on screen and
+tilts back 6 degrees from the plug, mirrored by facing. The effect follows
+the lifted sprite. The muted yellow corona sits behind the pose at low
+opacity while smaller, brighter arcs cross the foreground.
+
+References for character recoil and alternating electricity are
+[Dead Revolver's pixel character shock examples](https://deadrevolver.itch.io/pixel-prototype-player-sprites/devlog/797185/push-pull-hit-damage-shock-throw-other-new-animations)
+and [ParticleFX Studio's frame-by-frame shock effect](https://particlefx.studio/effects/pixel-art-electric-shock).
+
 ### Ladder climbing
 
 The player approved the second pass after testing it in the tutorial.

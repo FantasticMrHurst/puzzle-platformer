@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
 
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
+import { LiftControlStation } from '../rendering/LiftControlStation';
 
 interface LiftLayout {
   readonly x: number;
   readonly width: number;
   readonly stops: readonly [base: number, service: number, exit: number];
-  readonly callX: number;
+  readonly control: { readonly callX: number } | 'station';
 }
 
 const PLATFORM_DEPTH = 20;
+const STATION_REACH = 48;
 export const DEFAULT_LIFT_SPEED = 115;
 const STOP_NAMES = ['GROUND', 'SERVICE', 'EXIT'] as const;
 
@@ -18,6 +20,7 @@ export class ServiceLift {
   public readonly physicsObject: Phaser.GameObjects.Rectangle;
   private readonly body: Phaser.Physics.Arcade.Body;
   private readonly status: Phaser.GameObjects.Text;
+  private readonly station?: LiftControlStation;
   private powered = false;
   private selection: 0 | 1 | 2 = 0;
 
@@ -25,7 +28,7 @@ export class ServiceLift {
     scene: Phaser.Scene,
     private readonly layout: LiftLayout,
   ) {
-    const { x, width, stops, callX } = layout;
+    const { x, width, stops, control } = layout;
     this.physicsObject = scene.add
       .rectangle(
         x + width / 2,
@@ -55,15 +58,23 @@ export class ServiceLift {
         fontSize: '12px',
       });
     }
-    scene.add
-      .text(callX, stops[0] - 90, 'F · CALL LIFT', {
-        color: '#a5f3fc',
-        fontSize: '13px',
-        backgroundColor: '#080b16dd',
-        padding: { x: 4, y: 3 },
-      })
-      .setOrigin(0.5, 0.5)
-      .setDepth(6);
+    if (control === 'station') {
+      this.station = new LiftControlStation(
+        scene,
+        this.physicsObject.x,
+        stops[0],
+      );
+    } else {
+      scene.add
+        .text(control.callX, stops[0] - 90, 'F · CALL LIFT', {
+          color: '#a5f3fc',
+          fontSize: '13px',
+          backgroundColor: '#080b16dd',
+          padding: { x: 4, y: 3 },
+        })
+        .setOrigin(0.5, 0.5)
+        .setDepth(6);
+    }
     this.status = scene.add
       .text(this.physicsObject.x, stops[0] - 94, '', {
         color: '#cffafe',
@@ -85,13 +96,17 @@ export class ServiceLift {
       feet.centerX >= this.body.left &&
       feet.centerX <= this.body.right &&
       Math.abs(feet.bottom - this.body.top) <= 9;
-    if (boarded && character.hasAbility('reconfigure-machine')) {
+    const atControls =
+      this.station === undefined ||
+      Math.abs(feet.centerX - this.station.x) <= STATION_REACH;
+    if (boarded && atControls && character.hasAbility('reconfigure-machine')) {
       this.selection = this.selection === 0 ? 1 : this.selection === 1 ? 2 : 0;
       return true;
     }
     if (
+      this.layout.control !== 'station' &&
       feet.centerX < this.layout.x &&
-      Math.abs(feet.centerX - this.layout.callX) <= 38 &&
+      Math.abs(feet.centerX - this.layout.control.callX) <= 38 &&
       Math.abs(feet.bottom - this.layout.stops[0]) <= 5
     ) {
       this.selection = 0;
@@ -101,6 +116,7 @@ export class ServiceLift {
   }
 
   public prepare(powered: boolean, deltaSeconds: number): void {
+    if (this.powered !== powered) this.station?.setPowered(powered);
     this.powered = powered;
     const distance = this.layout.stops[this.selection] - this.body.top;
     this.body.setVelocityY(
@@ -120,6 +136,7 @@ export class ServiceLift {
 
   public reset(): void {
     this.powered = false;
+    this.station?.setPowered(false);
     this.selection = 0;
     this.body.reset(
       this.layout.x + this.layout.width / 2,
@@ -129,14 +146,17 @@ export class ServiceLift {
   }
 
   private updateStatus(): void {
+    this.station?.setPlatformTop(this.body.top);
     const moving =
       Math.abs(this.layout.stops[this.selection] - this.body.top) > 1;
     this.status
-      .setY(this.body.top - 94)
+      .setY(this.body.top - (this.station === undefined ? 94 : 112))
       .setText(
         this.powered
           ? `TINKERER F · ${moving ? 'TO' : 'AT'} ${STOP_NAMES[this.selection]}`
-          : 'LIFT · NO POWER',
+          : this.station === undefined
+            ? 'LIFT · NO POWER'
+            : 'LIFT CONTROL · NO POWER',
       );
   }
 }
