@@ -49,6 +49,7 @@ export class PlayerCharacter {
   private currentPosition: Position;
   private braced = false;
   private climbing = false;
+  private shockSecondsRemaining = 0;
   private active = false;
   private facingDirection: -1 | 1 = 1;
 
@@ -126,6 +127,7 @@ export class PlayerCharacter {
     castingRope = false,
   ): void {
     this.previousPosition = { ...this.currentPosition };
+    if (this.isShocked()) return;
     if (intent.moveX !== 0) {
       this.facingDirection = intent.moveX < 0 ? -1 : 1;
     }
@@ -194,6 +196,10 @@ export class PlayerCharacter {
           : undefined,
       },
     );
+    if (this.isShocked()) {
+      this.shockSecondsRemaining -= deltaSeconds;
+      if (this.shockSecondsRemaining <= 1e-9) this.recoverFromShock();
+    }
   }
 
   public render(interpolationAlpha: number): void {
@@ -290,6 +296,34 @@ export class PlayerCharacter {
     }
   }
 
+  public startElectricalShock(durationSeconds: number): void {
+    if (!(this.posePreview instanceof TinkererArt)) return;
+    this.shockSecondsRemaining = durationSeconds;
+    this.climbing = false;
+    this.controller.reset();
+    this.lastResult = {
+      velocity: { x: 0, y: 0 },
+      state: this.controller.getState(),
+      jumped: false,
+    };
+    this.bodyAdapter.setImmovable(true);
+    this.bodyAdapter.setAllowGravity(false);
+    this.bodyAdapter.applyVelocity(this.lastResult.velocity);
+    this.posePreview.setShocked(true);
+  }
+
+  public isShocked(): boolean {
+    return this.shockSecondsRemaining > 0;
+  }
+
+  private recoverFromShock(): void {
+    this.shockSecondsRemaining = 0;
+    this.bodyAdapter.setImmovable(false);
+    this.bodyAdapter.setAllowGravity(true);
+    if (this.posePreview instanceof TinkererArt)
+      this.posePreview.setShocked(false);
+  }
+
   public getPlugGrip(interpolated = false): Position | undefined {
     if (!(this.posePreview instanceof TinkererArt)) return undefined;
     const grip = this.posePreview.getPlugGrip();
@@ -334,6 +368,7 @@ export class PlayerCharacter {
     this.facingDirection = 1;
     this.braced = false;
     this.climbing = false;
+    this.shockSecondsRemaining = 0;
     this.bodyAdapter.setImmovable(false);
     this.bodyAdapter.setAllowGravity(true);
     this.controller.reset();

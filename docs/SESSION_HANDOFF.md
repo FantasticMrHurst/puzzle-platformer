@@ -16,6 +16,131 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-06 — Room 0-3 pull request check
+
+- **Branch:** `feature/tutorial-level-next`. The player accepted the static
+  shock pose and softer aura for this iteration.
+- **Verified:** GitHub's current `main` and the feature tip have the same
+  tracked contents before the room changes. Formatting, type checking, lint,
+  the production build, all 48 unit tests, and all six Edge smoke tests passed.
+  A targeted browser check covered both wrong outlets, the green power
+  connection, console range, all lift stops, and reset.
+- **Rulebook:** Recorded the accepted chalkboard clue, outlet behavior,
+  lift console, and shock presentation. First-time clue readability and the
+  feel of the five-second lock remain open for playtesting. See the
+  [room 0-3 baseline](LEVEL_DESIGN_RULEBOOK.md#room-0-3-plug-and-lift--accepted-working-baseline-2026-12-06).
+- **Next:** Commit the room changes with `LiftControlStation.ts` and
+  `TinkererShockArt.ts`, then open the pull request against `main`.
+
+### 2026-12-06 — Softer Tinkerer shock aura
+
+- **Branch:** `feature/tutorial-level-next`. The player preferred the new
+  static pose and asked for subtler background electricity.
+- **Change:** The background aura uses two muted gold layers and pulses
+  between 14% and 26% opacity. The foreground arcs carry the bright highlights.
+- **Verified:** Edge showed both aura intensities at gameplay scale and
+  confirmed the static pose and five-second shock on both wrong outlets.
+  Type checking and lint passed.
+- **Open:** Player review of the new intensity in room 0-3.
+
+### 2026-12-06 — Static Tinkerer shock pose
+
+- **Branch:** `feature/tutorial-level-next`. The player identified distortion
+  in the body shape and pixels of the moving recoil pose and asked for a
+  static pose with a small lift and tilt.
+- **Change:** Use the original `jump_rise` atlas frame for the full reaction.
+  The whole sprite is raised 5 px and tilted back 6 degrees. The electricity
+  follows the lifted sprite. The gameplay body stays at the outlet, and
+  recovery restores the neutral sprite angle and position.
+- **Verified:** In Edge the atlas frame, tilt, scale, and lift stayed fixed
+  across electricity pulses. Both wrong outlets recovered after 300 steps,
+  and reset cleared the pose and the effect. Type checking, lint, all 48
+  unit tests, and the production build passed.
+- **Open:** Player review of the fixed pose and lift in room 0-3. See the
+  [shock animation notes](ART_ASSET_PIPELINE.md#tinkerer-shock).
+
+### 2026-12-06 — Tinkerer full-body electricity
+
+- **Branch:** `feature/tutorial-level-next`. The player supplied two images
+  showing electricity wrapping around the entire character.
+- **Change:** Tinkerer's atlas pose now sits inside a jagged, continuously
+  visible corona that extends from helmet to boots. Its brightness and
+  silhouette alternate while smaller arcs cross in front. The wrong-outlet
+  reaction lasts five seconds.
+- **Verified:** Edge showed the aura around Tinkerer in both phases and
+  cleared it on recovery and reset. Both wrong outlets still ran for 300
+  simulation steps. Type checking, lint, all 48 unit tests, and build passed.
+- **Open:** Review the full-body effect at gameplay scale during the next
+  player test. See the [shock animation notes](ART_ASSET_PIPELINE.md#tinkerer-shock).
+
+### 2026-12-06 — Tinkerer shock pose revision
+
+- **Branch:** `feature/tutorial-level-next`. The player reported that the
+  raised arms looked foreign to Tinkerer's established sprite.
+- **Change:** The three recoil poses are composed from his own atlas. The
+  animator raises the armored forearm and glove, rebuilds the exposed torso,
+  and keeps the visor, wrench, backpack, and foot origin. Stepped yellow arcs
+  alternate around the pose. The room still uses the five-second reaction.
+- **Verified:** Inspected the pose strip without electricity and the effect
+  at gameplay scale in Edge. The existing wrong-outlet flow still selects
+  the pose and restores normal movement after the reaction. The production
+  build, all 48 unit tests, and six browser smoke tests passed.
+- **Open:** Player review of the revised silhouette and five-second hold.
+  See the [shock animation notes](ART_ASSET_PIPELINE.md#tinkerer-shock).
+
+### 2026-12-06 — Room 0-3 wrong-outlet shock
+
+- **Branch:** `feature/tutorial-level-next`. The chalkboard, gray plug,
+  three outlets, and green power connection are the starting point.
+- **Change:** Connecting red or purple immediately raises Tinkerer's arms
+  and blinks yellow arcs around him. He stays in place and cannot interact
+  for five seconds. Crew switching remains available. The plug stays seated
+  so Tinkerer can unplug it once he recovers.
+- **Verified:** Edge checks staged the crew near the plug and used normal
+  inputs. Both wrong outlets locked Tinkerer for 300 simulation steps.
+  Movement, jump, and unplug input were blocked during the reaction. Crew
+  switching let the timer continue. Recovery, retry, green, and reset all
+  worked. Type checking, lint, the production build, all 48 unit tests,
+  and all six browser smoke tests passed.
+- **Open:** Playtest the five-second lock for pacing and adjust the hold if
+  needed. See the [power chamber notes](TUTORIAL_LAB.md#room-0-3-power-chamber).
+
+### 2026-12-06 — Room 0-3 chalkboard plug puzzle
+
+- **Branch:** `feature/tutorial-level-next`. The lift still uses the
+  Tinkerer-only console from the previous session.
+- **Change:** The chalkboard shows yellow plus blue equals a yellow bolt.
+  The matching bolt is on the console. The plug and cable are gray. Red,
+  green, and purple outlets have no markings and clear the floor. All three
+  accept the plug. Only green supplies power. Tinkerer can unplug any socket
+  to try another, and disconnecting green cuts power.
+- **Verified:** Edge checks used staged positions and normal keyboard
+  inputs to connect and disconnect each outlet, raise the lift on green,
+  and reset the puzzle. Screenshots confirmed the clue, matching bolt,
+  and outlet clearance. Type checking, lint, 48 unit tests, and six
+  browser smoke tests passed.
+- **Open:** Observe a first-time player approaching the board and choosing
+  an outlet without a hint. See the
+  [power chamber notes](TUTORIAL_LAB.md#room-0-3-power-chamber).
+
+### 2026-12-06 — Room 0-3 lift console
+
+- **Branch:** `feature/tutorial-level-next`. The approved pulley and
+  pressure plate remain independent.
+- **Change:** The tutorial lift carries a 68 × 84 px computer. Its round
+  lamp starts red and pulses green when the matching plug powers the lift.
+  Tinkerer uses F or Square beside the cabinet to select a stop. The old
+  ground call point is disabled in the tutorial. The standalone lab still
+  uses its original controls.
+- **Verified:** An Edge check staged the crew at the relevant locations
+  and used the normal keyboard inputs. It covered the wrong and matching
+  outlets, both lamp colors, the character and range checks, both upper
+  stops, the disabled call point, descent, and reset. All six browser smoke
+  tests and 48 unit tests passed, along with type checking, lint, and build.
+- **Open:** Play through the full room with the crew to judge console
+  visibility and recovery if Tinkerer steps off between stops. See the
+  [lift console notes](TUTORIAL_LAB.md#room-0-3-lift-console).
+
 ### 2026-12-05 — Room 0-3 pressure plate
 
 - **Branch:** `feature/tutorial-level-next`.

@@ -183,3 +183,38 @@ level bounds unchanged. This reduces the wall-jump span while opening more
 clearance between that pillar and the barrel; the pulley machinery and the
 rest of the level stay fixed. Confirm the Pilot can alternate wall jumps
 through the narrower pocket without trapping the starting crew.
+
+### Room 0-3 lift console
+
+The lift carries a 68 × 84 px computer cabinet in the middle of its 240 px
+deck. The cabinet travels with the platform and riders can walk past it. The
+round lamp stays red until Tinkerer connects the gray plug to the green
+outlet. The lamp pulses green once and stays green while that outlet remains
+connected. The lift also shows its power or destination in text.
+
+Pilot can deploy the rope at the main deck edge so Tinkerer can return from
+the power chamber. After the crew boards, Tinkerer presses F or controller
+Square within 48 px of the cabinet center to cycle Ground, Service, Exit,
+and back to Ground. The tutorial uses the cabinet as its only lift control.
+Bring the crew aboard before leaving Ground, and keep Tinkerer aboard until
+the rest disembark. R resets the plug, lamp, and platform.
+
+Related issue [Tinkerer lift reconfiguration](https://github.com/FantasticMrHurst/puzzle-platformer/issues/33).
+
+### Room 0-3 power chamber
+
+A chalkboard replaces the three signs. Its diagram shows a yellow square
+plus a blue square equals a yellow lightning bolt. The same bolt appears on
+the lift console. Players can infer green from the two colors on the left
+and use the bolt to connect the clue with lift power.
+
+The gray plug fits the red, green, and purple outlets. Their unmarked faces
+clear the chamber floor. Red and purple trigger an immediate shock as the
+plug seats. Tinkerer holds a slightly lifted, tilted pose as a jagged yellow
+corona pulses from above his helmet to below his boots.
+The prototype locks his movement and interactions for five seconds. Players
+can switch crew during the reaction. After recovery, press C or controller
+Triangle beside the plug to unplug it and try another outlet. Green supplies
+power to the console for as long as the plug stays connected.
+
+Related issue [Tinkerer power](https://github.com/FantasticMrHurst/puzzle-platformer/issues/29).

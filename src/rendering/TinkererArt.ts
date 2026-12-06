@@ -8,6 +8,7 @@ import type {
   MovementVelocity,
 } from '../movement/MovementController';
 import type { Position } from './interpolatePosition';
+import { TinkererShockArt } from './TinkererShockArt';
 import {
   LADDER_CLIMB_TEXTURE,
   LadderClimbAnimation,
@@ -33,6 +34,8 @@ const RUN_FRAMES = [
 ] as const;
 const RUN_CYCLE_PIXELS = RUN_FRAMES.length * RUN_PIXELS_PER_FRAME;
 const PICKUP_REACH_SECONDS = 0.14;
+const SHOCK_LIFT_PX = 5;
+const SHOCK_TILT_DEGREES = 6;
 // Grip points in pixels relative to the fixed foot origin, authored facing right.
 const PLUG_GRIPS = {
   carry_reach: { x: 19, y: -18 },
@@ -46,6 +49,8 @@ type Pose = keyof typeof atlasData.frames;
 
 export class TinkererArt {
   private readonly sprite: Phaser.GameObjects.Image;
+  private shockArt?: TinkererShockArt;
+  private shocked = false;
   private readonly ladder = new LadderClimbAnimation('tinkerer');
   private climbFrame?: number;
   private idleSeconds = 0;
@@ -62,7 +67,11 @@ export class TinkererArt {
     scene.load.atlas(TEXTURE_KEY, atlasImage, atlasData);
   }
 
-  public constructor(scene: Phaser.Scene, x: number, y: number) {
+  public constructor(
+    private readonly scene: Phaser.Scene,
+    x: number,
+    y: number,
+  ) {
     scene.textures
       .get(TEXTURE_KEY)
       .setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -81,6 +90,10 @@ export class TinkererArt {
       climbTravelY,
     }: { readonly moveX: number; readonly climbTravelY?: number },
   ): void {
+    if (this.shocked) {
+      this.shockArt?.advance(deltaSeconds);
+      return;
+    }
     this.climbFrame = this.ladder.update(climbTravelY);
     if (this.climbFrame !== undefined) {
       this.forceFallPose = false;
@@ -139,7 +152,15 @@ export class TinkererArt {
   }
 
   public render(feet: Position): void {
-    this.sprite.setPosition(feet.x, feet.y);
+    const y = this.shocked ? feet.y - SHOCK_LIFT_PX : feet.y;
+    this.sprite.setPosition(feet.x, y);
+    if (this.shocked && this.sprite.visible) {
+      this.shockArt?.render(
+        { x: feet.x, y },
+        this.sprite.depth,
+        this.sprite.flipX,
+      );
+    }
   }
 
   public setDepth(depth: number): void {
@@ -148,6 +169,23 @@ export class TinkererArt {
 
   public setVisible(visible: boolean): void {
     this.sprite.setVisible(visible);
+    if (!visible) this.shockArt?.hide();
+  }
+
+  public setShocked(shocked: boolean): void {
+    this.shocked = shocked;
+    if (shocked) {
+      this.shockArt ??= new TinkererShockArt(this.scene);
+      this.climbFrame = this.ladder.update(undefined);
+      this.setPose('jump_rise');
+      this.sprite.setAngle(
+        this.sprite.flipX ? SHOCK_TILT_DEGREES : -SHOCK_TILT_DEGREES,
+      );
+    } else {
+      this.shockArt?.reset();
+      this.sprite.setAngle(0);
+      this.setPose('idle');
+    }
   }
 
   public setFallPose(active: boolean): void {
@@ -176,6 +214,7 @@ export class TinkererArt {
   }
 
   public reset(): void {
+    this.setShocked(false);
     this.climbFrame = this.ladder.update(undefined);
     this.forceFallPose = false;
     this.idleSeconds = 0;

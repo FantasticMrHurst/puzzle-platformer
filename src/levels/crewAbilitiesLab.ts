@@ -1,5 +1,8 @@
 import type { PushableBlockData } from './LevelSchema';
-import type { PlugOutletOptions } from '../environment/TinkererPlugPuzzle';
+import type {
+  ColoredPlugOutlets,
+  PlugOutletOptions,
+} from '../environment/TinkererPlugPuzzle';
 import type { PowerSignLayout } from '../rendering/PowerMarkings';
 import { CREW_ABILITIES_LAB_ID } from './LevelIds';
 
@@ -53,5 +56,15 @@ export const CREW_ABILITIES_LAYOUT = {
       { x: 2010, floorY: 980, color: 0x2368bc, shape: 'circle' },
       { x: 2110, floorY: 980, color: 0xc82e3a, shape: 'triangle' },
     ] satisfies readonly PowerSignLayout[],
+    tutorial: {
+      chalkboard: { x: 2010, floorY: 980 },
+      outlets: {
+        color: 0x22a565,
+        decoys: [
+          { position: { x: 2630, y: 955 }, color: 0xd14b56 },
+          { position: { x: 2830, y: 955 }, color: 0x9561cf },
+        ],
+      } satisfies ColoredPlugOutlets,
+    },
   },
 };
