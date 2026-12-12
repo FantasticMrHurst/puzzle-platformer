@@ -16,6 +16,16 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-12 — PR #61 published on GitHub Pages
+
+- Merge `73c2dce` passed CI, but the separate Pages job timed out waiting
+  for Pilot to land beyond the 0-1 gap. The public site stayed on December 6.
+- [Reran the failed Pages job](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/48986484940)
+  on the same commit. All ten browser tests passed. Verified the public
+  pause menu with Esc and the updated ladder line in the served bundle.
+- The intermittent landing check remains open. If it recurs, capture the
+  takeoff position, jump hold and landing before changing room geometry.
+
 ### 2026-12-12 — PR #61 co-op browser check
 
 On `feature/tutorial-level-next`, the [hosted check](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/48985405835)
