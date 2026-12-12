@@ -54,9 +54,7 @@ interface TutorialProbe {
   };
 }
 
-test('two pads share, split, regroup and switch only to free characters', async ({
-  page,
-}) => {
+async function startTwoPlayerTutorial(page: Page) {
   await page.addInitScript(() => {
     const makePad = () => ({
       connected: true,
@@ -83,6 +81,13 @@ test('two pads share, split, regroup and switch only to free characters', async 
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.partnerId === 'brute',
   );
+  return toggle;
+}
+
+test('two pads split diagonally, pause and regroup', async ({ page }) => {
+  // CI renders two full-height cameras in software during the return trip.
+  test.setTimeout(90_000);
+  const toggle = await startTwoPlayerTutorial(page);
   const start = await readTutorialProbe(page);
   await page.evaluate(() => {
     window.tutorialPad.axes[0] = -1;
@@ -136,18 +141,39 @@ test('two pads share, split, regroup and switch only to free characters', async 
     window.secondPad.buttons[9]!.pressed = false;
   });
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
   expect(apart.roster[0]!.position.x).toBeLessThan(start.roster[0]!.position.x);
   expect(apart.roster[1]!.position.x).toBeGreaterThan(
     start.roster[1]!.position.x,
   );
   await page.evaluate(() => {
+    window.tutorialPad.axes[0] = 1;
     window.secondPad.axes[0] = -1;
+  });
+  await page.waitForFunction(() => {
+    const progress = window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.splitProgress;
+    return progress !== undefined && progress < 1;
+  });
+  await page.evaluate(() => {
+    window.tutorialPad.axes[0] = window.secondPad.axes[0] = 0;
   });
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.splitProgress === 0,
   );
+  const reunited = await readTutorialProbe(page);
+  expect(reunited.roster[0]!.position.x).toBeGreaterThan(
+    apart.roster[0]!.position.x,
+  );
+  expect(reunited.roster[1]!.position.x).toBeLessThan(
+    apart.roster[1]!.position.x,
+  );
+});
+
+test('two pads switch only to free characters and support drop-out and rejoin', async ({
+  page,
+}) => {
+  const toggle = await startTwoPlayerTutorial(page);
   await page.evaluate(() => {
-    window.secondPad.axes[0] = 0;
     window.secondPad.buttons[5]!.pressed = true;
   });
   await page.waitForFunction(

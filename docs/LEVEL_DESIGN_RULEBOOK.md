@@ -340,6 +340,10 @@ playtested. Do not describe a layout critique as a player observation.
    lint, formatting, unit tests, the production build and Chromium tests.
    Verify the playable build also meets the [Pages workflow](../.github/workflows/deploy-pages.yml).
    Repeat affected checks after fixes.
+   For browser tests, compare the total scenario duration with the hosted
+   runner's time limit. Separate independent scenarios and wait for game
+   state changes. Keep the visual and movement assertions when allowing
+   extra time for a multi-camera test.
 4. Verify the final file set matches what was tested. A push dry run can
    check the remote connection. Report hosted checks separately once
    GitHub runs them. Record any skipped checks in the handoff.

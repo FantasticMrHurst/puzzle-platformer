@@ -16,6 +16,15 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-12 — PR #61 co-op browser check
+
+On `feature/tutorial-level-next`, the [hosted check](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/48985405835)
+hit the 30-second test limit on all three attempts during camera reunion.
+The other eight scenarios passed. Split camera travel and character
+ownership into separate tests. Both players now move toward each other
+after resume. Check that both moved and the cameras fully reunited.
+Only the camera test gets 90 seconds. Gameplay timing is unchanged.
+
 ### 2026-12-12 — Tutorial build checks and next playtest
 
 - On `feature/tutorial-level-next`, reviewed the 16-file change set for
