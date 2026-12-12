@@ -16,6 +16,14 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-12 — Room 0-1 browser test time budget
+
+PR #63's hosted browser job passed nine tests. The full room 0-1 route
+reached the final grounded check on all three attempts and hit its
+40-second test limit there. Raised only that route's overall limit to
+90 seconds. The existing assertions and their individual limits are
+unchanged. Verify on the next hosted run.
+
 ### 2026-12-12 — Room 0-1 art review baseline
 
 Prepared the playable room 0-1 art pass from `9c6e68a` for review. The
