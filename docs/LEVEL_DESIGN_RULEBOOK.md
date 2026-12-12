@@ -479,6 +479,22 @@ current open playtest questions.
 
 ## Learning log
 
+- **Design review, 2026-12-12.** Check decorative supports against the [0-1 passage](TUTORIAL_LAB.md#room-0-1-blockout). A bracket below the slide face visually narrowed the 80 px opening. Recessing it preserves the visible clearance.
+
+- **Art feedback, 2026-12-12.** Show the [crash pod](TUTORIAL_LAB.md#room-0-1-blockout) in profile with its exhaust pointing away from the nose. Keep the raised hatch and empty seat readable to suggest a recent exit.
+
+- **Design review, 2026-12-12.** The [Batch A test](TUTORIAL_LAB.md#room-0-1-blockout) shows repeated repair clamps even with matching edge pixels. Space recognizable repairs apart and favor quieter fill.
+
+- **Observation, 2026-12-12.** Compare RGBA along the [terrain joins](TUTORIAL_LAB.md#room-0-1-blockout). Wrapped underside shading differed by a pixel at the boundary until the end samples were aligned.
+
+- **Observation, 2026-12-12.** For the [forest layers](TUTORIAL_LAB.md#room-0-1-blockout), compare RGBA on both edges and inspect a wrapped composite over the far plate to judge foliage continuity.
+
+- **Art direction, 2026-12-12.** Keep unique landmarks like the [opening statue](TUTORIAL_LAB.md#room-0-1-blockout) out of repeating parallax layers. Place them once.
+
+- **Art feedback, 2026-12-12.** For the [0-1 opening](TUTORIAL_LAB.md#room-0-1-blockout), show knots and flexible rails so the rope ladder reads clearly. Give the personal craft an off-world silhouette.
+
+- **Observation, 2026-12-12.** The [opening concept](TUTORIAL_LAB.md#room-0-1-blockout) shifted Pilot despite a layout guide. Place the runtime sprite after resizing and verify its feet against the floor.
+
 - **Observation, 2026-12-12 — diagonal co-op camera.** The current
   [camera](../src/game/TutorialView.ts) splits beyond 850 px horizontally
   or 340 px vertically. It merges once both distances are within 690 px

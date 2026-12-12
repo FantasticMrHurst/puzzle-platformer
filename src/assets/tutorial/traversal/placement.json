@@ -1,0 +1,159 @@
+[
+  {
+    "file": "terrain/slide-wall.png",
+    "x": 1216,
+    "y": 960,
+    "width": 64,
+    "height": 240,
+    "collider": "room-01-slide-wall"
+  },
+  {
+    "file": "props/support-32.png",
+    "x": 1232,
+    "y": 1184
+  },
+  {
+    "file": "props/glow.png",
+    "x": 1200,
+    "y": 1172
+  },
+  {
+    "file": "terrain/lower-floor.png",
+    "x": 1120,
+    "y": 1280,
+    "width": 608,
+    "height": 160,
+    "collider": "room-01-lower-floor"
+  },
+  {
+    "file": "terrain/gap-catch.png",
+    "x": 1728,
+    "y": 1360,
+    "width": 160,
+    "height": 32,
+    "collider": "room-01-gap-catch"
+  },
+  {
+    "file": "props/support-64.png",
+    "x": 1776,
+    "y": 1390
+  },
+  {
+    "file": "props/glow.png",
+    "x": 1760,
+    "y": 1394
+  },
+  {
+    "file": "terrain/shaft-approach.png",
+    "x": 1888,
+    "y": 1280,
+    "width": 592,
+    "height": 32,
+    "collider": "room-01-shaft-approach"
+  },
+  {
+    "file": "props/support-64.png",
+    "x": 1936,
+    "y": 1310
+  },
+  {
+    "file": "props/glow.png",
+    "x": 1920,
+    "y": 1314
+  },
+  {
+    "file": "props/support-64.png",
+    "x": 2368,
+    "y": 1310
+  },
+  {
+    "file": "props/glow.png",
+    "x": 2352,
+    "y": 1314
+  },
+  {
+    "file": "terrain/shaft-left-beam.png",
+    "x": 2240,
+    "y": 640,
+    "width": 32,
+    "height": 448,
+    "collider": "room-01-shaft-left-beam"
+  },
+  {
+    "file": "props/support-32.png",
+    "x": 2240,
+    "y": 1086
+  },
+  {
+    "file": "props/glow.png",
+    "x": 2208,
+    "y": 1074
+  },
+  {
+    "file": "terrain/shaft-right-beam.png",
+    "x": 2448,
+    "y": 800,
+    "width": 32,
+    "height": 384,
+    "collider": "room-01-shaft-right-beam"
+  },
+  {
+    "file": "terrain/upper-shelf.png",
+    "x": 2480,
+    "y": 800,
+    "width": 304,
+    "height": 32,
+    "collider": "room-01-upper-shelf"
+  },
+  {
+    "file": "props/support-64.png",
+    "x": 2680,
+    "y": 830
+  },
+  {
+    "file": "props/glow.png",
+    "x": 2664,
+    "y": 834
+  },
+  {
+    "file": "terrain/exit-approach.png",
+    "x": 2944,
+    "y": 720,
+    "width": 256,
+    "height": 32,
+    "collider": "room-01-exit-approach"
+  },
+  {
+    "file": "props/support-64.png",
+    "x": 2976,
+    "y": 750
+  },
+  {
+    "file": "props/glow.png",
+    "x": 2960,
+    "y": 754
+  },
+  {
+    "file": "props/support-64.png",
+    "x": 3104,
+    "y": 750
+  },
+  {
+    "file": "props/glow.png",
+    "x": 3088,
+    "y": 754
+  },
+  {
+    "file": "terrain/exit-floor.png",
+    "x": 3376,
+    "y": 640,
+    "width": 464,
+    "height": 1056,
+    "collider": "room-01-exit-floor"
+  },
+  {
+    "file": "props/threshold.png",
+    "x": 3616,
+    "y": 488
+  }
+]
