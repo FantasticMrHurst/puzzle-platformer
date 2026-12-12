@@ -38,6 +38,51 @@ The GitHub **Level design session** issue form records this review for
 level work. Confirm the review in the session chat when starting outside
 GitHub. Use the current files on the working branch at each kickoff.
 
+## Keyboard and controller support
+
+Every new room and gameplay mechanic must be playable from start to finish
+with keyboard alone and with a standard-mapped controller alone. Route both
+through the same gameplay actions. Provide prompts for both control schemes.
+Check taps, holds, releases, character switching, resets, and room transitions.
+Verify a held ability cannot trigger the next character's action. Check
+keyboard fallback after disconnecting the controller. Record which checks
+used a simulated gamepad and which used physical hardware.
+
+### Local co-op in the tutorial
+
+- Start solo even with two controllers. Either pad's Options/Menu button
+  or Esc pauses the whole simulation with one overlay across both views.
+  Keep menu confirmation from triggering an in-game jump on resume.
+- Enable Two Players only with two pads and a free character. Preserve
+  the choice through room changes. Drop out on uncheck or disconnect,
+  keeping 1P's character and puzzle progress. Keep Reset Room separate.
+
+- Preserve solo solutions. Test simultaneous movement and abilities with
+  two controllers as soon as two characters are playable. Reserve each
+  partner's character during switching. Keep white 1P and purple 2P labels
+  attached to their current characters, including during the shaft fall.
+- Frame nearby players together. On separation use full-height views with
+  a diagonal divider. Assign sides by horizontal position and give the
+  lower player more space at the bottom. Hold these choices until reunion
+  so jumps never flip the views. Lead movement and show landing space.
+  Ease both cameras from the same continuous image and merge at a closer
+  distance than the split threshold to avoid flicker near the boundary.
+- Check vertical separation in the 0-2 pit and horizontal separation in
+  the corridor. Verify regrouping, shared resets, disconnects, the idle
+  third character, ladder ownership and the full-party exit requirement.
+- Test pause mid-jump and during a split. Confirm the simulation freezes,
+  Resume preserves positions, Reset Room restores the current checkpoint,
+  and Quit Game returns to the labs. Try both controllers and Esc.
+  See the [tutorial controls](./TUTORIAL_LAB.md#local-co-op).
+
+### Character dialogue
+
+Keep speech bubbles attached to the speaker as they move. Use a white
+fill, black outline and black text. Keep the line, its trigger and its
+duration independently adjustable. For wording edits, preserve the other
+two and check readability in motion. In 0-1 the Pilot says “I should take
+this” at the top of the ladder. Both opening-room lines last four seconds.
+
 ## Movement and collision
 
 - Design for the movement that exists in the game. Check acceleration,
@@ -281,6 +326,24 @@ in view above and below the character.
 Use **design review** for feedback about a proposal that has not yet been
 playtested. Do not describe a layout critique as a player observation.
 
+## Before committing a playable build
+
+1. Fetch the remote and compare the feature branch with its upstream and
+   the PR target. Check both commit history and file differences. Merge
+   commits can change the history while leaving identical files.
+2. Review staged, unstaged and new files together. Confirm every imported
+   module, stylesheet and asset is included with exact filename casing.
+   Check for conflict markers and whitespace errors. Keep generated
+   bundles, test reports and temporary configuration out of the commit.
+3. Test a clean copy of the intended commit using the Node version and
+   commands in [CI](../.github/workflows/ci.yml). Run `npm ci`, type checking,
+   lint, formatting, unit tests, the production build and Chromium tests.
+   Verify the playable build also meets the [Pages workflow](../.github/workflows/deploy-pages.yml).
+   Repeat affected checks after fixes.
+4. Verify the final file set matches what was tested. A push dry run can
+   check the remote connection. Report hosted checks separately once
+   GitHub runs them. Record any skipped checks in the handoff.
+
 ## Level completion and learning loop
 
 Close every work session with a dated [handoff](./SESSION_HANDOFF.md)
@@ -406,6 +469,19 @@ them. See [Tutorial Lab](./TUTORIAL_LAB.md) for the authored geometry and
 current open playtest questions.
 
 ## Learning log
+
+- **Observation, 2026-12-12 — diagonal co-op camera.** The current
+  [camera](../src/game/TutorialView.ts) splits beyond 850 px horizontally
+  or 340 px vertically. It merges once both distances are within 690 px
+  and 245 px respectively. The transition takes 480 ms. At full split,
+  allow 48 px more space below and up to 76 px of horizontal lead.
+  Chromium checks covered the pit, corridor and both player orders.
+  Verify the rendered divider as well as the camera state. A completed
+  transition alone cannot tell us whether the divider is diagonal.
+- **Open question, 2026-12-12 — physical controllers.** With two pads,
+  try joining while paused, rapid reversals and wall jumps near the
+  divider. Check whether each player can see the landing before takeoff.
+  Treat the current camera values as starting points for that playtest.
 
 - **Playtest feedback, Tinkerer shock.** The first raised-arm overlay did
   not read as part of Tinkerer. For pose changes, check the full character

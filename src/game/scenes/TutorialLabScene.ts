@@ -11,6 +11,10 @@ import { KeyboardAbilityInput } from '../../input/KeyboardAbilityInput';
 import { KeyboardCharacterSelectionInput } from '../../input/KeyboardCharacterSelectionInput';
 import { KeyboardInput } from '../../input/KeyboardInput';
 import { KeyboardRoomInput } from '../../input/KeyboardRoomInput';
+import { StandardGamepadInput } from '../../input/StandardGamepadInput';
+import { TutorialCoop, playerControls } from '../TutorialCoop';
+import { TutorialView } from '../TutorialView';
+import { PauseMenu } from '../../ui/PauseMenu';
 import {
   NEUTRAL_PLAYER_INTENT,
   type PlayerIntent,
@@ -67,7 +71,7 @@ import {
 const ROOM_TOP = 64;
 const PILOT_OPENING_LINE = "I can't believe I survived that.";
 const PILOT_OPENING_LINE_DURATION_MS = 4_000;
-const PILOT_LADDER_LINE = "I don't see anybody's name on this ladder.";
+const PILOT_LADDER_LINE = 'I should take this';
 const PILOT_LADDER_LINE_DURATION_MS = 4_000;
 const SURFACE_COLORS: Readonly<Record<SurfaceKind, number>> = {
   ground: 0x334155,
@@ -83,6 +87,11 @@ export class TutorialLabScene extends Phaser.Scene {
   private tinkerer?: PlayerCharacter;
   private roster!: CharacterRoster<PlayerCharacter>;
   private keyboardInput!: KeyboardInput;
+  private readonly gamepadInput = new StandardGamepadInput();
+  private readonly coop = new TutorialCoop();
+  private view!: TutorialView;
+  private pauseMenu!: PauseMenu;
+  private controllerHud!: Phaser.GameObjects.Text;
   private abilityInput!: KeyboardAbilityInput;
   private selectionInput!: KeyboardCharacterSelectionInput;
   private roomInput!: KeyboardRoomInput;
@@ -199,6 +208,12 @@ export class TutorialLabScene extends Phaser.Scene {
     this.seedRopeLadder();
 
     this.createHud();
+    this.coop.reset();
+    this.view = new TutorialView(this);
+    this.pauseMenu = new PauseMenu(
+      this,
+      () => this.roster.getMembers().length > 1 && !this.transitioning,
+    );
     this.speechBubble = new SpeechBubble(this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       this.speechBubble.destroy(),
@@ -212,13 +227,31 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   public override update(_time: number, delta: number): void {
-    if (this.roomInput.readIntent().resetPressed) {
+    const gamepad = this.gamepadInput.sample();
+    this.coop.sample(
+      this.roster,
+      !this.pauseMenu.twoPlayers || this.transitioning || this.complete,
+    );
+    this.controllerHud.setVisible(gamepad.connected);
+    const reset =
+      this.pauseMenu.takeReset() || this.roomInput.readIntent().resetPressed;
+    if (reset) {
+      this.coop.reset();
+      this.view.reset();
       if (this.roomIndex === 0) this.resetTutorial();
       else this.resetCurrentRoom();
+      this.abilityInput.suppressUntilReleased(gamepad.primaryHeld);
     }
 
-    this.captureSelectionInput();
-    const sampledIntent = this.keyboardInput.readIntent();
+    this.captureSelectionInput(
+      reset ? 0 : gamepad.cycleDirection,
+      gamepad.primaryHeld,
+    );
+    const sampledIntent = this.keyboardInput.readIntent(gamepad.movement);
+    const primaryHeld = this.abilityInput.readPrimaryHeld(gamepad.primaryHeld);
+    const primaryPressed = this.abilityInput.readPrimaryPressed(
+      gamepad.primaryPressed,
+    );
     if (this.transitioning || this.complete) {
       this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
       this.pendingClimbAxis = 0;
@@ -238,9 +271,11 @@ export class TutorialLabScene extends Phaser.Scene {
         jumpReleased:
           this.pendingIntent.jumpReleased || sampledIntent.jumpReleased,
       };
-      this.pendingClimbAxis = this.keyboardInput.readClimbAxis();
-      this.abilityPressed ||= this.abilityInput.readPrimaryPressed();
-      this.abilityHeld = this.abilityInput.readPrimaryHeld();
+      this.pendingClimbAxis = this.keyboardInput.readClimbAxis(
+        gamepad.climbAxis,
+      );
+      this.abilityPressed ||= primaryPressed;
+      this.abilityHeld = primaryHeld;
     }
 
     this.stepsThisFrame = this.fixedStepClock.advance(
@@ -259,9 +294,12 @@ export class TutorialLabScene extends Phaser.Scene {
         character.render(this.fixedStepClock.getInterpolationAlpha()),
       );
     this.speechBubble.update(delta);
-    this.ropeLadder.render(activeCharacter);
+    this.ropeLadder.render(
+      this.coop.partner === this.pilot ? this.pilot : activeCharacter,
+    );
 
     if (!this.transitioning) {
+      this.view.update(this.roster, this.coop.partner, delta);
       const { velocity } = activeCharacter.getDebugState();
       this.cameras.main.setFollowOffset(
         0,
@@ -328,6 +366,8 @@ export class TutorialLabScene extends Phaser.Scene {
         roomId: room.id,
         transitioning: this.transitioning,
         cameraScrollX: this.cameras.main.scrollX,
+        partnerId: this.coop.partner?.id,
+        splitProgress: this.view.splitProgress,
         cameraScrollY: this.cameras.main.scrollY,
         ladderDeployed: this.ropeLadder.isDeployed(),
         bruteCollected: this.roster.getMembers().length > 1,
@@ -443,6 +483,7 @@ export class TutorialLabScene extends Phaser.Scene {
       room.x + TUTORIAL_ROOM_02_JUMP_CHECKPOINT_X,
       TUTORIAL_ROOM_02_START_Y - getCharacterDefinition('pilot').height / 2,
     );
+    if (this.coop.partner) return;
     this.roster.selectSlot(0);
     this.applyActiveSelection();
     this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
@@ -746,22 +787,41 @@ export class TutorialLabScene extends Phaser.Scene {
       })
       .setScrollFactor(0)
       .setDepth(10);
+    this.controllerHud = this.add
+      .text(
+        24,
+        112,
+        'Controller · D-pad/stick move and climb · Cross jump · Square ability · L1/R1 switch · Options / Esc pause',
+        {
+          backgroundColor: '#080b16cc',
+          color: '#cbd5e1',
+          fontFamily: 'ui-monospace, monospace',
+          fontSize: '15px',
+          padding: { x: 10, y: 6 },
+        },
+      )
+      .setScrollFactor(0)
+      .setDepth(10)
+      .setVisible(false);
     this.updateHud();
   }
 
-  private captureSelectionInput(): void {
+  private captureSelectionInput(
+    gamepadDirection: -1 | 0 | 1,
+    primaryHeld: boolean,
+  ): void {
     const selection = this.selectionInput.readIntent();
+    const direction = selection.cycleDirection || gamepadDirection;
     const changed =
       selection.directSlot === undefined
-        ? selection.cycleDirection !== 0 &&
-          this.roster.cycle(selection.cycleDirection)
-        : this.roster.selectSlot(selection.directSlot);
+        ? direction !== 0 && this.roster.cycle(direction, this.coop.partner)
+        : this.roster.selectSlot(selection.directSlot, this.coop.partner);
     if (!changed) return;
 
     this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
     this.abilityPressed = false;
     this.abilityHeld = false;
-    this.abilityInput.suppressUntilReleased();
+    this.abilityInput.suppressUntilReleased(primaryHeld);
     this.applyActiveSelection();
   }
 
@@ -770,7 +830,7 @@ export class TutorialLabScene extends Phaser.Scene {
     this.roster
       .getMembers()
       .forEach((character) => character.setActive(character === active));
-    if (!this.transitioning) {
+    if (!this.transitioning && !this.coop.partner) {
       this.followActiveCharacter(this.roomIndex);
     }
   }
@@ -778,30 +838,47 @@ export class TutorialLabScene extends Phaser.Scene {
   private simulateStep(): void {
     if (this.transitioning || this.complete) return;
     const active = this.roster.getActive();
-    const { intent, climbAxis, locked } = this.ropeLadder.filterControls(
+    const partner = this.coop.partner;
+    const useAbility = (actor: PlayerCharacter) => {
+      if (this.roomIndex === 1 && this.room02BreakableFloor.tryBreak(actor)) {
+        this.statusHud.setText('FLOOR SMASHED · THE PIT IS OPEN');
+      } else {
+        this.ropeLadder.tryUse(actor);
+      }
+    };
+    const first = playerControls(
       active,
+      this.ropeLadder,
       this.pendingIntent,
       this.pendingClimbAxis,
       this.abilityPressed,
+      false,
+      useAbility,
     );
-    if (this.abilityPressed && !locked) {
-      if (this.roomIndex === 1 && this.room02BreakableFloor.tryBreak(active)) {
-        this.statusHud.setText('FLOOR SMASHED · THE PIT IS OPEN');
-      } else {
-        this.ropeLadder.tryUse(active);
-      }
-    }
+    const second =
+      partner &&
+      playerControls(
+        partner,
+        this.ropeLadder,
+        this.coop.intent,
+        this.coop.climbAxis,
+        this.coop.primaryPressed,
+        false,
+        useAbility,
+      );
+    const controlsFor = (character: PlayerCharacter) =>
+      character === active ? first : character === partner ? second : undefined;
     this.abilityPressed = false;
+    this.coop.clearEdges();
 
     const members = this.roster.getMembers();
     members.forEach((character) => {
-      const isActive = character === active;
+      const controls = controlsFor(character);
       const casting = this.ropeLadder.isCasting(character);
-      const characterIntent =
-        isActive && !casting ? intent : NEUTRAL_PLAYER_INTENT;
+      const characterIntent = controls?.intent ?? NEUTRAL_PLAYER_INTENT;
       const ladderMotion = this.ropeLadder.prepare(
         character,
-        isActive ? climbAxis : 0,
+        controls?.climbAxis ?? 0,
         characterIntent.moveX,
         GAMEPLAY_STEP_SECONDS,
       );
@@ -814,14 +891,15 @@ export class TutorialLabScene extends Phaser.Scene {
     });
 
     let gripDirection: -1 | 0 | 1 = 0;
+    const mover = partner === this.brute && partner ? partner : active;
     if (this.roomIndex === 1) {
       this.room02Weight.prepareStep(
         true,
-        active,
-        this.abilityHeld,
+        mover,
+        mover === partner ? this.coop.primaryHeld : this.abilityHeld,
         GAMEPLAY_STEP_SECONDS,
       );
-      gripDirection = this.room02Weight.getGripDirection(active.id);
+      gripDirection = this.room02Weight.getGripDirection(mover.id);
     }
 
     this.ropeLadder.advance(GAMEPLAY_STEP_SECONDS);
@@ -830,8 +908,8 @@ export class TutorialLabScene extends Phaser.Scene {
     members.forEach((character) =>
       character.completeSimulationStep(
         GAMEPLAY_STEP_SECONDS,
-        character === active ? gripDirection : 0,
-        character === active ? intent.moveX : 0,
+        character === mover ? gripDirection : 0,
+        controlsFor(character)?.intent.moveX ?? 0,
       ),
     );
     if (this.roomIndex === 1) {
@@ -939,7 +1017,9 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private advanceRoom(): void {
     if (this.roomIndex === 0 && this.ropeLadder.isDeployed()) {
-      this.statusHud.setText('F · STOW THE ROPE LADDER BEFORE LEAVING');
+      this.statusHud.setText(
+        'F / Square · STOW THE ROPE LADDER BEFORE LEAVING',
+      );
       return;
     }
     if (this.roomIndex === TUTORIAL_ROOMS.length - 1) {
@@ -950,6 +1030,8 @@ export class TutorialLabScene extends Phaser.Scene {
 
     this.speechBubble.clear();
     this.transitioning = true;
+    this.view.reset();
+    this.coop.reset();
     this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
     this.keyboardInput.reset();
     this.cameras.main.stopFollow();

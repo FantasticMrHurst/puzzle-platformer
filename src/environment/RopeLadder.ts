@@ -171,6 +171,9 @@ export class RopeLadder {
     climbAxis: -1 | 0 | 1,
     actionPressed: boolean,
   ): { intent: PlayerIntent; climbAxis: -1 | 0 | 1; locked: boolean } {
+    if (!character.hasAbility('deploy-rope')) {
+      return { intent, climbAxis, locked: false };
+    }
     const freshCommand =
       intent.jumpPressed ||
       actionPressed ||
@@ -191,9 +194,6 @@ export class RopeLadder {
       return { intent: NEUTRAL_PLAYER_INTENT, climbAxis: 0, locked: true };
     }
 
-    if (!character.hasAbility('deploy-rope')) {
-      return { intent, climbAxis, locked: false };
-    }
     return {
       intent: this.suppressedMoveX === 0 ? intent : { ...intent, moveX: 0 },
       climbAxis: this.suppressedClimbAxis === 0 ? climbAxis : 0,

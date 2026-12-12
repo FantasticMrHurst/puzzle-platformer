@@ -1,0 +1,82 @@
+.pause-menu::backdrop {
+  background: rgb(4 7 18 / 58%);
+}
+
+.pause-menu {
+  width: min(23rem, 92vw);
+  padding: clamp(12px, 3vh, 26px);
+  background: #11182af5;
+  color: #f4f6ff;
+  border: 2px solid #8f82bc;
+  border-radius: 12px;
+  box-shadow:
+    0 8px 0 #070915,
+    0 20px 50px #0006;
+  font:
+    bold clamp(15px, 2.5vh, 19px) ui-monospace,
+    monospace;
+}
+
+.pause-menu h1 {
+  margin: 0 0 0.55em;
+  text-align: center;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pause-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  width: 100%;
+  margin: 0.25em 0;
+  padding: 0.65em 0.85em;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pause-menu button:focus {
+  outline: none;
+  border-color: #d1adff;
+  background: #403462;
+}
+
+.pause-menu button:disabled {
+  color: #98a4bd;
+  cursor: default;
+}
+
+.pause-menu span {
+  width: 1.1em;
+  height: 1.1em;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  background: #080b16;
+}
+
+.pause-menu [aria-checked='true'] span::after {
+  content: '';
+  display: block;
+  width: 0.34em;
+  height: 0.65em;
+  margin-left: 0.23em;
+  border: solid #5aff9d;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.pause-menu p {
+  border-top: 1px solid #394360;
+  padding-top: 1em;
+  margin: 0.7em 0 0;
+  color: #c6cee5;
+  text-align: center;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  min-height: 3.9em;
+}

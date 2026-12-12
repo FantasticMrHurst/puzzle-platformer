@@ -43,6 +43,9 @@ import {
   type RawPlayerInput,
 } from '../../input/PlayerIntent';
 import { StandardGamepadInput } from '../../input/StandardGamepadInput';
+import { TutorialCoop, playerControls } from '../TutorialCoop';
+import { TutorialView } from '../TutorialView';
+import { PauseMenu } from '../../ui/PauseMenu';
 import { getLevelSource } from '../../levels/LevelCatalog';
 import {
   TUTORIAL_ROOM_03_DOOR_HEIGHT,
@@ -115,6 +118,9 @@ export class TestRoomScene extends Phaser.Scene {
   private selectionInput!: KeyboardCharacterSelectionInput;
   private roomInput!: KeyboardRoomInput;
   private gamepadInput?: StandardGamepadInput;
+  private readonly coop = new TutorialCoop();
+  private view?: TutorialView;
+  private pauseMenu?: PauseMenu;
   private gamepadPrimaryHeld = false;
   private level!: LevelData;
   private exitPresentation!: LevelExit;
@@ -513,6 +519,14 @@ export class TestRoomScene extends Phaser.Scene {
         .setDepth(3);
     }
     this.debugOverlay = new MovementDebugOverlay(this);
+    this.coop.reset();
+    this.view =
+      this.tutorialRoom03 && !this.tutorialRoom03Handoff?.cameraOverview
+        ? new TutorialView(this)
+        : undefined;
+    this.pauseMenu = this.view
+      ? new PauseMenu(this, () => this.roster.getMembers().length > 1)
+      : undefined;
     if (this.tutorialRoom03Handoff?.cameraOverview === true) {
       this.cameras.main.stopFollow();
       this.cameras.main.setZoom(0.35);
@@ -582,16 +596,18 @@ export class TestRoomScene extends Phaser.Scene {
     }
   }
 
-  public override update(): void {
+  public override update(_time: number, delta: number): void {
     this.totalRenderedFrames += 1;
     const gamepad = this.gamepadInput?.sample();
+    if (this.view) this.coop.sample(this.roster, !this.pauseMenu?.twoPlayers);
     this.gamepadPrimaryHeld = gamepad?.primaryHeld ?? false;
 
     if (Phaser.Input.Keyboard.JustDown(this.debugToggleKey)) {
       this.debugOverlay.toggle();
     }
     const reset =
-      this.roomInput.readIntent().resetPressed || gamepad?.resetPressed;
+      this.roomInput.readIntent().resetPressed ||
+      (this.pauseMenu ? this.pauseMenu.takeReset() : gamepad?.menuPressed);
     if (reset) {
       this.resetRoomToCheckpoint();
     }
@@ -631,25 +647,39 @@ export class TestRoomScene extends Phaser.Scene {
       this.game.loop.rawDelta / 1_000,
       () => {
         const activeCharacter = this.roster.getActive();
-        const shocked = activeCharacter.isShocked();
-        const controls = shocked
-          ? undefined
-          : this.ropeLadder?.filterControls(
-              activeCharacter,
-              this.pendingIntent,
-              climbAxis,
-              this.primaryAbilityPressed || this.grabPressed,
-            );
-        if (!shocked && !controls?.locked)
-          this.applyPrimaryAbility(activeCharacter);
-        const activeIntent =
-          shocked || this.ropeLadder?.isCasting(activeCharacter)
-            ? NEUTRAL_PLAYER_INTENT
-            : (controls?.intent ?? this.pendingIntent);
+        const partner = this.coop.partner;
+        const useAbility = (actor: PlayerCharacter) =>
+          this.applyPrimaryAbility(actor);
+        const first = playerControls(
+          activeCharacter,
+          this.ropeLadder,
+          this.pendingIntent,
+          climbAxis,
+          this.primaryAbilityPressed,
+          this.grabPressed,
+          useAbility,
+        );
+        const second =
+          partner &&
+          playerControls(
+            partner,
+            this.ropeLadder,
+            this.coop.intent,
+            this.coop.climbAxis,
+            this.coop.primaryPressed,
+            this.coop.grabPressed,
+            useAbility,
+          );
+        const controlsFor = (character: PlayerCharacter) =>
+          character === activeCharacter
+            ? first
+            : character === partner
+              ? second
+              : undefined;
         this.toggleSwitches.forEach((toggle) => toggle.update(activeCharacter));
         characters.forEach((character) => {
-          const active = character === activeCharacter;
-          const intent = active ? activeIntent : NEUTRAL_PLAYER_INTENT;
+          const controls = controlsFor(character);
+          const intent = controls?.intent ?? NEUTRAL_PLAYER_INTENT;
           character.prepareSimulationStep(
             GAMEPLAY_STEP_SECONDS,
             intent,
@@ -657,7 +687,7 @@ export class TestRoomScene extends Phaser.Scene {
               ? undefined
               : this.ropeLadder?.prepare(
                   character,
-                  active ? (controls?.climbAxis ?? climbAxis) : 0,
+                  controls?.climbAxis ?? 0,
                   intent.moveX,
                   GAMEPLAY_STEP_SECONDS,
                 ),
@@ -668,27 +698,26 @@ export class TestRoomScene extends Phaser.Scene {
         this.tinkererCompanions.forEach((companion) =>
           companion.prepareSimulationStep(GAMEPLAY_STEP_SECONDS),
         );
-        const moveX = activeIntent.moveX;
+        const mover =
+          partner?.getArchetype() === 'brute' ? partner : activeCharacter;
+        const gripHeld =
+          mover === partner ? this.coop.primaryHeld : this.primaryAbilityHeld;
         const grippedBlock =
           this.pushableBlocks.find((block) =>
-            block.getGripDirection(activeCharacter.id),
+            block.getGripDirection(mover.id),
           ) ??
           this.pushableBlocks.find((block) =>
-            block.canStartGrip(
-              this.isSignalActive(block.data.channel),
-              activeCharacter,
-            ),
+            block.canStartGrip(this.isSignalActive(block.data.channel), mover),
           );
         for (const block of this.pushableBlocks) {
           block.prepareStep(
             this.isSignalActive(block.data.channel),
-            activeCharacter,
-            block === grippedBlock && this.primaryAbilityHeld,
+            mover,
+            block === grippedBlock && gripHeld,
             GAMEPLAY_STEP_SECONDS,
           );
         }
-        const gripDirection =
-          grippedBlock?.getGripDirection(activeCharacter.id) ?? 0;
+        const gripDirection = grippedBlock?.getGripDirection(mover.id) ?? 0;
         this.mechanismConsoles.forEach((consoleObject) =>
           consoleObject.update(activeCharacter),
         );
@@ -731,22 +760,22 @@ export class TestRoomScene extends Phaser.Scene {
           .forEach((character) =>
             character.completeSimulationStep(
               GAMEPLAY_STEP_SECONDS,
-              character === activeCharacter ? gripDirection : 0,
-              character === activeCharacter ? moveX : 0,
+              character === mover ? gripDirection : 0,
+              controlsFor(character)?.intent.moveX ?? 0,
             ),
           );
         this.tinkererCompanions.forEach((companion) =>
           companion.completeSimulationStep(GAMEPLAY_STEP_SECONDS),
         );
+        const plugUser =
+          partner?.getArchetype() === 'tinkerer' ? partner : activeCharacter;
+        let grab = controlsFor(plugUser)?.grabPressed ?? false;
         for (const puzzle of this.tinkererPlugPuzzles) {
-          const consumed = puzzle.update(
-            activeCharacter,
-            this.grabPressed && !shocked && !controls?.locked,
-            GAMEPLAY_STEP_SECONDS,
-          );
-          if (consumed) this.grabPressed = false;
+          const consumed = puzzle.update(plugUser, grab, GAMEPLAY_STEP_SECONDS);
+          if (consumed) grab = false;
         }
         this.clearConsumedInputEdges();
+        this.coop.clearEdges();
         for (const plate of this.pressurePlates) {
           if (this.tutorialRoom03 && plate.data.id === 'weight-plate') {
             const weightOccupants = [];
@@ -780,7 +809,12 @@ export class TestRoomScene extends Phaser.Scene {
       .getMembers()
       .forEach((character) => character.render(interpolationAlpha));
     this.tinkererCompanions.forEach((companion) => companion.render());
-    this.ropeLadder?.render(this.roster.getActive());
+    this.view?.update(this.roster, this.coop.partner, delta);
+    this.ropeLadder?.render(
+      this.coop.partner?.getArchetype() === 'pilot'
+        ? this.coop.partner
+        : this.roster.getActive(),
+    );
     this.smashablePulley?.render(this.counterweight?.physicsObject);
     this.tinkererPlugPuzzles.forEach((puzzle) => puzzle.render());
 
@@ -813,6 +847,8 @@ export class TestRoomScene extends Phaser.Scene {
               roomId: '0-2.1',
               transitioning: false,
               cameraScrollX: this.cameras.main.scrollX,
+              partnerId: this.coop.partner?.id,
+              splitProgress: this.view?.splitProgress,
               cameraScrollY: this.cameras.main.scrollY,
               ladderDeployed: this.ropeLadder?.isDeployed() ?? false,
               cameraBounds: {
@@ -1204,7 +1240,7 @@ export class TestRoomScene extends Phaser.Scene {
         .text(
           24,
           176,
-          `Controller: D-pad/stick move · Cross jump · Square ability · L1/R1 switch · Options reset${this.ropeLadder === undefined ? '' : ' · ↑/↓ climb'}${this.serviceLift === undefined ? '' : ' · Triangle plug'}`,
+          `Controller: D-pad/stick move · Cross jump · Square ability · L1/R1 switch · ${this.tutorialRoom03 ? 'Options / Esc pause' : 'Options reset'}${this.ropeLadder === undefined ? '' : ' · ↑/↓ climb'}${this.serviceLift === undefined ? '' : ' · Triangle plug'}`,
           {
             backgroundColor: '#080b16cc',
             color: '#cbd5e1',
@@ -1340,8 +1376,8 @@ export class TestRoomScene extends Phaser.Scene {
     const direction = selection.cycleDirection || gamepadDirection;
     const changed =
       selection.directSlot === undefined
-        ? direction !== 0 && this.roster.cycle(direction)
-        : this.roster.selectSlot(selection.directSlot);
+        ? direction !== 0 && this.roster.cycle(direction, this.coop.partner)
+        : this.roster.selectSlot(selection.directSlot, this.coop.partner);
 
     if (changed) {
       this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
@@ -1377,10 +1413,6 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private applyPrimaryAbility(activeCharacter: PlayerCharacter): void {
-    if (!this.primaryAbilityPressed) {
-      return;
-    }
-
     if (
       this.toggleSwitches.some((toggle) => toggle.tryToggle(activeCharacter))
     ) {
@@ -1487,7 +1519,7 @@ export class TestRoomScene extends Phaser.Scene {
       .getMembers()
       .forEach((character) => character.setActive(character === active));
     if (this.tutorialRoom03) {
-      if (!this.tutorialRoom03Handoff?.cameraOverview) {
+      if (!this.tutorialRoom03Handoff?.cameraOverview && !this.coop.partner) {
         startPlatformCameraFollow(this.cameras.main, active.visualObject);
       }
       return;
@@ -1529,6 +1561,8 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private resetRoomToCheckpoint(): void {
+    this.coop.reset();
+    this.view?.reset();
     if (this.tutorialRoom021FallStarted && !this.tutorialRoom021Landed) {
       this.tutorialRoom021FallStarted = false;
       this.setTutorialDropFloorClosed(true);

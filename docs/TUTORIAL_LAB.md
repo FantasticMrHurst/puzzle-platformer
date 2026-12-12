@@ -13,6 +13,41 @@ character 64 px below center in normal movement and looks down during fast
 falls. The two horizontal pans ease into the destination framing, and the
 camera follows the crew through the drop from 0-2.1 into the basement.
 
+## Controls across the tutorial
+
+| Action | Keyboard | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Move and climb | A/D and W/S or arrows | Left stick or D-pad | Left stick or D-pad |
+| Jump | Space, W or Up | Cross | A |
+| Rope, smash, grip or lift console | F | Square | X |
+| Grab or release plug | C | Triangle | Y |
+| Switch character | Q/E or 1–3 | L1/R1 | LB/RB |
+| Pause or resume | Esc | Options | Menu |
+| Reset current room | R or Reset Room | Pause → Reset Room | Pause → Reset Room |
+
+Hold the ability button to move a heavy object. With Pilot anchored, the
+first movement or action retracts the ladder. Press again after it packs.
+
+## Local co-op
+
+Start solo. Once Brute joins in 0-2, connect two standard controllers and
+press a button on each. Pause and check **Two Players**. Resume to assign
+purple **2P** to a free character. White **1P** keeps their character and
+can also use the keyboard. Uncheck to drop out without resetting the room.
+From 0-2.1, either player can use the bumpers to take the idle character.
+The labels follow the players. Disconnecting clears the co-op selection.
+
+Either controller can pause. Use the stick, D-pad or arrows to move,
+Cross/A or Enter to select, and Circle/B or Esc to resume. Mouse clicks
+work too. Reset Room restores the current checkpoint for both players.
+Quit Game ends the run and returns to the lab list.
+
+Stay together for a shared view. Move apart for a diagonal split. The
+leftmost player takes the left side at separation. Both views keep their
+full height and look ahead when moving. The divider stays put until the
+players regroup. Disconnecting one pad returns
+control to 1P on the remaining pad and keyboard.
+
 ## Room 0-1 blockout
 
 The camera normally frames Pilot slightly below center. As Pilot approaches
