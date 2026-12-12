@@ -347,6 +347,11 @@ playtested. Do not describe a layout critique as a player observation.
 4. Verify the final file set matches what was tested. A push dry run can
    check the remote connection. Report hosted checks separately once
    GitHub runs them. Record any skipped checks in the handoff.
+5. After merge, check the **Deploy playable build** run for the merged
+   commit separately from CI. Verify both build and deploy jobs succeeded.
+   Open the [public tutorial](https://fantasticmrhurst.github.io/puzzle-platformer/?level=tutorial-lab)
+   in a fresh browser and test a feature specific to the release before
+   reporting it live. A failed Pages build leaves the prior version online.
 
 ## Level completion and learning loop
 
