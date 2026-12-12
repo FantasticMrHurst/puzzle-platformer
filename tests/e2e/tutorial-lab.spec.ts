@@ -421,7 +421,8 @@ test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
 test('frames Pilot low and takes him from the starter rope to the shaft', async ({
   page,
 }) => {
-  test.setTimeout(40_000);
+  // The full traversal and rope checks can take over 40 seconds on hosted Chromium.
+  test.setTimeout(90_000);
   await page.goto('/?level=tutorial-lab');
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab',

@@ -16,6 +16,136 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-12 — Room 0-1 browser test time budget
+
+PR #63's hosted browser job passed nine tests. The full room 0-1 route
+reached the final grounded check on all three attempts and hit its
+40-second test limit there. Raised only that route's overall limit to
+90 seconds. The existing assertions and their individual limits are
+unchanged. Verify on the next hosted run.
+
+### 2026-12-12 — Room 0-1 art review baseline
+
+Prepared the playable room 0-1 art pass from `9c6e68a` for review. The
+runtime assets live under `src/assets/tutorial`. The local concept renders,
+source export bundles, and ZIPs stay in the workspace. A clean install
+with `cross-spawn` 7.1.2 and `minimatch` 11.0.12 reported zero advisories.
+Next, review the complete wall-jump climb and final jump in play, then
+continue with the room 0-2 art pass.
+
+### 2026-12-12 — Continuous hillside under the midground forest
+
+Extended the ground below the foliage ridge so the higher camera views
+show a continuous hillside under the roots. Reused the far forest for
+subtle texture in the slope. Checked the first gap, upper shelf, and
+final ledge in Chromium.
+
+### 2026-12-12 — Blended stone edges in room 0-1
+
+Moved the lower shade in front of the terrain and kept the support glows
+above it. Extended the bottom of the carved plinth into the first course
+of the foundation and blended it into the wide patches. Checked the
+opening and first gap in Chromium.
+
+### 2026-12-12 — Ground-edge fade and plinth foundation
+
+Moved the lower shade up so the forest is obscured by the underside of
+the starting and lower floors. Replaced the small repeated tiles beneath
+the carved plinth with broad stone patches and a darker bottom course.
+Checked spawn and first-gap views in Chromium. The recovery ledge and its
+glow remain visible in front of the shadow.
+
+### 2026-12-12 — Grounded forest and lower shadow in room 0-1
+
+Reused the foliage apron to make a soft ridge at the same parallax depth
+as the midground trees. Added a world-space fade that follows the lower
+part of the route from the first gap to the exit. Inspected Chromium
+captures at the gap, shaft and exit. Physical-controller art review is open.
+
+### 2026-12-12 — Batch B in playable room 0-1
+
+Integrated all nine terrain pieces and the four decorative prop textures
+using the Batch B placement manifest. Checked exact collider footprints
+and top edges, and captured the gap, shaft, and threshold in Chromium.
+The existing browser route exercises the starter climb, first gap and
+shaft approach. The late wall-jump climb and final jump still need a
+continuous playtest. Exposed tree roots are visible in the later views.
+
+### 2026-12-12 — Batch B traversal exports
+
+On codex/pilot-pixel-art-test, preserved the playable Batch A baseline. Batch-B contains nine terrain pieces, 13 modules, four props and static reviews. Checked all footprints, contact edges and 25 joins. macOS blocked Chromium startup. Next integrate and playtest the shaft, recovery and exit before C.
+
+### 2026-12-12 — Batch A in playable room 0-1
+
+Placed the carved plinth face, broad stone patches, foliage, and open pod
+with separate drifting smoke over the existing opening geometry. Chromium
+captures covered spawn and the ladder landing. The wall-slide face and
+lower floor are the first blockout surfaces for Batch B.
+
+### 2026-12-12 — Open crash pod
+
+On codex/pilot-pixel-art-test, updated the 192 × 144 Batch A pod and preview smoke position. Checked the open cockpit and left-facing exhaust at spawn in the static render. Live review still pending.
+
+### 2026-12-12 — Batch A opening artwork
+
+On codex/pilot-pixel-art-test, exported 12 assets and static reviews in Batch-A. All 32 patch edge comparisons matched. Used the rope renderer offline because macOS denied Chromium startup. Live scene unchanged. Next test the plinth, landing and foliage in motion before Batch B.
+
+### 2026-12-12 — Moss stone on the opening floor and plinth
+
+On `codex/pilot-pixel-art-test`, applied the 32 px tiles to the starting
+floor and ladder plinth with the existing colliders. Chromium captures at
+spawn and at the top of the ladder confirmed the walkable edges align with
+Pilot's feet. The plinth shows repetition across its broad face. Next,
+break up the plinth fill with masonry detail and dress the wall-slide drop.
+
+### 2026-12-12 — Moss stone sheet
+
+On codex/pilot-pixel-art-test, exported moss-stone.png from the revised opening reference. Inspected assembled terrain and checked edge pixels and unused rows. Next verify in-game readability under Pilot.
+
+### 2026-12-12 — Forest midground and statue in room 0-1
+
+On `codex/pilot-pixel-art-test`, integrated the repeating forest strip and
+one statue landmark between the forest layers. Chromium checks loaded both
+textures and climbed the starter ladder. The canopy extends above the
+viewport during the climb. Next, blend the statue base into foliage and
+replace the grey terrain blocks with the first terrain tiles.
+
+### 2026-12-12 — Forest midground and landmark exports
+
+On codex/pilot-pixel-art-test, kept the live far layer unchanged. Checked the midground repeat against forest-far.png and inspected the separate source cutout. Next test placement and scroll in game.
+
+### 2026-12-12 — Far forest in the playable tutorial
+
+On `codex/pilot-pixel-art-test`, placed the 1024 × 512 forest plate behind
+room 0-1 at 2× with horizontal and vertical parallax. Checked the source
+edge match and captured the live room at spawn and after climbing the
+ladder in Chromium. Next, add the midground and place the statue once as
+a landmark. Target-device frame pacing remains open.
+
+### 2026-12-12 — Far forest plate
+
+On codex/pilot-pixel-art-test, derived forest-far.png from the revised opening. Verified 1024 × 512 RGB and matching edge columns, then inspected the join. Check scrolling in game next.
+
+### 2026-12-12 — Forest opening revision
+
+On codex/pilot-pixel-art-test, retained the original forest frame and Pilot. Checked the 1280 × 720 composite with a knotted ladder and single-seat pod. Next check rope alignment during climbing.
+
+### 2026-12-12 — Forest opening concept
+
+On codex/pilot-pixel-art-test, used the unchanged Pilot and approved solo camera for room-0-1.png. Checked the resized preview against the [opening notes](TUTORIAL_LAB.md#room-0-1-blockout). Local server binding was blocked. Compare against live gameplay before making tiles.
+
+### 2026-12-12 — Pilot run palette and grid experiment
+
+- On `codex/pilot-pixel-art-test`, extracted the eight run frames from the
+  runtime atlas and processed the strip with a shared 24-color palette.
+  The native-grid result preserved all eight bottom edges. A 2 px grid
+  moved the two airborne silhouettes up 1 px at their bottom edges.
+- The native-grid strip encoded at 18,004 bytes, down from 43,148 bytes
+  for the original strip. These are strip measurements. The game atlas
+  and runtime playback are unchanged.
+- Next, refine the palette by hand and compare contact, silhouette, and
+  shimmer during an in-game run. Frame pacing and cleanup time are pending.
+
 ### 2026-12-12 — PR #61 published on GitHub Pages
 
 - Merge `73c2dce` passed CI, but the separate Pages job timed out waiting

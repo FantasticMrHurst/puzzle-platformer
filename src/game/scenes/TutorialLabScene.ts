@@ -1,5 +1,10 @@
 import Phaser from 'phaser';
 
+import forestFarUrl from '../../assets/tutorial/forest-far.png';
+import forestMidgroundUrl from '../../assets/tutorial/forest-midground.png';
+import mossStoneUrl from '../../assets/tutorial/moss-stone.png';
+import traversalArt from '../../assets/tutorial/traversal/placement.json';
+import statueRingUrl from '../../assets/tutorial/statue-ring.png';
 import { BreakableBarrier } from '../../environment/BreakableBarrier';
 import { Gate } from '../../environment/Gate';
 import { PressurePlate } from '../../environment/PressurePlate';
@@ -59,6 +64,7 @@ import {
   startPlatformCameraFollow,
 } from '../PlatformCamera';
 import { publishTestState } from '../TestProbe';
+import { createTutorialForestDepth } from '../../rendering/TutorialForestDepth';
 import { SpeechBubble } from '../../ui/SpeechBubble';
 import crewAbilitiesLab from '../../levels/data/crew-abilities-lab.json';
 import {
@@ -69,6 +75,30 @@ import {
 } from '../../levels/tutorialRoom021';
 
 const ROOM_TOP = 64;
+const FOREST_FAR_TEXTURE = 'tutorial-forest-far';
+const FOREST_SCROLL_X = 0.15;
+const FOREST_SCROLL_Y = 0.12;
+const FOREST_SCALE = 2;
+const FOREST_MID_TEXTURE = 'tutorial-forest-midground';
+const STATUE_TEXTURE = 'tutorial-statue-ring';
+const MOSS_STONE_TEXTURE = 'tutorial-moss-stone';
+const MOSS_STONE_TILE_SIZE = 32;
+const OPENING_ART_URLS = import.meta.glob<string>(
+  '../../assets/tutorial/opening/*.png',
+  { eager: true, query: '?url', import: 'default' },
+);
+const openingTexture = (name: string): string => `tutorial-opening-${name}`;
+const TRAVERSAL_ART_DIRECTORY = '../../assets/tutorial/traversal/';
+const TRAVERSAL_ART_URLS = import.meta.glob<string>(
+  '../../assets/tutorial/traversal/{terrain,props}/*.png',
+  { eager: true, query: '?url', import: 'default' },
+);
+const traversalTexture = (file: string): string => `tutorial-traversal-${file}`;
+const STATUE_SCROLL_X = 0.28;
+const STATUE_SCROLL_Y = 0.16;
+const FOREST_MID_SCROLL_X = 0.4;
+const FOREST_MID_SCROLL_Y = 0.2;
+const FOREST_MID_SCALE_Y = 1.25;
 const PILOT_OPENING_LINE = "I can't believe I survived that.";
 const PILOT_OPENING_LINE_DURATION_MS = 4_000;
 const PILOT_LADDER_LINE = 'I should take this';
@@ -90,6 +120,9 @@ export class TutorialLabScene extends Phaser.Scene {
   private readonly gamepadInput = new StandardGamepadInput();
   private readonly coop = new TutorialCoop();
   private view!: TutorialView;
+  private forestBackdrop: (
+    Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite
+  )[] = [];
   private pauseMenu!: PauseMenu;
   private controllerHud!: Phaser.GameObjects.Text;
   private abilityInput!: KeyboardAbilityInput;
@@ -124,6 +157,26 @@ export class TutorialLabScene extends Phaser.Scene {
 
   public constructor() {
     super('tutorial-lab');
+  }
+
+  public preload(): void {
+    for (const [key, url] of [
+      [FOREST_FAR_TEXTURE, forestFarUrl],
+      [FOREST_MID_TEXTURE, forestMidgroundUrl],
+      [STATUE_TEXTURE, statueRingUrl],
+      [MOSS_STONE_TEXTURE, mossStoneUrl],
+    ] as const) {
+      if (!this.textures.exists(key)) this.load.image(key, url);
+    }
+    for (const [path, url] of Object.entries(OPENING_ART_URLS)) {
+      const name = path.slice(path.lastIndexOf('/') + 1, -4);
+      const key = openingTexture(name);
+      if (!this.textures.exists(key)) this.load.image(key, url);
+    }
+    for (const [path, url] of Object.entries(TRAVERSAL_ART_URLS)) {
+      const key = traversalTexture(path.slice(TRAVERSAL_ART_DIRECTORY.length));
+      if (!this.textures.exists(key)) this.load.image(key, url);
+    }
   }
 
   public create(): void {
@@ -162,6 +215,7 @@ export class TutorialLabScene extends Phaser.Scene {
     this.staticGeometry = this.physics.add.staticGroup();
     this.createBackdrop();
     this.createRooms();
+    this.createOpeningArt();
 
     const pilotDefinition = getCharacterDefinition('pilot');
     this.pilot = new PlayerCharacter(
@@ -403,18 +457,118 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private createBackdrop(): void {
-    this.add.grid(
-      TUTORIAL_WORLD_WIDTH / 2,
-      TUTORIAL_ROOM_HEIGHT / 2,
-      TUTORIAL_WORLD_WIDTH,
-      TUTORIAL_ROOM_HEIGHT,
-      64,
-      64,
-      0x0b1020,
-      1,
-      0x24304f,
-      0.45,
+    this.add
+      .grid(
+        TUTORIAL_WORLD_WIDTH / 2,
+        TUTORIAL_ROOM_HEIGHT / 2,
+        TUTORIAL_WORLD_WIDTH,
+        TUTORIAL_ROOM_HEIGHT,
+        64,
+        64,
+        0x0b1020,
+        1,
+        0x24304f,
+        0.45,
+      )
+      .setDepth(-4);
+    const { width, height } = this.scale.gameSize;
+    const far = this.add
+      .tileSprite(
+        0,
+        0,
+        width + Math.ceil(TUTORIAL_ROOM_WIDTH * FOREST_SCROLL_X),
+        height + Math.ceil(TUTORIAL_ROOM_HEIGHT * FOREST_SCROLL_Y),
+        FOREST_FAR_TEXTURE,
+      )
+      .setOrigin(0)
+      .setScrollFactor(FOREST_SCROLL_X, FOREST_SCROLL_Y)
+      .setTileScale(FOREST_SCALE)
+      .setDepth(-3);
+    const statue = this.add
+      .image(328, 225, STATUE_TEXTURE)
+      .setOrigin(0)
+      .setScrollFactor(STATUE_SCROLL_X, STATUE_SCROLL_Y)
+      .setDepth(-2);
+    const midground = this.add
+      .tileSprite(
+        0,
+        0,
+        width + Math.ceil(TUTORIAL_ROOM_WIDTH * FOREST_MID_SCROLL_X),
+        this.textures.getFrame(FOREST_MID_TEXTURE).height * FOREST_MID_SCALE_Y,
+        FOREST_MID_TEXTURE,
+      )
+      .setOrigin(0)
+      .setScrollFactor(FOREST_MID_SCROLL_X, FOREST_MID_SCROLL_Y)
+      .setTileScale(1, FOREST_MID_SCALE_Y)
+      .setDepth(-1);
+    const foliage = this.add
+      .image(320, 458, openingTexture('statue-apron'))
+      .setOrigin(0)
+      .setScrollFactor(STATUE_SCROLL_X, STATUE_SCROLL_Y)
+      .setDepth(-2);
+    this.forestBackdrop = [far, statue, foliage, midground];
+    for (const layer of this.forestBackdrop) {
+      layer.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    this.forestBackdrop.push(
+      ...createTutorialForestDepth(
+        this,
+        openingTexture('statue-apron'),
+        FOREST_FAR_TEXTURE,
+        TUTORIAL_ROOM_WIDTH,
+        TUTORIAL_ROOM_HEIGHT,
+        FOREST_MID_SCROLL_X,
+        FOREST_MID_SCROLL_Y,
+      ),
     );
+  }
+
+  private createOpeningArt(): void {
+    const addArt = (name: string, x: number, y: number, depth = 0) => {
+      const image = this.add
+        .image(x, y, openingTexture(name))
+        .setOrigin(0)
+        .setDepth(depth);
+      image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      return image;
+    };
+
+    const floorPatches = [
+      'root',
+      'quiet',
+      'fracture',
+      'quiet',
+      'repair',
+      'quiet',
+    ];
+    floorPatches.forEach((patch, index) => {
+      addArt(`stone-${patch}`, index * 128, TUTORIAL_ROOM_FLOOR_Y + 32).setCrop(
+        0,
+        0,
+        128,
+        96,
+      );
+    });
+    addArt('roots', 18, 1280).setCrop(0, 0, 128, 128);
+    addArt('moss', 412, 1282);
+    addArt('seam', 670, 1310).setCrop(0, 0, 96, 98);
+    addArt('arc', 539, 1307);
+    const smoke = addArt('smoke', 85, 1213, -0.5)
+      .setOrigin(0.5, 1)
+      .setAlpha(0.7);
+    this.tweens.add({
+      targets: smoke,
+      alpha: 1,
+      y: 1205,
+      duration: 1800,
+      ease: 'Sine.easeInOut',
+      yoyo: true,
+      repeat: -1,
+    });
+    addArt('pod', 36, 1148, -0.5);
+    addArt('statue-apron', 306, TUTORIAL_ROOM_FLOOR_Y - 78, -0.5)
+      .setFlipX(true)
+      .setScale(0.92);
   }
 
   private createRoom02Mechanics(): void {
@@ -665,7 +819,25 @@ export class TutorialLabScene extends Phaser.Scene {
 
       if (index === 0) {
         for (const geometry of this.room01Geometry) {
-          this.createStaticGeometry(geometry);
+          const isStartFloor = geometry.id === 'room-01-start-floor';
+          const isPlinth = geometry.id === 'room-01-rope-ledge';
+          const hasTraversalArt = traversalArt.some(
+            (art) => art.collider === geometry.id,
+          );
+          this.createStaticGeometry(
+            geometry,
+            !isStartFloor && !isPlinth && !hasTraversalArt,
+          );
+          if (isStartFloor) this.createMossStoneTerrain(geometry);
+          if (isPlinth) this.createPlinthArt(geometry);
+        }
+        for (const art of traversalArt) {
+          const image = this.add
+            .image(art.x, art.y, traversalTexture(art.file))
+            .setOrigin(0);
+          image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+          if (art.file === 'props/glow.png') image.setDepth(0.2);
+          else if (art.collider === undefined) image.setDepth(-0.25);
         }
       } else if (index === 1) {
         for (const geometry of TUTORIAL_ROOM_02_TERRAIN) {
@@ -710,10 +882,13 @@ export class TutorialLabScene extends Phaser.Scene {
             ? TUTORIAL_ROOM_02_EXIT
             : TUTORIAL_ROOM_021_EXIT;
       const exitX = room.x + exit.x;
-      const exitGraphics = this.add.graphics().setDepth(2);
-      exitGraphics
-        .lineStyle(4, room.accent, 1)
-        .strokeRect(exitX, exit.y, exit.width, exit.height);
+      if (index !== 0) {
+        this.add
+          .graphics()
+          .setDepth(2)
+          .lineStyle(4, room.accent, 1)
+          .strokeRect(exitX, exit.y, exit.width, exit.height);
+      }
       this.add
         .text(exitX + exit.width / 2, exit.y + 12, 'EXIT', {
           color: '#f8fafc',
@@ -741,6 +916,7 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private createStaticGeometry(
     geometry: StaticGeometryData,
+    showBlockout = true,
   ): Phaser.GameObjects.Rectangle {
     const rectangle = this.add.rectangle(
       geometry.x + geometry.width / 2,
@@ -749,10 +925,14 @@ export class TutorialLabScene extends Phaser.Scene {
       geometry.height,
       SURFACE_COLORS[geometry.surface],
     );
-    rectangle.setStrokeStyle(2, 0xcbd5e1, 0.7);
+    rectangle.setStrokeStyle(2, 0xcbd5e1, 0.7).setVisible(showBlockout);
     this.staticGeometry.add(rectangle);
 
-    if (geometry.purpose !== undefined && geometry.width >= 160) {
+    if (
+      showBlockout &&
+      geometry.purpose !== undefined &&
+      geometry.width >= 160
+    ) {
       this.add
         .text(geometry.x + 12, geometry.y + 10, geometry.purpose, {
           color: '#dbeafe',
@@ -763,6 +943,104 @@ export class TutorialLabScene extends Phaser.Scene {
         .setDepth(1);
     }
     return rectangle;
+  }
+
+  private createMossStoneTerrain(geometry: StaticGeometryData): void {
+    const size = MOSS_STONE_TILE_SIZE;
+    const columns = geometry.width / size;
+    const rows = geometry.height / size;
+    // Indices follow the two authored rows of the terrain sheet.
+    const data = Array.from({ length: rows }, (_, row) =>
+      Array.from({ length: columns }, (_, column) => {
+        const variant = (row * 3 + column + Math.floor(column / 4)) % 4;
+        if (row === 0) return column === 0 ? 10 : variant;
+        if (row === rows - 1) return column % 5 === 2 ? 15 : 14;
+        return 4 + variant;
+      }),
+    );
+    this.textures
+      .get(MOSS_STONE_TEXTURE)
+      .setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const map = this.make.tilemap({ data, tileWidth: size, tileHeight: size });
+    const tileset = map.addTilesetImage(MOSS_STONE_TEXTURE);
+    if (tileset === null)
+      throw new Error('Tutorial moss stone tileset unavailable');
+    map.createLayer(0, tileset, geometry.x, geometry.y);
+  }
+
+  private createPlinthArt(geometry: StaticGeometryData): void {
+    const face = this.add
+      .image(geometry.x, geometry.y, openingTexture('plinth'))
+      .setOrigin(0);
+    face.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+
+    // Keep the carved face and dress the buried foundation with wider masonry.
+    const patchSize = 128;
+    const foundationY = geometry.y + face.height;
+    const foundationHeight = geometry.height - face.height;
+    const foundationRows = [
+      ['quiet', 'fracture', 'root'],
+      ['repair', 'quiet', 'fracture'],
+    ];
+    for (const [row, patches] of foundationRows.entries()) {
+      const height = Math.min(patchSize, foundationHeight - row * patchSize);
+      for (const [column, patch] of patches.entries()) {
+        const offset = column * patchSize;
+        const width = Math.min(patchSize, geometry.width - offset);
+        const image = this.add
+          .image(
+            geometry.x + offset,
+            foundationY + row * patchSize,
+            openingTexture(`stone-${patch}`),
+          )
+          .setOrigin(0)
+          .setCrop(0, 0, width, height);
+        image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+        if (row > 0) image.setTint(0x8f958b);
+      }
+    }
+
+    const extensionKey = 'tutorial-opening-plinth-extension';
+    const extensionHeight = 96;
+    if (!this.textures.exists(extensionKey)) {
+      const extension = this.textures.createCanvas(
+        extensionKey,
+        face.width,
+        extensionHeight,
+      );
+      if (extension === null)
+        throw new Error('Tutorial plinth extension texture unavailable');
+      const source = face.texture.getSourceImage();
+      if (!(source instanceof HTMLImageElement))
+        throw new Error('Tutorial plinth must be loaded as an image');
+      const context = extension.getContext();
+      // Continue the exact lower edge of the carving into the larger stone patches.
+      context.imageSmoothingEnabled = false;
+      context.save();
+      context.translate(0, extensionHeight);
+      context.scale(1, -1);
+      context.drawImage(
+        source,
+        0,
+        face.height - extensionHeight,
+        face.width,
+        extensionHeight,
+        0,
+        0,
+        face.width,
+        extensionHeight,
+      );
+      context.restore();
+      const blend = context.createLinearGradient(0, 8, 0, extensionHeight);
+      blend.addColorStop(0, '#fff');
+      blend.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      context.globalCompositeOperation = 'destination-in';
+      context.fillStyle = blend;
+      context.fillRect(0, 0, extension.width, extension.height);
+      extension.refresh();
+      extension.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    this.add.image(geometry.x, foundationY, extensionKey).setOrigin(0);
   }
 
   private createHud(): void {
@@ -1087,6 +1365,13 @@ export class TutorialLabScene extends Phaser.Scene {
       scrollY: destinationScrollY,
       duration: TUTORIAL_CAMERA_PAN_MS,
       ease: 'Sine.easeInOut',
+      onUpdate: (tween) => {
+        if (nextRoomIndex === 1) {
+          this.forestBackdrop.forEach((layer) =>
+            layer.setAlpha(1 - tween.progress),
+          );
+        }
+      },
       onComplete: () => {
         this.roomIndex = nextRoomIndex;
         if (nextRoomIndex === 2) {
@@ -1112,6 +1397,9 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private setCameraToRoom(roomIndex: number): void {
     const room = TUTORIAL_ROOMS[roomIndex]!;
+    this.forestBackdrop.forEach((layer) =>
+      layer.setVisible(roomIndex === 0).setAlpha(1),
+    );
     const camera = this.cameras.main;
     camera.stopFollow();
     camera.setBounds(room.x, 0, room.width, TUTORIAL_ROOM_HEIGHT);
