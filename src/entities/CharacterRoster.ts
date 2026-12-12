@@ -31,11 +31,11 @@ export class CharacterRoster<T extends RosterMember> {
     return this.activeIndex;
   }
 
-  public selectSlot(index: number): boolean {
+  public selectSlot(index: number, reserved?: T): boolean {
     if (!Number.isInteger(index) || index < 0 || index >= this.members.length) {
       return false;
     }
-    if (index === this.activeIndex) {
+    if (index === this.activeIndex || this.members[index] === reserved) {
       return false;
     }
 
@@ -43,14 +43,12 @@ export class CharacterRoster<T extends RosterMember> {
     return true;
   }
 
-  public cycle(direction: -1 | 1): boolean {
-    if (this.members.length === 1) {
-      return false;
+  public cycle(direction: -1 | 1, reserved?: T): boolean {
+    const count = this.members.length;
+    for (let step = 1; step < count; step++) {
+      const slot = (this.activeIndex + step * direction + count) % count;
+      if (this.selectSlot(slot, reserved)) return true;
     }
-
-    this.activeIndex =
-      (this.activeIndex + direction + this.members.length) %
-      this.members.length;
-    return true;
+    return false;
   }
 }

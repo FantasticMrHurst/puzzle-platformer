@@ -235,6 +235,18 @@ export class PlayerCharacter {
     );
   }
 
+  public offsetMarker(offset: number): void {
+    this.labelObject.setX(this.visualObject.x + offset);
+  }
+
+  public setPlayerMarker(player: 1 | 2 | undefined): void {
+    this.labelObject
+      .setText(player === undefined ? this.definition.label : `${player}P`)
+      .setColor(player === 2 ? '#cf99ff' : '#ffffff')
+      .setFontSize(player === undefined ? 12 : 17)
+      .setVisible(player !== undefined);
+  }
+
   public setVisible(visible: boolean): void {
     this.visualObject.setVisible(visible && this.posePreview === undefined);
     this.posePreview?.setVisible(visible);

@@ -16,6 +16,8 @@ interface PuzzlePlatformerTestState {
   }[];
   readonly movement: MovementDebugSnapshot;
   readonly tutorial?: {
+    readonly partnerId?: string;
+    readonly splitProgress?: number;
     readonly roomId: string;
     readonly transitioning: boolean;
     readonly cameraScrollX: number;

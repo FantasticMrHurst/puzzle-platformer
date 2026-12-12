@@ -10,7 +10,7 @@ Treat character names, abilities, rules, and presentation described in the desig
 
 ## Current phase
 
-The project is in pre-production. The first milestone is a movement prototype using Phaser, TypeScript, and Vite. Do not add multiplayer, backend services, accounts, or synchronization code during this phase.
+The project is in pre-production. The first milestone is a movement prototype using Phaser, TypeScript, and Vite. The tutorial supports local two-controller co-op. Do not add online multiplayer, backend services, accounts, or synchronization code during this phase.
 
 ## Working agreements
 

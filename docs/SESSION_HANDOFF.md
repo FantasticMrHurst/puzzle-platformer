@@ -16,6 +16,78 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-12 — PR #61 co-op browser check
+
+On `feature/tutorial-level-next`, the [hosted check](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/48985405835)
+hit the 30-second test limit on all three attempts during camera reunion.
+The other eight scenarios passed. Split camera travel and character
+ownership into separate tests. Both players now move toward each other
+after resume. Check that both moved and the cameras fully reunited.
+Only the camera test gets 90 seconds. Gameplay timing is unchanged.
+
+### 2026-12-12 — Tutorial build checks and next playtest
+
+- On `feature/tutorial-level-next`, reviewed the 16-file change set for
+  controller support, optional co-op, pause, diagonal camera and Pilot
+  dialogue. Include the four new files under `src/game` and `src/ui`.
+- A clean Windows copy using Node 22 passed install, types, lint, format,
+  48 unit tests, production build and 9 Chromium tests. Using the Windows
+  trust store with `NODE_OPTIONS=--use-system-ca` resolved a local npm
+  certificate error. GitHub-hosted checks remain pending a push.
+- Follow the [build checklist](./LEVEL_DESIGN_RULEBOOK.md#before-committing-a-playable-build)
+  on future builds. Next, test two physical controllers during pause,
+  wall jumps and quick turns. See the [learning log](./LEVEL_DESIGN_RULEBOOK.md#learning-log)
+  for camera settings and evidence.
+
+### 2026-12-12 — Pilot ladder dialogue
+
+On `feature/tutorial-level-next`, the second 0-1 bubble now reads
+“I should take this” at the same ladder trigger for four seconds.
+
+### 2026-12-12 — Diagonal split playtest
+
+- On `feature/tutorial-level-next`, replaced stacked views with a diagonal
+  split. Preserved the 480 ms easing, distance thresholds, solo camera,
+  pause menu and room geometry. Initial tuning adds 48 px of landing
+  space relative to solo framing and up to 76 px of horizontal lead.
+- Inspected Chromium screenshots with simulated controllers in the 0-2
+  pit and 0-2.1 corridor with each player leading. Used position shortcuts
+  to test separation and reunion. Check fast direction changes and wall
+  jumps with physical controllers before treating this tuning as final.
+
+### 2026-12-12 — Tutorial pause and optional co-op
+
+- On `feature/tutorial-level-next`, the [pause menu](TUTORIAL_LAB.md#local-co-op)
+  replaces automatic joining. Esc or either controller's Options/Menu
+  pauses both views. Reset Room uses the existing checkpoint. Quit Game
+  returns to the labs. The keyboard R shortcut remains available.
+- Tested in Chromium with simulated controllers. Physical pads still need
+  a playtest, particularly when connecting a pad while already paused.
+
+### 2026-12-12 — Two-controller tutorial play
+
+- The original automatic join was superseded by the pause menu above.
+- Chromium with simulated pads verified independent movement, 2P smashing
+  and pushing in the pit, camera separation and reunion, switching to a
+  free character, marker changes, the shaft fall and disconnect. Used
+  position shortcuts to reach some checkpoints.
+- Still needs a physical two-pad playtest for framing and split timing.
+  The initial tuning uses a 480 ms ease with separate split and merge
+  thresholds. Preserve the existing solo camera and room geometry.
+
+### 2026-12-12 — Tutorial controller support
+
+- **Branch:** `feature/tutorial-level-next`. Rooms 0-1 and 0-2 now use the
+  same standard gamepad mapping as 0-2.1 and 0-3. Require both keyboard and
+  controller input for future rooms and mechanics.
+- **Verified:** Chromium with simulated gamepad input covered movement,
+  jump, climb, rope deployment and retraction, switching while holding the
+  ability button, smash, grip, plate activation, reset and keyboard fallback
+  after disconnect. A targeted check placed the crew at exits to verify
+  both pans, the basement fall and switching in the later rooms.
+- **Next playtest:** Check stick sensitivity, prompts and the full puzzle
+  route on a physical controller. See [tutorial controls](TUTORIAL_LAB.md#controls-across-the-tutorial).
+
 ### 2026-12-06 — Room 0-3 pull request check
 
 - **Branch:** `feature/tutorial-level-next`. The player accepted the static

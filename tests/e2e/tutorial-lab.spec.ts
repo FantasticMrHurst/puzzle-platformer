@@ -2,6 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 declare global {
   interface Window {
+    secondPad: Window['tutorialPad'];
+    tutorialPad: {
+      connected: boolean;
+      buttons: { pressed: boolean }[];
+      axes: number[];
+    };
     tutorialFallCameraSamples: { playerY: number; cameraY: number }[];
   }
 }
@@ -47,6 +53,256 @@ interface TutorialProbe {
     };
   };
 }
+
+async function startTwoPlayerTutorial(page: Page) {
+  await page.addInitScript(() => {
+    const makePad = () => ({
+      connected: true,
+      mapping: 'standard',
+      axes: [0, 0],
+      buttons: Array.from({ length: 16 }, () => ({ pressed: false })),
+    });
+    window.tutorialPad = makePad();
+    window.secondPad = makePad();
+    Object.defineProperty(navigator, 'getGamepads', {
+      value: () => [window.tutorialPad, window.secondPad],
+    });
+  });
+  await page.goto('/?level=tutorial-lab&startRoom=0-2.1');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
+  );
+  const toggle = page.getByRole('checkbox', { name: 'Two Players' });
+  await page.keyboard.press('Escape');
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.partnerId === 'brute',
+  );
+  return toggle;
+}
+
+test('two pads split diagonally, pause and regroup', async ({ page }) => {
+  // CI renders two full-height cameras in software during the return trip.
+  test.setTimeout(90_000);
+  const toggle = await startTwoPlayerTutorial(page);
+  const start = await readTutorialProbe(page);
+  await page.evaluate(() => {
+    window.tutorialPad.axes[0] = -1;
+    window.secondPad.axes[0] = 1;
+  });
+  await page.waitForFunction(() => {
+    const progress = window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.splitProgress;
+    return progress !== undefined && progress > 0 && progress < 1;
+  });
+  await page.evaluate(() => {
+    window.tutorialPad.axes[0] = window.secondPad.axes[0] = 0;
+  });
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.splitProgress === 1,
+  );
+  const apart = await readTutorialProbe(page);
+  // Sample the rendered divider above and below the players, away from labels.
+  const frame = await page.locator('canvas').screenshot();
+  const crossings = await page.evaluate(async (png) => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + png;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    return [0.12, 0.88].map((row) => {
+      const pixels = context.getImageData(
+        0,
+        row * image.height,
+        image.width,
+        1,
+      ).data;
+      for (let x = Math.floor(image.width * 0.3); x < image.width * 0.7; x++) {
+        const i = x * 4;
+        if (pixels[i]! > 150 && pixels[i + 2]! > 205 && pixels[i + 1]! < 190)
+          return x / image.width;
+      }
+      return -1;
+    });
+  }, frame.toString('base64'));
+  expect(Math.min(...crossings)).toBeGreaterThan(0.3);
+  expect(Math.abs(crossings[0]! - crossings[1]!)).toBeGreaterThan(0.15);
+  await page.evaluate(() => {
+    window.secondPad.buttons[9]!.pressed = true;
+  });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(toggle).toBeChecked();
+  await page.evaluate(() => {
+    window.secondPad.buttons[9]!.pressed = false;
+  });
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(apart.roster[0]!.position.x).toBeLessThan(start.roster[0]!.position.x);
+  expect(apart.roster[1]!.position.x).toBeGreaterThan(
+    start.roster[1]!.position.x,
+  );
+  await page.evaluate(() => {
+    window.tutorialPad.axes[0] = 1;
+    window.secondPad.axes[0] = -1;
+  });
+  await page.waitForFunction(() => {
+    const progress = window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.splitProgress;
+    return progress !== undefined && progress < 1;
+  });
+  await page.evaluate(() => {
+    window.tutorialPad.axes[0] = window.secondPad.axes[0] = 0;
+  });
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.splitProgress === 0,
+  );
+  const reunited = await readTutorialProbe(page);
+  expect(reunited.roster[0]!.position.x).toBeGreaterThan(
+    apart.roster[0]!.position.x,
+  );
+  expect(reunited.roster[1]!.position.x).toBeLessThan(
+    apart.roster[1]!.position.x,
+  );
+});
+
+test('two pads switch only to free characters and support drop-out and rejoin', async ({
+  page,
+}) => {
+  const toggle = await startTwoPlayerTutorial(page);
+  await page.evaluate(() => {
+    window.secondPad.buttons[5]!.pressed = true;
+  });
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.partnerId === 'tinkerer',
+  );
+  await page.evaluate(() => {
+    window.tutorialPad.buttons[4]!.pressed = true;
+  });
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.activeCharacterId === 'brute',
+  );
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(toggle).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.partnerId === undefined,
+  );
+  expect((await readTutorialProbe(page)).activeCharacterId).toBe('brute');
+  await page.keyboard.press('Escape');
+  await toggle.click();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.partnerId === 'pilot',
+  );
+  await page.evaluate(() => {
+    window.secondPad.connected = false;
+  });
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.partnerId === undefined,
+  );
+  expect((await readTutorialProbe(page)).activeCharacterId).toBe('brute');
+});
+
+test('pause freezes an airborne player, resumes and quits to the labs', async ({
+  page,
+}) => {
+  await page.goto('/?level=tutorial-lab');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
+  );
+  await page.keyboard.down('Space');
+  await page.waitForFunction(
+    () =>
+      window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded === false,
+  );
+  await page.keyboard.press('Escape');
+  await page.keyboard.up('Space');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const frozen = await readTutorialProbe(page);
+  await page.waitForTimeout(500);
+  expect(await readTutorialProbe(page)).toEqual(frozen);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
+  );
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Quit Game' }).click();
+  await expect(page.locator('.lab-menu')).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+});
+
+test('accepts controller input in 0-1 and keyboard after disconnect', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.tutorialPad = {
+      connected: true,
+      buttons: Array.from({ length: 16 }, () => ({ pressed: false })),
+      axes: [0, 0],
+    };
+    Object.defineProperty(navigator, 'getGamepads', {
+      value: () => [{ ...window.tutorialPad, mapping: 'standard' }],
+    });
+  });
+  await page.goto('/?level=tutorial-lab');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
+  );
+  const start = (await readTutorialProbe(page)).movement.position;
+  await page.evaluate(() => {
+    window.tutorialPad.axes[0] = 1;
+  });
+  await page.waitForFunction(
+    (startX) =>
+      (window.__PUZZLE_PLATFORMER_TEST__?.movement.position.x ?? 0) >
+      startX + 60,
+    start.x,
+  );
+  await page.evaluate(() => {
+    window.tutorialPad.axes[0] = 0;
+    window.tutorialPad.buttons[0]!.pressed = true;
+  });
+  await page.waitForFunction(
+    (startY) =>
+      (window.__PUZZLE_PLATFORMER_TEST__?.movement.position.y ?? Infinity) <
+      startY - 30,
+    start.y,
+  );
+  await page.evaluate(() => {
+    window.tutorialPad.buttons[0]!.pressed = false;
+    window.tutorialPad.buttons[9]!.pressed = true;
+  });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('checkbox')).toBeDisabled();
+  await page.evaluate(() => {
+    window.tutorialPad.buttons[9]!.pressed = false;
+    window.tutorialPad.buttons[13]!.pressed = true;
+  });
+  await expect(page.getByRole('button', { name: 'Reset Room' })).toBeFocused();
+  await page.evaluate(() => {
+    window.tutorialPad.buttons[13]!.pressed = false;
+    window.tutorialPad.buttons[0]!.pressed = true;
+  });
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).movement.position)
+    .toEqual(start);
+  await page.evaluate(() => {
+    window.tutorialPad.connected = false;
+  });
+  await page.keyboard.down('d');
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).movement.position.x)
+    .toBeGreaterThan(start.x + 30);
+  await page.keyboard.up('d');
+});
 
 test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
   await page.goto('/');
