@@ -16,6 +16,33 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-13 — HUB and tutorial handoff
+
+- On `feature/tutorial-level-next`, the team liked the raised arrival
+  and how closely the room followed the sketch. Use the
+  [sketch workflow](LEVEL_DESIGN_RULEBOOK.md#building-from-a-room-sketch)
+  for future rooms. Keep the current layout as the starting point.
+- Use **HUB** (`?level=hub`) for direct testing. The regular
+  route sends Pilot, Brute and Tinkerer to the upper-left arrival when
+  all three occupy the 0-3 exit. Both paths load the same scene.
+- Before publishing, check the menu shortcut, arrival, reset and the
+  full-crew requirement in [the hub tests](../tests/e2e/hub.spec.ts).
+  After the Pages deployment, verify the public link. Leave the three
+  stage doors inactive until their stages and unlock rules are designed.
+
+### 2026-12-13 — Hub blockout and raised arrival
+
+On `feature/tutorial-level-next` after syncing to `ecc7bdb`, added the
+[hub](TUTORIAL_LAB.md#hub-after-0-3) to the lab menu and 0-3 exit.
+Expanded the room to 2048 × 1152 and raised the upper-left arrival
+122 px without moving the shop below. Stage doors are inactive.
+
+Chromium checks used setup shortcuts at the 0-3 exit and individual
+takeoffs. All three cleared both return jumps. Pilot cleared the 1-0
+rise, Brute and Tinkerer climbed his ladder, and the blue lock stopped
+entry. Next playtest the route continuously with two physical controllers.
+No unlock condition has been chosen for 3-0.
+
 ### 2026-12-12 — Pilot opening dialogue wording
 
 Set the opening modal to “I can't believe I survived that...” with

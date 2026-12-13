@@ -48,6 +48,28 @@ full height and look ahead when moving. The divider stays put until the
 players regroup. Disconnecting one pad returns
 control to 1P on the remaining pad and keyboard.
 
+## Hub after 0-3
+
+Gather the full crew in the 0-3 exit, or choose **HUB** in the
+lab list (`?level=hub`). Both routes use the same [room data](../src/levels/data/hub.json)
+and [door and shop artwork](../src/rendering/Hub.ts). The previous
+`?level=tutorial-lab&startRoom=hub` shortcut also works. The 2048 × 1152 blockout uses the
+tutorial controls, pause menu and shared or diagonal camera. Reset returns
+the crew to the upper-left arrival. This door has no return trigger.
+
+Walk right from arrival to descend. From the ground, climb the roof of
+the locked alcove, then the two short steps to the right green bay.
+Jump left via the middle shelf to reach the left green bay. The small
+return step above it splits the climb to arrival into two 116 px jumps.
+The shared shelves allow jumps through their undersides.
+
+The upper-right 1-0 ledge is 202 px above the right bay. Pilot jumps up
+and deploys the ladder from its left lip for Brute and Tinkerer. The
+lower-right 2-0 door is on the main floor. The blue barrier physically
+blocks 3-0 at bottom left. All destinations are placeholders. The red
+area reserves the Gardener shop and both green areas are unassigned.
+Future stage chains should return to the hub after their last stage.
+
 ## Room 0-1 blockout
 
 The A2 Pilot portrait pauses the tutorial on entry. Click or tap Continue, press Enter, release Space or press the bottom face button on a standard controller. Room resets skip the intro. The ladder bubble retains its own four-second timer.

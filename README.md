@@ -57,7 +57,7 @@ its Pages source under **Settings → Pages**.
 Once the first deployment completes, the playable build will be available at
 [fantasticmrhurst.github.io/puzzle-platformer](https://fantasticmrhurst.github.io/puzzle-platformer/).
 
-The home page lists all play labs. Each lab has an **All play labs** link back to the menu, and its URL can be shared directly. The [Tutorial Lab](https://fantasticmrhurst.github.io/puzzle-platformer/?level=tutorial-lab) opens directly at room 0-1. It will appear on the shared GitHub Pages site after this branch is merged to `main` and the Pages deployment completes.
+The home page lists all play labs. Each lab has an **All play labs** link back to the menu, and its URL can be shared directly. The [Tutorial Lab](https://fantasticmrhurst.github.io/puzzle-platformer/?level=tutorial-lab) starts at room 0-1. Gather all three characters at the 0-3 exit to reach the hub, or open [HUB](https://fantasticmrhurst.github.io/puzzle-platformer/?level=hub) directly to test its layout. New labs appear on GitHub Pages after merging to `main` and completing the Pages deployment.
 
 Choose **Crew Abilities Lab** to try the Brute, Pilot, and Tinkerer in one room. See the [playtest guide](docs/CREW_ABILITIES_LAB.md) for controls and the full route.
 

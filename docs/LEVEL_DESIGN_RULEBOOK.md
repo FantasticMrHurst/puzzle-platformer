@@ -130,6 +130,22 @@ accident. The pre-placed starter ladder can be climbed before it is stowed.
 
 ## Route shape and rhythm
 
+### Building from a room sketch
+
+Start with the team's rough sketch when one is available. Trace the
+platforms, label the doors and distinguish solid barriers from background
+spaces. Confirm ambiguous destinations before fixing the layout. Use
+the drawing for relative positions and the crew's tested movement for
+distances. Compare a full-room preview with the sketch, then test jumps
+in both directions at normal camera scale. Preserve the areas the player
+likes when adjusting a single gap.
+
+For a room that needs repeated playtests, give it a stable lab link and
+use the same room definition for normal progression. Check both routes,
+including who must reach the previous exit and where reset places the crew.
+
+### Traversal and pacing
+
 - Give every platform, gap, wall, drop, bridge, switch, and recovery area a
   clear purpose. Remove empty travel and hazards that do not teach, test, or
   support the route.
@@ -478,6 +494,13 @@ them. See [Tutorial Lab](./TUTORIAL_LAB.md) for the authored geometry and
 current open playtest questions.
 
 ## Learning log
+
+- **Observation, 2026-12-13 — hub spacing.** Test both directions when
+  raising an arrival above an occupied shop. In the [hub](TUTORIAL_LAB.md#hub-after-0-3),
+  raising the entry by 122 px cleared the green bay. An offset step
+  restored a return path for all three characters. Tinkerer has the
+  shortest vertical jump here. Check horizontal run-up separately for
+  Brute. Preserve the single ladder-dependent ledge at 1-0.
 
 - **Art direction, 2026-12-13.** At the [first exit](TUTORIAL_LAB.md#room-0-1-blockout), maintain side view, scale, opacity and foot contact. Let foreground rock hide the trailing cape before the pan.
 

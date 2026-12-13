@@ -16,6 +16,7 @@ import {
   TUTORIAL_ROOMS,
 } from '../../levels/tutorialLab';
 import { TUTORIAL_ROOM_021_START_Y } from '../../levels/tutorialRoom021';
+import { HUB_ID } from '../../levels/LevelIds';
 
 export class BootScene extends Phaser.Scene {
   public constructor() {
@@ -24,10 +25,11 @@ export class BootScene extends Phaser.Scene {
 
   public preload(): void {
     const params = new URLSearchParams(window.location.search);
+    const level = params.get('level');
     for (const [id, art] of Object.entries(CHARACTER_ART)) {
       if (
         id === 'pilot' ||
-        (id === 'brute' && params.get('level') === TUTORIAL_LAB_ID) ||
+        (id === 'brute' && (level === TUTORIAL_LAB_ID || level === HUB_ID)) ||
         params.get(art.previewFlag) === '1'
       ) {
         this.load.atlas(art.textureKey, art.textureUrl, art.atlasUrl);
@@ -40,6 +42,14 @@ export class BootScene extends Phaser.Scene {
 
   public create(): void {
     const params = new URLSearchParams(window.location.search);
+    if (
+      params.get('level') === HUB_ID ||
+      (params.get('level') === TUTORIAL_LAB_ID &&
+        params.get('startRoom') === HUB_ID)
+    ) {
+      this.scene.start(HUB_ID);
+      return;
+    }
     if (
       import.meta.env.MODE === 'test' &&
       params.get('level') === TUTORIAL_LAB_ID &&
