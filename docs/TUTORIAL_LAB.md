@@ -50,7 +50,11 @@ control to 1P on the remaining pad and keyboard.
 
 ## Room 0-1 blockout
 
-Batch B skins the remaining nine room 0-1 colliders at native size. The recovery shelf has a bright lip, and bronze supports and teal glows mark floating structures. The threshold frames the existing exit trigger. All nine terrain images match their collider footprints and top edges.
+The A2 Pilot portrait pauses the tutorial on entry. Click or tap Continue, press Enter, release Space or press the bottom face button on a standard controller. Room resets skip the intro. The ladder bubble retains its own four-second timer.
+
+The Fallen Hand passage replaces the decorative threshold. With the rope stowed, entering the existing exit zone on foot starts a short rightward run at normal sprite scale. The foreground cliff hides Pilot before the camera pans to room 0-2. The deck and exit zone keep their authored footprints.
+
+Batch B skins the remaining nine room 0-1 colliders at native size. The recovery shelf has a bright lip, and bronze supports and teal glows mark floating structures. All nine terrain images match their collider footprints and top edges.
 
 Batch A pod revision keeps the original anchor and raises the glass hatch. The separate smoke now sits at world (53, 1053) behind the rear housing. Static preview checked.
 
@@ -58,7 +62,7 @@ Batch A uses the existing moss terrain as its baseline. The 352 × 384 carving r
 
 The starting floor and ladder plinth use the 32 px `moss-stone.png` tiles over the original colliders. Row one contains four tops then four fills. Row two contains left and right walls, outer corners, inner corners, then plain and vine undersides. Chromium checks covered the floor approach and ladder landing.
 
-The 2048 × 512 midground repeats horizontally and moves at 40% of horizontal and 20% of vertical camera travel. A foliage ridge and continuous hillside share its scroll factors. The hillside fills the space under the roots and extends below the lowest visible part of the room. The 336 × 304 statue and ring appear once between the forest layers, with foliage at the base. A world-space shade crosses the lower stone and fades to near-black below it. It rises beneath the final jumps. The support glows render in front of the shade. The carved plinth extends into its foundation and blends into the wide stone patches.
+The 2048 × 512 midground repeats horizontally and moves at 40% of horizontal and 20% of vertical camera travel. A foliage ridge and continuous hillside share its scroll factors. The hillside fills the space under the roots and extends below the lowest visible part of the room. The 336 × 304 statue and ring appear once between the forest layers, with foliage at the base. A world-space shade crosses the lower stone and fades to near-black below it. It stays below the final-jump and exit view. The support glows render in front of the shade. The carved plinth extends into its foundation and blends into the wide stone patches.
 
 The far forest plate omits the statue and gameplay objects. Room 0-1 displays it at 2× with nearest-neighbor sampling, moving at 15% of horizontal camera travel and 12% of vertical travel. The layer fades during the pan into 0-2. Chromium captures at spawn and after the ladder climb confirmed coverage and readable foreground silhouettes.
 

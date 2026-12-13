@@ -214,6 +214,7 @@ test('pause freezes an airborne player, resumes and quits to the labs', async ({
   page,
 }) => {
   await page.goto('/?level=tutorial-lab');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
   );
@@ -252,6 +253,7 @@ test('accepts controller input in 0-1 and keyboard after disconnect', async ({
     });
   });
   await page.goto('/?level=tutorial-lab');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
   );
@@ -312,6 +314,11 @@ test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
   });
   await expect(tutorialLink).toHaveAttribute('href', '?level=tutorial-lab');
   await tutorialLink.click();
+  const intro = page.getByRole('dialog', { name: 'Pilot' });
+  await expect(intro).toContainText("I can't believe I survived that...");
+  await expect(intro.locator('em')).toHaveText('Where am I?');
+  await page.keyboard.press('Enter');
+  await expect(intro).toBeHidden();
   await page.waitForFunction(
     () =>
       window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab' &&
@@ -424,6 +431,7 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
   // The full traversal and rope checks can take over 40 seconds on hosted Chromium.
   test.setTimeout(90_000);
   await page.goto('/?level=tutorial-lab');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab',
   );

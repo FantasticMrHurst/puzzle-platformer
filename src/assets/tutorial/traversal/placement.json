@@ -150,10 +150,5 @@
     "width": 464,
     "height": 1056,
     "collider": "room-01-exit-floor"
-  },
-  {
-    "file": "props/threshold.png",
-    "x": 3616,
-    "y": 488
   }
 ]

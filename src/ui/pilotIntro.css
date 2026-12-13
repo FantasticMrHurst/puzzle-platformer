@@ -1,0 +1,99 @@
+.pilot-intro::backdrop {
+  background: linear-gradient(165deg, #16142955, #100d22cf);
+}
+.pilot-intro {
+  width: min(96vw, 158dvh, 1500px);
+  aspect-ratio: 16/9;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  background: transparent;
+  container-type: inline-size;
+  color: #fff6e4;
+  font-family: system-ui, sans-serif;
+  overflow: visible;
+}
+.pilot-intro img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  width: auto;
+  pointer-events: none;
+  filter: drop-shadow(0.6cqw 0 0 #251a31);
+}
+.intro-panel {
+  position: absolute;
+  inset: 24% 1% 9% 26%;
+  padding: 5cqw 3.5cqw 3cqw 25cqw;
+  background: linear-gradient(110deg, #37203a, #171529 75%);
+  clip-path: polygon(0 0, 96% 0, 100% 8%, 100% 100%, 0 100%);
+  border-block: 0.28cqw solid #ffc450;
+}
+#intro-speaker {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  text-transform: uppercase;
+  font:
+    italic 900 2.3cqw/1 Arial,
+    sans-serif;
+  letter-spacing: 0.18em;
+  color: #ffca59;
+}
+#intro-speaker::before {
+  content: '';
+  width: 2.5cqw;
+  height: 1.7cqw;
+  transform: skew(-25deg);
+  background: repeating-linear-gradient(
+    90deg,
+    #ff584c 0 0.6cqw,
+    transparent 0.6cqw 0.9cqw
+  );
+}
+#intro-line {
+  font-size: 3.95cqw;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  margin: 2.6cqw 0 0;
+  text-wrap: balance;
+}
+.intro-whisper {
+  display: block;
+  margin-top: 1.2cqw;
+  font-size: 0.8em;
+  font-weight: 400;
+}
+.pilot-intro button {
+  position: absolute;
+  bottom: 3.4cqw;
+  right: 4cqw;
+  background: #ffbe43;
+  color: #21172c;
+  border: none;
+  border-radius: 0.35cqw;
+  padding: 1.1cqw 2.3cqw;
+  font:
+    800 1.85cqw/1.25 system-ui,
+    sans-serif;
+  cursor: pointer;
+  box-shadow: 0 0.35cqw #ad532f;
+}
+.pilot-intro button span {
+  margin-left: 1cqw;
+  font-size: 0.83em;
+}
+.pilot-intro button:hover {
+  background: #ffdc89;
+}
+.pilot-intro button:focus-visible {
+  outline: 0.18cqw solid white;
+  outline-offset: 0.4cqw;
+}
+.pilot-intro button:active {
+  transform: translateY(0.25cqw);
+}
