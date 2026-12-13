@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 8,
+  "id": "hub",
+  "name": "HUB",
+  "world": {
+    "width": 2048,
+    "height": 1152,
+    "backgroundColor": "#0b1020"
+  },
+  "characters": [
+    {
+      "id": "pilot",
+      "archetype": "pilot",
+      "spawn": {
+        "x": 266,
+        "y": 230
+      }
+    },
+    {
+      "id": "brute",
+      "archetype": "brute",
+      "spawn": {
+        "x": 192,
+        "y": 228
+      }
+    },
+    {
+      "id": "tinkerer",
+      "archetype": "tinkerer",
+      "spawn": {
+        "x": 118,
+        "y": 228
+      }
+    }
+  ],
+  "exit": {
+    "id": "locked-3-0",
+    "x": 116,
+    "y": 1044,
+    "width": 100,
+    "height": 76
+  },
+  "staticGeometry": [
+    {
+      "id": "ceiling",
+      "x": 0,
+      "y": 0,
+      "width": 2048,
+      "height": 24,
+      "surface": "wall"
+    },
+    {
+      "id": "west",
+      "x": 0,
+      "y": 24,
+      "width": 24,
+      "height": 1096,
+      "surface": "wall"
+    },
+    {
+      "id": "east",
+      "x": 2024,
+      "y": 24,
+      "width": 24,
+      "height": 1096,
+      "surface": "wall"
+    },
+    {
+      "id": "floor",
+      "x": 0,
+      "y": 1120,
+      "width": 2048,
+      "height": 32,
+      "surface": "ground"
+    },
+    {
+      "id": "arrival",
+      "x": 24,
+      "y": 264,
+      "width": 440,
+      "height": 20,
+      "surface": "platform"
+    },
+    {
+      "id": "arrival-step",
+      "x": 544,
+      "y": 380,
+      "width": 184,
+      "height": 16,
+      "surface": "platform"
+    },
+    {
+      "id": "west-shop",
+      "x": 24,
+      "y": 496,
+      "width": 792,
+      "height": 20,
+      "surface": "platform"
+    },
+    {
+      "id": "crossing",
+      "x": 904,
+      "y": 596,
+      "width": 196,
+      "height": 20,
+      "surface": "platform"
+    },
+    {
+      "id": "pilot-ledge",
+      "x": 1512,
+      "y": 494,
+      "width": 512,
+      "height": 22,
+      "surface": "platform"
+    },
+    {
+      "id": "east-shop",
+      "x": 1040,
+      "y": 696,
+      "width": 984,
+      "height": 22,
+      "surface": "platform"
+    },
+    {
+      "id": "upper-step",
+      "x": 720,
+      "y": 792,
+      "width": 228,
+      "height": 20,
+      "surface": "platform"
+    },
+    {
+      "id": "lower-step",
+      "x": 410,
+      "y": 900,
+      "width": 220,
+      "height": 20,
+      "surface": "platform"
+    },
+    {
+      "id": "vault",
+      "x": 24,
+      "y": 1006,
+      "width": 304,
+      "height": 16,
+      "surface": "platform"
+    },
+    {
+      "id": "lock",
+      "x": 308,
+      "y": 1022,
+      "width": 20,
+      "height": 98,
+      "surface": "wall"
+    }
+  ],
+  "pressurePlates": [],
+  "toggleSwitches": [],
+  "gates": [],
+  "pushableBlocks": [],
+  "mechanismConsoles": [],
+  "poweredBridges": [],
+  "rangedTargets": [],
+  "growthNodes": [],
+  "plantStructures": [],
+  "tinkererPlugs": []
+}

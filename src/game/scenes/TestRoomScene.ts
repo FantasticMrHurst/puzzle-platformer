@@ -73,6 +73,9 @@ import {
   CREW_ABILITIES_LAYOUT,
 } from '../../levels/crewAbilitiesLab';
 import { loadLevelData } from '../../levels/LevelLoader';
+import hubData from '../../levels/data/hub.json';
+import { HUB_ID } from '../../levels/LevelIds';
+import { drawHub } from '../../rendering/Hub';
 import type {
   LevelData,
   StaticGeometryData,
@@ -123,7 +126,7 @@ export class TestRoomScene extends Phaser.Scene {
   private pauseMenu?: PauseMenu;
   private gamepadPrimaryHeld = false;
   private level!: LevelData;
-  private exitPresentation!: LevelExit;
+  private exitPresentation?: LevelExit;
   private pressurePlates: PressurePlate[] = [];
   private toggleSwitches: ToggleSwitch[] = [];
   private gates: Gate[] = [];
@@ -175,8 +178,19 @@ export class TestRoomScene extends Phaser.Scene {
   private tutorialBasementSpawns?: LevelData['characters'];
   private tutorialSectionHud?: Phaser.GameObjects.Text;
 
-  public constructor() {
-    super('test-room');
+  public constructor(key = 'test-room') {
+    super(key);
+  }
+
+  private get isHub(): boolean {
+    return this.scene.key === HUB_ID;
+  }
+
+  private get usesTutorialCamera(): boolean {
+    return (
+      this.isHub ||
+      (this.tutorialRoom03 && !this.tutorialRoom03Handoff?.cameraOverview)
+    );
   }
 
   public init(data: unknown): void {
@@ -195,9 +209,11 @@ export class TestRoomScene extends Phaser.Scene {
 
   public create(): void {
     const params = new URLSearchParams(window.location.search);
-    const selectedLevel = getLevelSource(
-      this.tutorialRoom03 ? CREW_ABILITIES_LAB_ID : params.get('level'),
-    );
+    const selectedLevel = this.isHub
+      ? { data: hubData, source: 'hub.json' }
+      : getLevelSource(
+          this.tutorialRoom03 ? CREW_ABILITIES_LAB_ID : params.get('level'),
+        );
     const loadedLevel = loadLevelData(selectedLevel.data, selectedLevel.source);
     const roomLevel =
       this.tutorialRoom03Handoff === undefined
@@ -222,6 +238,7 @@ export class TestRoomScene extends Phaser.Scene {
       this.tutorialBasementSpawns = transformedLevel.characters;
     }
     this.gamepadInput =
+      this.isHub ||
       this.level.id === 'relay-station' ||
       this.level.id === CREW_ABILITIES_LAB_ID
         ? new StandardGamepadInput()
@@ -438,12 +455,16 @@ export class TestRoomScene extends Phaser.Scene {
         })),
       });
     });
-    this.exitPresentation = new LevelExit(
-      this,
-      this.level.exit,
-      this.level.characters.length,
-    );
-    this.createSpawnMarkers(this.level);
+    if (this.isHub) {
+      drawHub(this, this.level);
+    } else {
+      this.exitPresentation = new LevelExit(
+        this,
+        this.level.exit,
+        this.level.characters.length,
+      );
+      this.createSpawnMarkers(this.level);
+    }
     this.createCharacters(this.level);
     this.createPushableBlockColliders();
     if (this.tutorialRoom03Handoff !== undefined) {
@@ -457,7 +478,23 @@ export class TestRoomScene extends Phaser.Scene {
         .forEach((character) => character.setFallPose(true));
     }
     this.updateGates();
-    this.createHud(this.level);
+    if (
+      import.meta.env.MODE === 'test' &&
+      this.tutorialRoom03 &&
+      params.get('testHubExit') === '1'
+    ) {
+      // Two characters wait inside the real exit while the player walks Pilot in.
+      const { x, y, height } = this.level.exit;
+      this.roster
+        .getMembers()
+        .forEach((character, index) =>
+          character.placeFeetAt(
+            x + (index === 0 ? -80 : index * 72),
+            y + height,
+          ),
+        );
+    }
+    if (!this.isHub) this.createHud(this.level);
     if (this.tutorialRoom021Start) {
       this.tutorialSectionHud = this.add
         .text(24, 132, 'ROOM 0-2.1 · TINKERER JOINS THE CREW', {
@@ -520,10 +557,7 @@ export class TestRoomScene extends Phaser.Scene {
     }
     this.debugOverlay = new MovementDebugOverlay(this);
     this.coop.reset();
-    this.view =
-      this.tutorialRoom03 && !this.tutorialRoom03Handoff?.cameraOverview
-        ? new TutorialView(this)
-        : undefined;
+    this.view = this.usesTutorialCamera ? new TutorialView(this) : undefined;
     this.pauseMenu = this.view
       ? new PauseMenu(this, () => this.roster.getMembers().length > 1)
       : undefined;
@@ -819,7 +853,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.tinkererPlugPuzzles.forEach((puzzle) => puzzle.render());
 
     const snapshot = this.createDebugSnapshot();
-    if (this.tutorialRoom03 && !this.tutorialRoom03Handoff?.cameraOverview) {
+    if (this.usesTutorialCamera) {
       this.cameras.main.setFollowOffset(
         0,
         getPlatformCameraOffsetY(snapshot.velocity.y),
@@ -929,6 +963,18 @@ export class TestRoomScene extends Phaser.Scene {
 
     rectangle.setData('levelEntityId', geometry.id);
     this.staticGeometry.add(rectangle);
+    if (
+      this.isHub &&
+      geometry.surface === 'platform' &&
+      geometry.id !== 'vault' &&
+      geometry.id !== 'pilot-ledge'
+    ) {
+      const body = rectangle.body as Phaser.Physics.Arcade.StaticBody;
+      body.checkCollision.down =
+        body.checkCollision.left =
+        body.checkCollision.right =
+          false;
+    }
 
     if (geometry.purpose !== undefined && geometry.width >= 160) {
       this.add
@@ -1115,6 +1161,7 @@ export class TestRoomScene extends Phaser.Scene {
     );
     if (
       brute !== undefined &&
+      !this.isHub &&
       this.smashablePulley === undefined &&
       this.breakableFloor === undefined
     ) {
@@ -1130,7 +1177,7 @@ export class TestRoomScene extends Phaser.Scene {
         );
     }
     this.applyActiveSelection();
-    if (!this.tutorialRoom03) {
+    if (!this.tutorialRoom03 && !this.isHub) {
       this.cameras.main.setDeadzone(
         360,
         this.level.id === CREW_ABILITIES_LAB_ID
@@ -1466,6 +1513,7 @@ export class TestRoomScene extends Phaser.Scene {
     }
 
     if (
+      this.isHub ||
       !activeCharacter.hasAbility('prototype-brace') ||
       this.smashablePulley !== undefined ||
       this.breakableFloor !== undefined
@@ -1518,7 +1566,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.roster
       .getMembers()
       .forEach((character) => character.setActive(character === active));
-    if (this.tutorialRoom03) {
+    if (this.tutorialRoom03 || this.isHub) {
       if (!this.tutorialRoom03Handoff?.cameraOverview && !this.coop.partner) {
         startPlatformCameraFollow(this.cameras.main, active.visualObject);
       }
@@ -1548,7 +1596,7 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private cameraLookAbovePx(): number {
-    return this.tutorialRoom03
+    return this.usesTutorialCamera
       ? PLATFORM_CAMERA_LOOK_ABOVE_PX
       : this.level.id === CREW_ABILITIES_LAB_ID
         ? CREW_ABILITIES_LAYOUT.camera.lookAbovePx
@@ -1585,7 +1633,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.grabInput.suppressUntilReleased();
     this.exitArrivedCount = 0;
     this.roomComplete = false;
-    this.exitPresentation.reset();
+    this.exitPresentation?.reset();
     this.pressurePlates.forEach((plate) => plate.reset());
     this.toggleSwitches.forEach((toggle) => toggle.reset());
     this.pushableBlocks.forEach((block) => block.reset());
@@ -1658,7 +1706,7 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private updateExitProgress(): void {
-    if (this.roomComplete) {
+    if (this.roomComplete || !this.exitPresentation) {
       return;
     }
 
@@ -1674,6 +1722,10 @@ export class TestRoomScene extends Phaser.Scene {
 
     if (progress.complete) {
       this.roomComplete = true;
+      if (this.tutorialRoom03) {
+        this.scene.start(HUB_ID);
+        return;
+      }
       this.completionText.setVisible(true);
     }
   }

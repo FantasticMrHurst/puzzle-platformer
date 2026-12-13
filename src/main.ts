@@ -2,6 +2,7 @@ import './style.css';
 
 import {
   CREW_ABILITIES_LAB_ID,
+  HUB_ID,
   TUTORIAL_LAB_ID,
   VERDANT_RUINS_ID,
 } from './levels/LevelIds';
@@ -48,7 +49,7 @@ async function startApplication(): Promise<void> {
     if (!cancelled) disposeGame = runVerdantRuins(gameContainer);
     return;
   }
-  if (levelId === TUTORIAL_LAB_ID) {
+  if (levelId === TUTORIAL_LAB_ID || levelId === HUB_ID) {
     const { runTutorialLab } = await import('./game/runTutorialLab');
     if (!cancelled) disposeGame = runTutorialLab();
     return;
