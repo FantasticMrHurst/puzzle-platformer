@@ -3,6 +3,10 @@ import Phaser from 'phaser';
 import forestFarUrl from '../../assets/tutorial/forest-far.png';
 import forestMidgroundUrl from '../../assets/tutorial/forest-midground.png';
 import mossStoneUrl from '../../assets/tutorial/moss-stone.png';
+import passageMountainUrl from '../../assets/tutorial/passage/mountain.png';
+import passageLightUrl from '../../assets/tutorial/passage/inner-light.png';
+import passageSpillUrl from '../../assets/tutorial/passage/light-spill.png';
+import passageRockUrl from '../../assets/tutorial/passage/near-rock.png';
 import traversalArt from '../../assets/tutorial/traversal/placement.json';
 import statueRingUrl from '../../assets/tutorial/statue-ring.png';
 import { BreakableBarrier } from '../../environment/BreakableBarrier';
@@ -19,6 +23,7 @@ import { KeyboardRoomInput } from '../../input/KeyboardRoomInput';
 import { StandardGamepadInput } from '../../input/StandardGamepadInput';
 import { TutorialCoop, playerControls } from '../TutorialCoop';
 import { TutorialView } from '../TutorialView';
+import { showPilotIntro } from '../../ui/PilotIntro';
 import { PauseMenu } from '../../ui/PauseMenu';
 import {
   NEUTRAL_PLAYER_INTENT,
@@ -64,7 +69,10 @@ import {
   startPlatformCameraFollow,
 } from '../PlatformCamera';
 import { publishTestState } from '../TestProbe';
-import { createTutorialForestDepth } from '../../rendering/TutorialForestDepth';
+import {
+  createTutorialDropCliff,
+  createTutorialForestDepth,
+} from '../../rendering/TutorialForestDepth';
 import { SpeechBubble } from '../../ui/SpeechBubble';
 import crewAbilitiesLab from '../../levels/data/crew-abilities-lab.json';
 import {
@@ -75,6 +83,38 @@ import {
 } from '../../levels/tutorialRoom021';
 
 const ROOM_TOP = 64;
+const FINAL_APPROACH_START = 2680;
+const PASSAGE_CONCEALMENT_X = 3788;
+const PASSAGE_ART = [
+  {
+    key: 'tutorial-passage-mountain',
+    url: passageMountainUrl,
+    x: 3376,
+    y: 176,
+    depth: -0.4,
+  },
+  {
+    key: 'tutorial-passage-light',
+    url: passageLightUrl,
+    x: 3376,
+    y: 176,
+    depth: -0.3,
+  },
+  {
+    key: 'tutorial-passage-spill',
+    url: passageSpillUrl,
+    x: 3576,
+    y: 610,
+    depth: 1,
+  },
+  {
+    key: 'tutorial-passage-rock',
+    url: passageRockUrl,
+    x: 3376,
+    y: 176,
+    depth: 9,
+  },
+] as const;
 const FOREST_FAR_TEXTURE = 'tutorial-forest-far';
 const FOREST_SCROLL_X = 0.15;
 const FOREST_SCROLL_Y = 0.12;
@@ -94,13 +134,9 @@ const TRAVERSAL_ART_URLS = import.meta.glob<string>(
   { eager: true, query: '?url', import: 'default' },
 );
 const traversalTexture = (file: string): string => `tutorial-traversal-${file}`;
-const STATUE_SCROLL_X = 0.28;
-const STATUE_SCROLL_Y = 0.16;
 const FOREST_MID_SCROLL_X = 0.4;
 const FOREST_MID_SCROLL_Y = 0.2;
 const FOREST_MID_SCALE_Y = 1.25;
-const PILOT_OPENING_LINE = "I can't believe I survived that.";
-const PILOT_OPENING_LINE_DURATION_MS = 4_000;
 const PILOT_LADDER_LINE = 'I should take this';
 const PILOT_LADDER_LINE_DURATION_MS = 4_000;
 const SURFACE_COLORS: Readonly<Record<SurfaceKind, number>> = {
@@ -143,6 +179,7 @@ export class TutorialLabScene extends Phaser.Scene {
   private exitArrivedCount = 0;
   private roomIndex = 0;
   private transitioning = false;
+  private exitPassageActive = false;
   private complete = false;
   private fallSequenceActive = false;
   private room03TransitionStarted = false;
@@ -165,6 +202,7 @@ export class TutorialLabScene extends Phaser.Scene {
       [FOREST_MID_TEXTURE, forestMidgroundUrl],
       [STATUE_TEXTURE, statueRingUrl],
       [MOSS_STONE_TEXTURE, mossStoneUrl],
+      ...PASSAGE_ART.map(({ key, url }) => [key, url] as const),
     ] as const) {
       if (!this.textures.exists(key)) this.load.image(key, url);
     }
@@ -185,6 +223,7 @@ export class TutorialLabScene extends Phaser.Scene {
     this.totalRenderedFrames = 0;
     this.roomIndex = 0;
     this.transitioning = false;
+    this.exitPassageActive = false;
     this.complete = false;
     this.fallSequenceActive = false;
     this.room03TransitionStarted = false;
@@ -273,11 +312,7 @@ export class TutorialLabScene extends Phaser.Scene {
       this.speechBubble.destroy(),
     );
     this.setCameraToRoom(0);
-    this.showDialogue(
-      this.pilot,
-      PILOT_OPENING_LINE,
-      PILOT_OPENING_LINE_DURATION_MS,
-    );
+    this.events.once(Phaser.Scenes.Events.CREATE, () => showPilotIntro(this));
   }
 
   public override update(_time: number, delta: number): void {
@@ -306,13 +341,16 @@ export class TutorialLabScene extends Phaser.Scene {
     const primaryPressed = this.abilityInput.readPrimaryPressed(
       gamepad.primaryPressed,
     );
-    if (this.transitioning || this.complete) {
-      this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
-      this.pendingClimbAxis = 0;
-      this.abilityHeld = false;
-      this.abilityPressed = false;
-    } else if (this.fallSequenceActive) {
-      this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
+    if (
+      this.transitioning ||
+      this.complete ||
+      this.fallSequenceActive ||
+      this.exitPassageActive
+    ) {
+      this.pendingIntent = {
+        ...NEUTRAL_PLAYER_INTENT,
+        moveX: this.exitPassageActive ? 1 : 0,
+      };
       this.pendingClimbAxis = 0;
       this.abilityHeld = false;
       this.abilityPressed = false;
@@ -355,8 +393,13 @@ export class TutorialLabScene extends Phaser.Scene {
     if (!this.transitioning) {
       this.view.update(this.roster, this.coop.partner, delta);
       const { velocity } = activeCharacter.getDebugState();
+      if (this.roomIndex === 0) {
+        // Flooring each eased step can stall the small remaining scroll near the exit.
+        this.cameras.main.roundPixels =
+          activeCharacter.visualObject.x < FINAL_APPROACH_START;
+      }
       this.cameras.main.setFollowOffset(
-        0,
+        this.cameraOffsetX(this.roomIndex, activeCharacter.visualObject.x),
         this.cameraOffsetY(this.roomIndex, activeCharacter, velocity.y),
       );
     }
@@ -441,7 +484,8 @@ export class TutorialLabScene extends Phaser.Scene {
       !this.transitioning &&
       !this.fallSequenceActive &&
       !this.complete &&
-      this.exitArrivedCount === this.getExitRequiredCount()
+      (this.exitPassageActive ||
+        this.exitArrivedCount === this.getExitRequiredCount())
     ) {
       if (this.roomIndex === 2) this.beginRoom021FallSequence();
       else this.advanceRoom();
@@ -485,9 +529,9 @@ export class TutorialLabScene extends Phaser.Scene {
       .setTileScale(FOREST_SCALE)
       .setDepth(-3);
     const statue = this.add
-      .image(328, 225, STATUE_TEXTURE)
+      .image(328, 310, STATUE_TEXTURE)
       .setOrigin(0)
-      .setScrollFactor(STATUE_SCROLL_X, STATUE_SCROLL_Y)
+      .setScrollFactor(FOREST_MID_SCROLL_X, FOREST_MID_SCROLL_Y)
       .setDepth(-2);
     const midground = this.add
       .tileSprite(
@@ -502,9 +546,10 @@ export class TutorialLabScene extends Phaser.Scene {
       .setTileScale(1, FOREST_MID_SCALE_Y)
       .setDepth(-1);
     const foliage = this.add
-      .image(320, 458, openingTexture('statue-apron'))
+      .image(288, 518, openingTexture('statue-apron'))
       .setOrigin(0)
-      .setScrollFactor(STATUE_SCROLL_X, STATUE_SCROLL_Y)
+      .setScale(1.2, 1)
+      .setScrollFactor(FOREST_MID_SCROLL_X, FOREST_MID_SCROLL_Y)
       .setDepth(-2);
     this.forestBackdrop = [far, statue, foliage, midground];
     for (const layer of this.forestBackdrop) {
@@ -566,9 +611,6 @@ export class TutorialLabScene extends Phaser.Scene {
       repeat: -1,
     });
     addArt('pod', 36, 1148, -0.5);
-    addArt('statue-apron', 306, TUTORIAL_ROOM_FLOOR_Y - 78, -0.5)
-      .setFlipX(true)
-      .setScale(0.92);
   }
 
   private createRoom02Mechanics(): void {
@@ -838,7 +880,18 @@ export class TutorialLabScene extends Phaser.Scene {
           image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
           if (art.file === 'props/glow.png') image.setDepth(0.2);
           else if (art.collider === undefined) image.setDepth(-0.25);
+          if (art.collider === 'room-01-lower-floor') {
+            createTutorialDropCliff(
+              this,
+              art.x + image.width,
+              art.y + image.height,
+              ['fracture', 'quiet', 'root', 'repair'].map((patch) =>
+                openingTexture(`stone-${patch}`),
+              ),
+            );
+          }
         }
+        this.createExitPassageArt();
       } else if (index === 1) {
         for (const geometry of TUTORIAL_ROOM_02_TERRAIN) {
           this.createStaticGeometry({ ...geometry, x: room.x + geometry.x });
@@ -888,18 +941,35 @@ export class TutorialLabScene extends Phaser.Scene {
           .setDepth(2)
           .lineStyle(4, room.accent, 1)
           .strokeRect(exitX, exit.y, exit.width, exit.height);
+        this.add
+          .text(exitX + exit.width / 2, exit.y + 12, 'EXIT', {
+            color: '#f8fafc',
+            fontFamily: 'ui-monospace, monospace',
+            fontSize: '16px',
+            fontStyle: 'bold',
+            backgroundColor: '#080b16cc',
+            padding: { x: 8, y: 4 },
+          })
+          .setOrigin(0.5, 0)
+          .setDepth(3);
       }
-      this.add
-        .text(exitX + exit.width / 2, exit.y + 12, 'EXIT', {
-          color: '#f8fafc',
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: '16px',
-          fontStyle: 'bold',
-          backgroundColor: '#080b16cc',
-          padding: { x: 8, y: 4 },
-        })
-        .setOrigin(0.5, 0)
-        .setDepth(3);
+    }
+  }
+
+  private createExitPassageArt(): void {
+    for (const { key, x, y, depth } of PASSAGE_ART) {
+      const image = this.add.image(x, y, key).setOrigin(0).setDepth(depth);
+      image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      if (key === 'tutorial-passage-light') {
+        this.tweens.add({
+          targets: image.setAlpha(0.72),
+          alpha: 1,
+          duration: 1600,
+          ease: 'Sine.easeInOut',
+          yoyo: true,
+          repeat: -1,
+        });
+      }
     }
   }
 
@@ -1294,11 +1364,22 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private advanceRoom(): void {
-    if (this.roomIndex === 0 && this.ropeLadder.isDeployed()) {
-      this.statusHud.setText(
-        'F / Square · STOW THE ROPE LADDER BEFORE LEAVING',
-      );
-      return;
+    if (this.roomIndex === 0) {
+      if (this.ropeLadder.isDeployed()) {
+        this.statusHud.setText(
+          'F / Square · STOW THE ROPE LADDER BEFORE LEAVING',
+        );
+        return;
+      }
+      if (!this.pilot.getDebugState().contacts.grounded) return;
+      if (!this.exitPassageActive) {
+        this.exitPassageActive = true;
+        this.speechBubble.clear();
+        this.pilot.setPlayerMarker(undefined);
+        this.statusHud.setText('ENTERING THE RUINS…');
+      }
+      if (this.pilot.visualObject.x < PASSAGE_CONCEALMENT_X) return;
+      this.exitPassageActive = false;
     }
     if (this.roomIndex === TUTORIAL_ROOMS.length - 1) {
       this.complete = true;
@@ -1413,6 +1494,36 @@ export class TutorialLabScene extends Phaser.Scene {
       activeCharacter.visualObject,
       this.cameraOffsetY(roomIndex, activeCharacter, 0),
     );
+    this.cameras.main.setFollowOffset(
+      this.cameraOffsetX(roomIndex, activeCharacter.visualObject.x),
+      this.cameraOffsetY(roomIndex, activeCharacter, 0),
+    );
+  }
+
+  private cameraOffsetX(roomIndex: number, x: number): number {
+    if (roomIndex !== 0) return 0;
+
+    const revealAt = 3160;
+    const exit = TUTORIAL_ROOM_01_EXIT;
+    const halfView = this.cameras.main.width / 2;
+    const revealFocus = exit.x + exit.width + 12 - halfView;
+    const endFocus = TUTORIAL_ROOM_WIDTH - halfView;
+    if (x < revealAt) {
+      const approach = Phaser.Math.Clamp(
+        (x - FINAL_APPROACH_START) / (revealAt - FINAL_APPROACH_START),
+        0,
+        1,
+      );
+      return (revealAt - revealFocus) * Phaser.Math.Easing.Sine.InOut(approach);
+    }
+
+    // Keep using the remaining camera travel after the exit enters the frame.
+    const finish = Phaser.Math.Clamp(
+      (x - revealAt) / (exit.x - revealAt),
+      0,
+      1,
+    );
+    return x - Phaser.Math.Linear(revealFocus, endFocus, finish);
   }
 
   private cameraOffsetY(
@@ -1449,6 +1560,7 @@ export class TutorialLabScene extends Phaser.Scene {
     this.transitionTween?.stop();
     this.transitionTween = undefined;
     this.transitioning = false;
+    this.exitPassageActive = false;
     this.fallSequenceActive = false;
     this.room03TransitionStarted = false;
     if (this.roomIndex === 0) {
@@ -1531,6 +1643,7 @@ export class TutorialLabScene extends Phaser.Scene {
     this.transitionTween = undefined;
     this.roomIndex = 0;
     this.transitioning = false;
+    this.exitPassageActive = false;
     this.complete = false;
     this.fallSequenceActive = false;
     this.room03TransitionStarted = false;
@@ -1578,11 +1691,6 @@ export class TutorialLabScene extends Phaser.Scene {
     this.seedRopeLadder();
     this.setCameraToRoom(0);
     this.updateHud();
-    this.showDialogue(
-      this.pilot,
-      PILOT_OPENING_LINE,
-      PILOT_OPENING_LINE_DURATION_MS,
-    );
   }
 
   private showDialogue(

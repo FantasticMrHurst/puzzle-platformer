@@ -16,6 +16,72 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-12 — Pilot opening dialogue wording
+
+Set the opening modal to “I can't believe I survived that...” with
+“Where am I?” on a separate, smaller italic line to read as a whisper.
+
+### 2026-12-13 — A2 Pilot opening dialogue
+
+On codex/pilot-pixel-art-test, replaced the timed crash line with a modal on tutorial creation. Quick resets skip it. Typecheck, lint, 48 unit tests, production build and mocked input checks passed. Playwright could not bind port 4173. Next review the portrait, exact requested wording and controller dismissal in-game.
+
+### 2026-12-12 — End the ground fade at the first drop-off
+
+The right shoulder of the fade showed up under the later shaft approach.
+Feathered the shadow out at the opening cliff edge and limited the
+overlay to that part of the room. Checked the shaft edge in Chromium.
+
+### 2026-12-12 — Keep the full canvas in narrow windows
+
+Reproduced the reported clipping by shrinking the browser from 1280 to
+564 px after Phaser loaded. The grid column kept the old canvas width
+and the browser hid its right edge. Allowed the column to shrink and
+added a browser regression check. Verified the Fallen Hand passage and
+room 0-2 handoff at 564 px in Chromium.
+
+### 2026-12-12 — Fallen Hand passage in the playable tutorial
+
+Integrated the four revised exit layers. The interior light pulses,
+and Pilot runs at normal scale behind the near rock after the rope is
+stowed. Chromium keyboard verification covered the final jump, rope
+gate, automatic run, concealment threshold, and handoff to room 0-2.
+
+### 2026-12-13 — Side passage revision
+
+Replaced the earlier depth fade with a full-size rightward run in Statue-Passage. Verified foreground coverage of all visible sprite pixels from frame 52 (zero-based) onward. Live Batch B threshold remains unchanged. Next coordinate the pan with full concealment.
+
+### 2026-12-13 — Room 0-1 exit artwork
+
+On codex/pilot-pixel-art-test, retained the rooted forest and live Batch B threshold. Exported Statue-Passage layers and reviewed the landing and disappearance offline. Next check the proposed entry beat before the pan in Phaser.
+
+### 2026-12-12 — Rooted statue and forest trees
+
+Set the statue, its foreground foliage, and the hillside to the same
+parallax depth. Tucked the statue into the ridge and shaped brush mounds
+around both later trunks. Checked the opening, ladder landing, upper
+shelf, and exit in Chromium.
+
+### 2026-12-12 — Camera follows the final landing
+
+Reserved more horizontal travel for the final crossing and removed
+integer scroll rounding there so the remaining camera movement can
+settle naturally. Removed the shadow rise below the exit. In Chromium,
+used keyboard input from the last launch platform through landing and
+the room 0-2 transition. The full doorway stayed in view after landing.
+
+### 2026-12-12 — Ravine shade corners and exit framing
+
+Restored the left stone-to-shadow overlap and kept the far side of the
+ravine clear of black in the first-gap view. Added camera lead over the
+final crossing and reserved horizontal travel for the exit approach.
+
+### 2026-12-12 — First ravine cliff silhouette
+
+Used the player sketch to extend the lower ledge's right edge into a
+shaped stone cliff below the camera. Lowered the foreground shade around
+the ravine so the cliff silhouette and recovery shelf read against the
+background. The ledge and shelf retain their existing collision shapes.
+
 ### 2026-12-12 — Room 0-1 browser test time budget
 
 PR #63's hosted browser job passed nine tests. The full room 0-1 route

@@ -93,6 +93,31 @@ test('responds to movement input', async ({ page }) => {
   await page.keyboard.up('KeyR');
 });
 
+test('keeps the full tutorial canvas visible when the window narrows', async ({
+  page,
+}) => {
+  await page.goto('/?level=tutorial-lab');
+  const canvas = page.locator('#game canvas');
+  await expect(canvas).toBeVisible();
+  await expect
+    .poll(async () => (await canvas.boundingBox())?.width)
+    .toBeGreaterThan(900);
+
+  await page.setViewportSize({ width: 564, height: 720 });
+  await expect
+    .poll(() =>
+      canvas.evaluate((element) => {
+        const { left, right, width } = element.getBoundingClientRect();
+        return (
+          left >= -1 &&
+          right <= window.innerWidth + 1 &&
+          width >= window.innerWidth - 1
+        );
+      }),
+    )
+    .toBe(true);
+});
+
 function findRosterMember(
   probe: TestProbe,
   id: string,

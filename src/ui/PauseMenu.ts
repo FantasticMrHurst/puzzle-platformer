@@ -109,6 +109,7 @@ export class PauseMenu {
   }
 
   private readonly key = (event: KeyboardEvent): void => {
+    if (!this.dialog.open && this.scene.sys.isPaused()) return;
     if (!this.dialog.open && event.key !== 'Escape') return;
     event.stopImmediatePropagation();
     if (event.key === 'Tab') return;
@@ -150,6 +151,7 @@ export class PauseMenu {
     const previous = this.previous;
     this.previous = held;
     const pressed = (key: string) => held.has(key) && !previous.has(key);
+    if (!this.dialog.open && this.scene.sys.isPaused()) return;
     if (pressed('pause')) return this.toggle();
     if (!this.dialog.open) return;
     this.refresh();

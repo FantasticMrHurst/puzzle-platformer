@@ -81,7 +81,7 @@ Keep speech bubbles attached to the speaker as they move. Use a white
 fill, black outline and black text. Keep the line, its trigger and its
 duration independently adjustable. For wording edits, preserve the other
 two and check readability in motion. In 0-1 the Pilot says “I should take
-this” at the top of the ladder. Both opening-room lines last four seconds.
+this” at the top of the ladder. That line lasts four seconds. The crash dialogue uses the [Pilot portrait](TUTORIAL_LAB.md#room-0-1-blockout) and waits for Continue. Consume Space through release to prevent a jump.
 
 ## Movement and collision
 
@@ -478,6 +478,10 @@ them. See [Tutorial Lab](./TUTORIAL_LAB.md) for the authored geometry and
 current open playtest questions.
 
 ## Learning log
+
+- **Art direction, 2026-12-13.** At the [first exit](TUTORIAL_LAB.md#room-0-1-blockout), maintain side view, scale, opacity and foot contact. Let foreground rock hide the trailing cape before the pan.
+
+- **Design review, 2026-12-13.** The [mountain exit](TUTORIAL_LAB.md#room-0-1-blockout) initially extended over the final gap. Check the visible silhouette against the landing even when the art has no collision.
 
 - **Design review, 2026-12-12.** Check decorative supports against the [0-1 passage](TUTORIAL_LAB.md#room-0-1-blockout). A bracket below the slide face visually narrowed the 80 px opening. Recessing it preserves the visible clearance.
 
