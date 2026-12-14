@@ -13,6 +13,8 @@ import type { MovementConfig } from '../movement/MovementConfig';
 import { ArcadeBodyAdapter } from '../physics/ArcadeBodyAdapter';
 import { CHARACTER_ART } from '../rendering/CharacterArt';
 import type { RopeCastPose } from '../rendering/CharacterArt';
+import { HammerAction } from './HammerAction';
+import type { Strike } from '../rendering/HammerClip';
 import { CharacterPosePlayer } from '../rendering/CharacterPosePlayer';
 import {
   interpolatePosition,
@@ -47,6 +49,7 @@ export class PlayerCharacter {
   private lastResult: MovementResult;
   private previousPosition: Position;
   private currentPosition: Position;
+  private readonly hammer = new HammerAction();
   private braced = false;
   private climbing = false;
   private shockSecondsRemaining = 0;
@@ -181,16 +184,28 @@ export class PlayerCharacter {
     moveX: number,
   ): void {
     this.currentPosition = this.bodyAdapter.readPosition();
+    const contacts = this.bodyAdapter.readContacts();
+    const travelX = this.currentPosition.x - this.previousPosition.x;
+    const hammerPose = this.hammer.advance(
+      deltaSeconds,
+      contacts.grounded,
+      (moveX !== 0 && Math.abs(travelX) > 0.01) ||
+        this.lastResult.jumped ||
+        gripDirection !== 0 ||
+        this.braced ||
+        this.climbing,
+    );
     this.posePreview?.update(
       deltaSeconds,
-      this.bodyAdapter.readContacts(),
+      contacts,
       this.bodyAdapter.readVelocity(),
       this.lastResult,
       {
         braced: this.braced,
         gripDirection,
         moveX,
-        travelX: this.currentPosition.x - this.previousPosition.x,
+        travelX,
+        hammerPose,
         climbTravelY: this.climbing
           ? this.currentPosition.y - this.previousPosition.y
           : undefined,
@@ -213,9 +228,13 @@ export class PlayerCharacter {
       x: position.x,
       y: position.y + this.definition.height / 2,
     });
+    const clearance =
+      this.posePreview instanceof CharacterPosePlayer
+        ? this.posePreview.markerClearance
+        : 0;
     this.labelObject.setPosition(
       position.x,
-      position.y - this.definition.height / 2 - 8,
+      position.y - this.definition.height / 2 - 8 - clearance,
     );
   }
 
@@ -285,6 +304,46 @@ export class PlayerCharacter {
 
   public hasAbility(ability: CharacterAbility): boolean {
     return this.definition.abilities.includes(ability);
+  }
+
+  public swingHammer(target?: {
+    kind: Strike;
+    x: number;
+    onContact: () => void;
+  }): void {
+    if (
+      this.definition.archetype !== 'brute' ||
+      this.climbing ||
+      this.braced ||
+      !this.getContacts().grounded
+    )
+      return;
+    if (target) {
+      this.hammer.start({
+        kind: target.kind,
+        direction: target.x < this.physicsObject.x ? -1 : 1,
+        onContact: target.onContact,
+      });
+      return;
+    }
+    // Arcade drops side contacts when standing still. Sample at hammer height
+    // so a low stair or the floor under Brute doesn't select a wall swing.
+    const { x, y } = this.physicsObject;
+    const walls = this.physicsObject.scene.physics.overlapRect(
+      x - 64,
+      y - 5,
+      128,
+      2,
+      false,
+      true,
+    );
+    const wall = walls.find(
+      (body) => body.enable && (body.right <= x || body.left >= x),
+    );
+    this.hammer.start({
+      kind: wall ? 'wall' : 'floor',
+      direction: wall ? (wall.right <= x ? -1 : 1) : this.facingDirection,
+    });
   }
 
   public getFacingDirection(): -1 | 1 {
@@ -376,6 +435,7 @@ export class PlayerCharacter {
   }
 
   public reset(x: number, y: number): void {
+    this.hammer.reset();
     this.posePreview?.reset();
     this.facingDirection = 1;
     this.braced = false;

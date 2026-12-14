@@ -47,6 +47,15 @@ export class Gate {
     this.setState('closed');
   }
 
+  public hideBlockout(): void {
+    this.physicsObject.setVisible(false);
+    this.label.setVisible(false);
+  }
+
+  public isOpen(): boolean {
+    return !this.body.enable;
+  }
+
   public update(
     signalActive: boolean,
     characters: readonly Pick<PlayerCharacter, 'physicsObject'>[],

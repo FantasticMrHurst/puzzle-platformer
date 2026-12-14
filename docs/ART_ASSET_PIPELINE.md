@@ -85,6 +85,14 @@ head and torso hold steady while hands and feet alternate. The browser
 check covered all four poses, pauses, descent, and top dismounts for each
 character. The player playtest confirmed the look and pacing.
 
+### Brute V2 playback
+
+The runtime movement atlas uses the 44-cell sheet from Brute-Movement. Its 96 × 112 cells use a (48, 96) foot origin. The shared ladder sheet supplies the four rear frames. Brute starts moving upward on jump input while the first 40 ms show takeoff. New movement cancels the cosmetic recovery after stopping or landing. Grip and brace timing follow the existing gameplay.
+
+[Hammer playback](../src/rendering/BruteHammer.ts) uses the separate 160 × 144 sheet with a (72, 136) origin, mirrored horizontally for left swings. Restore the movement origin when switching textures. The [clip timeline](../src/rendering/HammerClip.ts) reads the authored durations. Floor contact is at 364 ms and wall contact at 219 ms. The animation includes its own lift. Keep the collision body grounded during the windup. One additional tap can queue another swing.
+
+[HammerAction](../src/entities/HammerAction.ts) advances in fixed simulation steps. Select a target on press, then check grounding and reach again on the first contact step. That step drives the break, impact effects, contact pose and any counterweight release together. At 60 Hz the first sample is about 367 ms for a floor and 233 ms for a wall. Play audio from the beginning. Movement, jumping, climbing, gripping and reset can cancel a pending hit. Falling through the newly opened hatch preserves the recovery poses.
+
 ### Moving objects
 
 Keep the hands aligned with the grip point as the character takes weight.

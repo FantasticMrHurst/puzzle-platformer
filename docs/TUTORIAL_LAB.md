@@ -13,6 +13,14 @@ character 64 px below center in normal movement and looks down during fast
 falls. The two horizontal pans ease into the destination framing, and the
 camera follows the crew through the drop from 0-2.1 into the basement.
 
+## Brute V2 hammer
+
+In 0-2, select Brute with 2 or a bumper. Tap F or Square while grounded in open space for a floor strike or beside a wall for a sideways strike. Hold the same control next to the weight to grip it. The hatch, pulley barrel and concealed wall break on [hammer contact](ART_ASSET_PIPELINE.md#brute-v2-playback). Stay in place through the windup. Brute finishes the swing while falling through the opened hatch. Staged Chromium tests covered the hatch fall, block grip, rope climb and pulley release. Review the swing timing with a physical pad.
+
+## Ambient particles
+
+The [shared particle layer](../src/rendering/AmbientMotes.ts) follows the Brute V2 hammer study. For each 320 × 180 reference view, about 42 specks drift two pixels right and nine up per second. A repeating transparent texture moves in whole pixel steps behind the action. The world-space layer is shared across cameras and pauses with gameplay. Forests use pollen gold and green, the city uses the original amber and cyan, and the corridor, basement and mechanical labs use blue and violet. Check the brighter forest sky and dark pit separately when adjusting contrast.
+
 ## Controls across the tutorial
 
 | Action | Keyboard | PlayStation | Xbox |
@@ -137,8 +145,16 @@ follow resumes.
 
 ## Room 0-2 blockout
 
+Variant D is live in the tutorial. In development open `/?level=tutorial-lab&startRoom=0-2` to review it directly. Production still begins with Pilot in 0-1.
+
+The [city renderer](../src/rendering/TutorialCity.ts) reads the [ordered placements](../src/assets/tutorial/city/placement.json) at native resolution. Both cameras share the freight clock. The city and columns scroll independently per camera at 0.22 and 0.46 on both axes. The pit shading, workshops and terrain stay fixed in world space. The canister is part of the weight image. The flush plate draws at y=1120 and its 12 px trigger starts at 1108. Its check, wire, lights and header follow the signal while the gate follows actual passability. The arch keeps both arrivals lit during the outgoing pan.
+
+**Integration checks, 2026-12-13.** Preserved all 23 terrain bodies and five device footprints. Staged Chromium checks covered Brute smashing the hatch, pushing the weight, the occupied gate delay, spike recovery, Pilot deploying the rope, Brute climbing out, reset, split views with simulated pads and the corridor handoff. Still play through both wall-jump shafts continuously and check signal readability with physical controllers.
+
+Michael’s 0-2 brief is an inhabited underground city of Brute’s people. Their builders craft natural obsidian into intricate structures and objects, combining simple machines with advanced old technology alongside workshops and bodies of water. Three drafts with Brute explore a canal neighborhood, an obsidian workshop and waterfall terraces. Variant D combines these studies. The name remains open.
+
 Room 0-2 starts at the same y=640 height as the 0-1 exit. It is an enclosed
-grid blockout with a visible roof and side walls. Pilot starts at the room
+city with a visible roof and side walls. Pilot starts at the room
 entrance and Brute stands just ahead of him, with a clear approach to the
 cracked floor. Switch with `1`/`2` or `Q`/`E`.
 

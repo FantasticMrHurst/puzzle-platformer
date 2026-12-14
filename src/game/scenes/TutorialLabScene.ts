@@ -1,4 +1,6 @@
+import { TutorialCity } from '../../rendering/TutorialCity';
 import Phaser from 'phaser';
+import { addAmbientMotes } from '../../rendering/AmbientMotes';
 
 import forestFarUrl from '../../assets/tutorial/forest-far.png';
 import forestMidgroundUrl from '../../assets/tutorial/forest-midground.png';
@@ -170,6 +172,7 @@ export class TutorialLabScene extends Phaser.Scene {
   private room02BreakableFloor!: BreakableBarrier;
   private room02PressurePlate!: PressurePlate;
   private room02Weight!: PushableBlock;
+  private city!: TutorialCity;
   private room02Gate!: Gate;
   private room01Geometry = TUTORIAL_ROOM_01_TERRAIN;
   private pendingIntent: PlayerIntent = { ...NEUTRAL_PLAYER_INTENT };
@@ -197,6 +200,7 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    TutorialCity.preload(this);
     for (const [key, url] of [
       [FOREST_FAR_TEXTURE, forestFarUrl],
       [FOREST_MID_TEXTURE, forestMidgroundUrl],
@@ -253,6 +257,19 @@ export class TutorialLabScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#0b1020');
     this.staticGeometry = this.physics.add.staticGroup();
     this.createBackdrop();
+    addAmbientMotes(
+      this,
+      'forest',
+      { x: 0, y: 0, width: TUTORIAL_ROOM_WIDTH, height: TUTORIAL_ROOM_HEIGHT },
+      -0.6,
+    );
+    const corridor = TUTORIAL_ROOMS[2];
+    addAmbientMotes(this, 'machinery', {
+      x: corridor.x,
+      y: 0,
+      width: corridor.width,
+      height: TUTORIAL_ROOM_HEIGHT,
+    });
     this.createRooms();
     this.createOpeningArt();
 
@@ -311,6 +328,18 @@ export class TutorialLabScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       this.speechBubble.destroy(),
     );
+    if (
+      import.meta.env.MODE !== 'production' &&
+      new URLSearchParams(location.search).get('startRoom') === '0-2'
+    ) {
+      this.roomIndex = 1;
+      this.room01RopeLadder.reset();
+      this.prepareRoom02Crew(TUTORIAL_ROOMS[1].x, pilotDefinition);
+      this.ropeLadder = this.room02RopeLadder;
+      this.setCameraToRoom(1);
+      this.updateHud();
+      return;
+    }
     this.setCameraToRoom(0);
     this.events.once(Phaser.Scenes.Events.CREATE, () => showPilotIntro(this));
   }
@@ -421,6 +450,21 @@ export class TutorialLabScene extends Phaser.Scene {
     const debugState = activeCharacter.getDebugState();
     const room = TUTORIAL_ROOMS[this.roomIndex]!;
     this.exitArrivedCount = this.getExitArrivedCount();
+    if (this.roomIndex === 1 || this.transitioning) {
+      this.city.update(delta, {
+        broken: this.room02BreakableFloor.isBroken(),
+        pressed: this.room02PressurePlate.isPressed(),
+        open: this.room02Gate.isOpen(),
+        // The crew is moved to the corridor as soon as the pan begins.
+        arrivals:
+          this.roomIndex !== 1
+            ? 0
+            : this.transitioning
+              ? 2
+              : this.exitArrivedCount,
+        weight: this.room02Weight.physicsObject,
+      });
+    }
     if (
       !this.transitioning &&
       this.exitArrivedCount > 0 &&
@@ -468,10 +512,7 @@ export class TutorialLabScene extends Phaser.Scene {
         cameraScrollY: this.cameras.main.scrollY,
         ladderDeployed: this.ropeLadder.isDeployed(),
         bruteCollected: this.roster.getMembers().length > 1,
-        doorOpen:
-          this.room02Gate.physicsObject.body instanceof
-            Phaser.Physics.Arcade.StaticBody &&
-          !this.room02Gate.physicsObject.body.enable,
+        doorOpen: this.room02Gate.isOpen(),
         weightOnPlate: this.room02PressurePlate.isPressed(),
         cameraBounds: {
           x: this.cameras.main.getBounds().x,
@@ -615,24 +656,6 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private createRoom02Mechanics(): void {
     const roomX = TUTORIAL_ROOMS[1]!.x;
-    const spikes = this.add.graphics().setDepth(1);
-    spikes.fillStyle(0xe11d48, 1);
-    spikes.lineStyle(2, 0x7f1d1d, 1);
-    const spikeLeft = roomX + TUTORIAL_ROOM_02_SPIKE_HAZARD.x;
-    const spikeRight = spikeLeft + TUTORIAL_ROOM_02_SPIKE_HAZARD.width;
-    const spikeTop = TUTORIAL_ROOM_02_SPIKE_HAZARD.y;
-    const spikeBottom = spikeTop + TUTORIAL_ROOM_02_SPIKE_HAZARD.height;
-    for (let x = spikeLeft; x < spikeRight; x += 16) {
-      spikes.fillTriangle(x, spikeBottom, x + 8, spikeTop, x + 16, spikeBottom);
-      spikes.strokeTriangle(
-        x,
-        spikeBottom,
-        x + 8,
-        spikeTop,
-        x + 16,
-        spikeBottom,
-      );
-    }
     this.room02BreakableFloor = new BreakableBarrier(this, {
       x: roomX + TUTORIAL_ROOM_02_BREAKABLE_FLOOR.x,
       y: TUTORIAL_ROOM_02_BREAKABLE_FLOOR.y,
@@ -656,6 +679,10 @@ export class TutorialLabScene extends Phaser.Scene {
       this.room02Weight.physicsObject,
       this.staticGeometry,
     );
+    this.room02BreakableFloor.hideBlockout();
+    this.room02PressurePlate.hideBlockout();
+    this.room02Weight.hideBlockout();
+    this.room02Gate.hideBlockout();
     this.room02Gate.update(false, []);
   }
 
@@ -834,6 +861,16 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private createRooms(): void {
     for (const [index, room] of TUTORIAL_ROOMS.entries()) {
+      if (index === 1) {
+        this.city = new TutorialCity(this);
+        for (const geometry of TUTORIAL_ROOM_02_TERRAIN) {
+          this.createStaticGeometry(
+            { ...geometry, x: room.x + geometry.x },
+            false,
+          );
+        }
+        continue;
+      }
       this.add
         .text(room.x + 76, ROOM_TOP + 54, `ROOM ${room.id}`, {
           color: '#e2e8f0',
@@ -892,10 +929,6 @@ export class TutorialLabScene extends Phaser.Scene {
           }
         }
         this.createExitPassageArt();
-      } else if (index === 1) {
-        for (const geometry of TUTORIAL_ROOM_02_TERRAIN) {
-          this.createStaticGeometry({ ...geometry, x: room.x + geometry.x });
-        }
       } else if (index === 2) {
         for (const geometry of TUTORIAL_ROOM_021_TERRAIN) {
           const rectangle = this.createStaticGeometry({
@@ -928,12 +961,7 @@ export class TutorialLabScene extends Phaser.Scene {
         );
       }
 
-      const exit =
-        index === 0
-          ? TUTORIAL_ROOM_01_EXIT
-          : index === 1
-            ? TUTORIAL_ROOM_02_EXIT
-            : TUTORIAL_ROOM_021_EXIT;
+      const exit = index === 0 ? TUTORIAL_ROOM_01_EXIT : TUTORIAL_ROOM_021_EXIT;
       const exitX = room.x + exit.x;
       if (index !== 0) {
         this.add
@@ -1188,8 +1216,17 @@ export class TutorialLabScene extends Phaser.Scene {
     const active = this.roster.getActive();
     const partner = this.coop.partner;
     const useAbility = (actor: PlayerCharacter) => {
-      if (this.roomIndex === 1 && this.room02BreakableFloor.tryBreak(actor)) {
-        this.statusHud.setText('FLOOR SMASHED · THE PIT IS OPEN');
+      if (this.roomIndex === 1 && this.room02BreakableFloor.canBreak(actor)) {
+        actor.swingHammer({
+          kind: 'floor',
+          x: this.room02BreakableFloor.physicsObject.x,
+          onContact: () => {
+            if (this.room02BreakableFloor.tryBreak(actor))
+              this.statusHud.setText('FLOOR SMASHED · THE PIT IS OPEN');
+          },
+        });
+      } else if (actor === this.brute) {
+        if (!this.room02Weight.canStartGrip(true, actor)) actor.swingHammer();
       } else {
         this.ropeLadder.tryUse(actor);
       }
@@ -1447,6 +1484,7 @@ export class TutorialLabScene extends Phaser.Scene {
       duration: TUTORIAL_CAMERA_PAN_MS,
       ease: 'Sine.easeInOut',
       onUpdate: (tween) => {
+        this.city.clipBackdrop(camera.scrollX);
         if (nextRoomIndex === 1) {
           this.forestBackdrop.forEach((layer) =>
             layer.setAlpha(1 - tween.progress),
@@ -1478,6 +1516,7 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private setCameraToRoom(roomIndex: number): void {
     const room = TUTORIAL_ROOMS[roomIndex]!;
+    this.city.clipBackdrop(room.x);
     this.forestBackdrop.forEach((layer) =>
       layer.setVisible(roomIndex === 0).setAlpha(1),
     );

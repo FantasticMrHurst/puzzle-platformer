@@ -125,7 +125,12 @@ export class BreakableBarrier {
     ]);
   }
 
-  public tryBreak(character: PlayerCharacter): boolean {
+  public hideBlockout(): void {
+    this.physicsObject.setAlpha(0);
+    this.markings.setAlpha(0);
+  }
+
+  public canBreak(character: PlayerCharacter): boolean {
     if (
       this.isBroken() ||
       !character.hasAbility('break-barrier') ||
@@ -146,10 +151,11 @@ export class BreakableBarrier {
       barrier.top - actor.bottom,
       actor.top - barrier.bottom,
     );
-    if (gapX > this.breakReach || gapY > this.breakReach) {
-      return false;
-    }
+    return gapX <= this.breakReach && gapY <= this.breakReach;
+  }
 
+  public tryBreak(character: PlayerCharacter): boolean {
+    if (!this.canBreak(character)) return false;
     this.setBroken(true);
     return true;
   }

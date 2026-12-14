@@ -1,4 +1,6 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
+import { BruteHammer } from './BruteHammer';
+import type { HammerPose } from '../entities/HammerAction';
 
 import type {
   MovementContacts,
@@ -18,19 +20,23 @@ import {
   LadderClimbAnimation,
 } from './LadderClimbAnimation';
 
+const TAKEOFF_SECONDS = 0.04;
 const LANDING_SECONDS = 0.1;
 const IDLE_SPEED_PX_PER_SECOND = 12;
 const APEX_SPEED_PX_PER_SECOND = 100;
 const FALL_SPEED_PX_PER_SECOND = 390;
 
 interface PoseAction {
+  readonly hammerPose?: HammerPose;
   readonly braced: boolean;
   readonly gripDirection: -1 | 0 | 1;
   readonly travelX: number;
+  readonly moveX: number;
   readonly climbTravelY?: number;
 }
 
 export class CharacterPosePlayer {
+  private readonly hammer?: BruteHammer;
   private readonly sprite: Phaser.GameObjects.Image;
   private readonly ropeGear?: Phaser.GameObjects.Graphics;
   private readonly ladder: LadderClimbAnimation;
@@ -40,6 +46,7 @@ export class CharacterPosePlayer {
   private airSeconds = 0;
   private liftoffSeconds = 0;
   private landingSeconds = 0;
+  private recovery?: { durations: readonly number[]; elapsedMs: number };
   private wallSide = 0;
   private wallSeconds = 0;
   private clip?: readonly string[];
@@ -83,6 +90,12 @@ export class CharacterPosePlayer {
     private readonly bodyHeight: number,
   ) {
     this.tuning = art.tuning;
+    if (art.climb === 'brute') {
+      this.hammer = new BruteHammer(scene);
+      scene.textures
+        .get(art.textureKey)
+        .setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
     this.ladder = new LadderClimbAnimation(art.climb);
     this.sprite = scene.add
       .image(x, y, art.textureKey, art.idle[0])
@@ -91,13 +104,39 @@ export class CharacterPosePlayer {
     this.applyScale();
   }
 
+  public get markerClearance(): number {
+    if (!this.hammer) return 0;
+    return this.hammer.active ? 60 : 14;
+  }
+
   public update(
     seconds: number,
     contacts: MovementContacts,
     velocity: MovementVelocity,
     movement: MovementResult,
-    { braced, gripDirection, travelX, climbTravelY }: PoseAction,
+    {
+      braced,
+      gripDirection,
+      travelX,
+      climbTravelY,
+      moveX,
+      hammerPose,
+    }: PoseAction,
   ): void {
+    const freeOnGround =
+      contacts.grounded &&
+      !braced &&
+      !gripDirection &&
+      climbTravelY === undefined;
+    if (!freeOnGround || moveX) this.recovery = undefined;
+    this.hammer?.advance(this.sprite, seconds, hammerPose);
+    if (hammerPose) {
+      this.facingRight = hammerPose.direction > 0;
+      this.recovery = undefined;
+      this.landingSeconds = 0;
+      this.clip = undefined;
+      return;
+    }
     const climbFrame = this.ladder.update(climbTravelY);
     if (climbFrame !== undefined) {
       this.clip = undefined;
@@ -107,7 +146,9 @@ export class CharacterPosePlayer {
       this.previousSpeed = 0;
       this.forceFallPose = false;
       if (this.sprite.texture.key !== LADDER_CLIMB_TEXTURE) {
-        this.sprite.setTexture(LADDER_CLIMB_TEXTURE, climbFrame);
+        this.sprite
+          .setTexture(LADDER_CLIMB_TEXTURE, climbFrame)
+          .setOrigin(...this.art.origin);
         this.applyScale();
       } else if (Number(this.sprite.frame.name) !== climbFrame) {
         this.sprite.setFrame(climbFrame);
@@ -132,6 +173,23 @@ export class CharacterPosePlayer {
 
     const speed = Math.abs(velocity.x);
     const braking = speed < this.previousSpeed - 1;
+    if (this.art.recovery && freeOnGround && !moveX) {
+      if (this.airSeconds >= LANDING_SECONDS) {
+        this.recovery = {
+          durations: this.art.recovery.landingMs,
+          elapsedMs: -LANDING_SECONDS * 1000,
+        };
+      } else if (
+        braking &&
+        this.previousSpeed > IDLE_SPEED_PX_PER_SECOND &&
+        speed <= IDLE_SPEED_PX_PER_SECOND
+      ) {
+        this.recovery = {
+          durations: this.art.recovery.brakingMs,
+          elapsedMs: 0,
+        };
+      }
+    }
     this.previousSpeed = speed;
     if (gripDirection !== 0 && !braced) {
       this.facingRight = gripDirection > 0;
@@ -150,7 +208,8 @@ export class CharacterPosePlayer {
       this.airSeconds += seconds;
       this.landingSeconds = 0;
       this.liftoffSeconds = movement.jumped
-        ? this.art.jump.liftoffSeconds
+        ? this.art.jump.liftoffSeconds +
+          (this.art.recovery ? TAKEOFF_SECONDS : 0)
         : Math.max(0, this.liftoffSeconds - seconds);
     }
 
@@ -191,6 +250,22 @@ export class CharacterPosePlayer {
       this.wallSeconds = 0;
     }
 
+    if (this.recovery && this.art.recovery) {
+      let age = this.recovery.elapsedMs;
+      this.recovery.elapsedMs += seconds * 1000;
+      if (age < -1e-6) {
+        this.stop(this.art.land);
+        return;
+      }
+      for (const [index, duration] of this.recovery.durations.entries()) {
+        if (age < duration) {
+          this.stop(this.art.recovery.frames[index]!);
+          return;
+        }
+        age -= duration;
+      }
+      this.recovery = undefined;
+    }
     if (braced && brace !== undefined) {
       this.play(brace.frames, seconds / brace.secondsPerFrame, true);
     } else if (gripDirection !== 0 && grip !== undefined) {
@@ -264,6 +339,8 @@ export class CharacterPosePlayer {
   }
 
   public reset(): void {
+    this.hammer?.reset();
+    this.recovery = undefined;
     this.ladder.update(undefined);
     this.forceFallPose = false;
     this.setRopeEquipment(true);
@@ -279,7 +356,11 @@ export class CharacterPosePlayer {
 
   private getAirFrame(verticalSpeed: number): string {
     const { jump } = this.art;
-    if (this.liftoffSeconds > 0 && verticalSpeed < 0) return jump.liftoff;
+    if (this.liftoffSeconds > 0 && verticalSpeed < 0) {
+      if (this.art.recovery && this.airSeconds <= TAKEOFF_SECONDS)
+        return this.art.recovery.takeoff;
+      return jump.liftoff;
+    }
     if (verticalSpeed < -APEX_SPEED_PX_PER_SECOND) return jump.rise;
     if (verticalSpeed <= APEX_SPEED_PX_PER_SECOND) return jump.apex;
     return verticalSpeed < FALL_SPEED_PX_PER_SECOND ? jump.descend : jump.fall;
@@ -325,7 +406,9 @@ export class CharacterPosePlayer {
 
   private show(frame: string, flipX: boolean): void {
     if (this.sprite.texture.key !== this.art.textureKey) {
-      this.sprite.setTexture(this.art.textureKey, frame).updateDisplayOrigin();
+      this.sprite
+        .setTexture(this.art.textureKey, frame)
+        .setOrigin(...this.art.origin);
       this.applyScale();
     } else if (this.sprite.frame.name !== frame) {
       this.sprite.setFrame(frame, true, false).updateDisplayOrigin();

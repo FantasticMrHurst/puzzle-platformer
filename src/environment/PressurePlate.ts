@@ -44,6 +44,11 @@ export class PressurePlate {
       .setDepth(6);
   }
 
+  public hideBlockout(): void {
+    this.presentation.setVisible(false);
+    this.statusText.setVisible(false);
+  }
+
   public update(
     objects: readonly {
       physicsObject: { getBounds: () => Phaser.Geom.Rectangle };

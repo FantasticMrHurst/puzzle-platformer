@@ -1,0 +1,909 @@
+{
+  "room": "0-2",
+  "layers": [
+    {
+      "file": "depth/city",
+      "x": 0,
+      "y": 0,
+      "scroll": [0.22, 0.22]
+    },
+    {
+      "file": "depth/columns",
+      "x": 0,
+      "y": 0,
+      "scroll": [0.46, 0.46]
+    },
+    {
+      "file": "works/workshop",
+      "x": 26,
+      "y": 337,
+      "opacity": 0.63
+    },
+    {
+      "file": "works/shade",
+      "x": 18,
+      "y": 480
+    },
+    {
+      "file": "works/drive",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "file": "works/cable",
+      "x": 1135,
+      "y": 268,
+      "clipHeight": 118,
+      "motion": "line"
+    },
+    {
+      "file": "works/freight",
+      "x": 1058,
+      "y": 379,
+      "motion": "car",
+      "opacity": 0.86
+    },
+    {
+      "file": "works/wheel",
+      "x": 678,
+      "y": 486,
+      "motion": "turn"
+    },
+    {
+      "file": "works/pulley",
+      "x": 738,
+      "y": 546,
+      "motion": "turn"
+    },
+    {
+      "file": "works/pulley",
+      "x": 738,
+      "y": 240,
+      "motion": "turn"
+    },
+    {
+      "file": "works/pulley",
+      "x": 1082,
+      "y": 240,
+      "motion": "turn"
+    },
+    {
+      "file": "depth/shadow",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 128,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 256,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 384,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 512,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 640,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 768,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 896,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 1024,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 1152,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 1280,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 1408,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 1536,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 1664,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 1792,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 1920,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 2048,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 2176,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 2304,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 2432,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 2560,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 2688,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 2816,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 2944,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 3072,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 3200,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 3328,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 3456,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 3584,
+      "y": 0
+    },
+    {
+      "file": "depth/shadow",
+      "x": 3712,
+      "y": 0
+    },
+    {
+      "file": "details/arch-shadow",
+      "x": 3614,
+      "y": 402
+    },
+    {
+      "file": "details/arch",
+      "x": 3576,
+      "y": 352
+    },
+    {
+      "file": "devices/crew-0",
+      "x": 3576,
+      "y": 352,
+      "control": "crew"
+    },
+    {
+      "file": "depth/west",
+      "x": 0,
+      "y": 672
+    },
+    {
+      "file": "depth/east",
+      "x": 3520,
+      "y": 672
+    },
+    {
+      "file": "depth/sump",
+      "x": 896,
+      "y": 1152
+    },
+    {
+      "file": "depth/ceiling",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "file": "terrain/roof",
+      "x": 0,
+      "y": 64,
+      "collider": "room-02-roof"
+    },
+    {
+      "file": "terrain/shell-left-wall",
+      "x": 0,
+      "y": 96,
+      "collider": "room-02-shell-left-wall"
+    },
+    {
+      "file": "terrain/shell-right-wall",
+      "x": 3808,
+      "y": 96,
+      "collider": "room-02-shell-right-wall"
+    },
+    {
+      "file": "terrain/door-upper-wall",
+      "x": 1792,
+      "y": 96,
+      "collider": "room-02-door-upper-wall"
+    },
+    {
+      "file": "terrain/start-platform",
+      "x": 0,
+      "y": 640,
+      "collider": "room-02-start-platform"
+    },
+    {
+      "file": "terrain/bridge",
+      "x": 1056,
+      "y": 640,
+      "collider": "room-02-bridge"
+    },
+    {
+      "file": "terrain/door-threshold",
+      "x": 1792,
+      "y": 640,
+      "collider": "room-02-door-threshold"
+    },
+    {
+      "file": "terrain/post-door-platforming-deck",
+      "x": 1832,
+      "y": 640,
+      "collider": "room-02-post-door-platforming-deck"
+    },
+    {
+      "file": "terrain/pit-floor",
+      "x": 896,
+      "y": 1120,
+      "collider": "room-02-pit-floor"
+    },
+    {
+      "file": "terrain/pit-left-wall",
+      "x": 896,
+      "y": 672,
+      "collider": "room-02-pit-left-wall"
+    },
+    {
+      "file": "terrain/pit-right-wall",
+      "x": 3488,
+      "y": 672,
+      "collider": "room-02-pit-right-wall"
+    },
+    {
+      "file": "terrain/brute-pit-step-one",
+      "x": 2448,
+      "y": 1088,
+      "collider": "room-02-brute-pit-step-one"
+    },
+    {
+      "file": "terrain/brute-pit-step-two",
+      "x": 2528,
+      "y": 1056,
+      "collider": "room-02-brute-pit-step-two"
+    },
+    {
+      "file": "terrain/brute-pit-step-three",
+      "x": 2608,
+      "y": 1024,
+      "collider": "room-02-brute-pit-step-three"
+    },
+    {
+      "file": "terrain/first-wall-jump-left",
+      "x": 2112,
+      "y": 320,
+      "collider": "room-02-first-wall-jump-left"
+    },
+    {
+      "file": "terrain/first-wall-jump-right",
+      "x": 2336,
+      "y": 320,
+      "collider": "room-02-first-wall-jump-right"
+    },
+    {
+      "file": "terrain/first-shaft-landing",
+      "x": 2368,
+      "y": 320,
+      "collider": "room-02-first-shaft-landing"
+    },
+    {
+      "file": "terrain/lower-rest-platform",
+      "x": 2560,
+      "y": 512,
+      "collider": "room-02-lower-rest-platform"
+    },
+    {
+      "file": "terrain/second-wall-jump-left",
+      "x": 2752,
+      "y": 320,
+      "collider": "room-02-second-wall-jump-left"
+    },
+    {
+      "file": "terrain/second-wall-jump-right",
+      "x": 2976,
+      "y": 320,
+      "collider": "room-02-second-wall-jump-right"
+    },
+    {
+      "file": "terrain/second-shaft-landing",
+      "x": 3008,
+      "y": 320,
+      "collider": "room-02-second-shaft-landing"
+    },
+    {
+      "file": "terrain/spike-jump-platform",
+      "x": 3232,
+      "y": 448,
+      "collider": "room-02-spike-jump-platform"
+    },
+    {
+      "file": "terrain/exit-platform",
+      "x": 3488,
+      "y": 640,
+      "collider": "room-02-exit-platform"
+    },
+    {
+      "file": "details/suspension",
+      "x": 2608,
+      "y": 542
+    },
+    {
+      "file": "details/floater-light",
+      "x": 2576,
+      "y": 534
+    },
+    {
+      "file": "details/suspension",
+      "x": 3248,
+      "y": 478
+    },
+    {
+      "file": "details/floater-light",
+      "x": 3216,
+      "y": 470
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 96,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 128,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 160,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 192,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 224,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 256,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 288,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 320,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 352,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1556,
+      "y": 384,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/lamp",
+      "x": 1550,
+      "y": 416
+    },
+    {
+      "file": "details/light-warm",
+      "x": 1480,
+      "y": 358
+    },
+    {
+      "file": "details/chain",
+      "x": 1976,
+      "y": 672,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1976,
+      "y": 704,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1976,
+      "y": 736,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1976,
+      "y": 768,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1976,
+      "y": 800,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1976,
+      "y": 832,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1976,
+      "y": 864,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 1976,
+      "y": 896,
+      "clipHeight": 10
+    },
+    {
+      "file": "details/lamp",
+      "x": 1970,
+      "y": 906
+    },
+    {
+      "file": "details/light-warm",
+      "x": 1900,
+      "y": 848
+    },
+    {
+      "file": "details/chain",
+      "x": 2396,
+      "y": 672,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2396,
+      "y": 704,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2396,
+      "y": 736,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2396,
+      "y": 768,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2396,
+      "y": 800,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2396,
+      "y": 832,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2396,
+      "y": 864,
+      "clipHeight": 16
+    },
+    {
+      "file": "details/lamp",
+      "x": 2390,
+      "y": 880
+    },
+    {
+      "file": "details/light-warm",
+      "x": 2320,
+      "y": 822
+    },
+    {
+      "file": "details/chain",
+      "x": 2886,
+      "y": 672,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2886,
+      "y": 704,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2886,
+      "y": 736,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2886,
+      "y": 768,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2886,
+      "y": 800,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2886,
+      "y": 832,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 2886,
+      "y": 864,
+      "clipHeight": 31
+    },
+    {
+      "file": "details/lamp",
+      "x": 2880,
+      "y": 895
+    },
+    {
+      "file": "details/light-warm",
+      "x": 2810,
+      "y": 837
+    },
+    {
+      "file": "details/chain",
+      "x": 3336,
+      "y": 672,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3336,
+      "y": 704,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3336,
+      "y": 736,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3336,
+      "y": 768,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3336,
+      "y": 800,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3336,
+      "y": 832,
+      "clipHeight": 31
+    },
+    {
+      "file": "details/lamp",
+      "x": 3330,
+      "y": 863
+    },
+    {
+      "file": "details/light-warm",
+      "x": 3260,
+      "y": 805
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 96,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 128,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 160,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 192,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 224,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 256,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 288,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 320,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 352,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 384,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3526,
+      "y": 416,
+      "clipHeight": 9
+    },
+    {
+      "file": "details/lamp",
+      "x": 3520,
+      "y": 425
+    },
+    {
+      "file": "details/light-warm",
+      "x": 3450,
+      "y": 367
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 96,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 128,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 160,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 192,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 224,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 256,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 288,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 320,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 352,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 384,
+      "clipHeight": 32
+    },
+    {
+      "file": "details/chain",
+      "x": 3788,
+      "y": 416,
+      "clipHeight": 9
+    },
+    {
+      "file": "details/lamp",
+      "x": 3782,
+      "y": 425
+    },
+    {
+      "file": "details/light-warm",
+      "x": 3712,
+      "y": 367
+    },
+    {
+      "file": "devices/hatch-intact",
+      "x": 960,
+      "y": 640,
+      "control": "hatch"
+    },
+    {
+      "file": "devices/spikes",
+      "x": 3200,
+      "y": 608
+    },
+    {
+      "file": "devices/gate-frame",
+      "x": 1780,
+      "y": 544
+    },
+    {
+      "file": "devices/gate-closed",
+      "x": 1792,
+      "y": 544,
+      "control": "gate"
+    },
+    {
+      "file": "devices/link-off",
+      "x": 1652,
+      "y": 672,
+      "control": "plate"
+    },
+    {
+      "file": "devices/seal-off",
+      "x": 1648,
+      "y": 973,
+      "control": "plate"
+    },
+    {
+      "file": "devices/header-off",
+      "x": 1772,
+      "y": 512,
+      "control": "plate"
+    },
+    {
+      "file": "devices/plate-off",
+      "x": 1600,
+      "y": 1120,
+      "control": "plate"
+    },
+    {
+      "file": "devices/block",
+      "x": 1280,
+      "y": 1040,
+      "control": "weight"
+    },
+    {
+      "file": "details/light-cool",
+      "x": 1584,
+      "y": 909,
+      "control": "lit"
+    },
+    {
+      "file": "details/light-cool",
+      "x": 1732,
+      "y": 448,
+      "control": "lit"
+    }
+  ]
+}

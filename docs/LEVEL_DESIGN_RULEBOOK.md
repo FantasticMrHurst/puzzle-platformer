@@ -14,6 +14,8 @@ fit, and propose a harder or more interesting option when it serves the level.
 
 ## Start-of-work review
 
+Discuss the direction with Michael before choosing names, themes, or visual motifs or beginning production. Wait for agreement unless he has clearly delegated the decision. See [working agreements](../AGENTS.md#working-agreements).
+
 Every work session starts with this rulebook and the newest
 [session handoff](./SESSION_HANDOFF.md), including art, code, tests, and
 documentation work. After opening or syncing the branch, read both and
@@ -495,12 +497,40 @@ current open playtest questions.
 
 ## Learning log
 
+- **HUB arrival test, 2026-12-13.** Chromium returned 229.99999999999997 for a spawn at y=230. In [the HUB checks](../tests/e2e/hub.spec.ts), compare simulated coordinates to six decimal places while keeping roster identity and platform bounds strict.
+
 - **Observation, 2026-12-13 — hub spacing.** Test both directions when
   raising an arrival above an occupied shop. In the [hub](TUTORIAL_LAB.md#hub-after-0-3),
   raising the entry by 122 px cleared the green bay. An offset step
   restored a return path for all three characters. Tinkerer has the
   shortest vertical jump here. Check horizontal run-up separately for
   Brute. Preserve the single ladder-dependent ledge at 1-0.
+
+- **Break timing, 2026-12-13.** Michael wants the full swing before terrain breaks. Use the [authored contact frame](ART_ASSET_PIPELINE.md#brute-v2-playback) for the gameplay change and feedback together. Chromium confirmed a pause during the windup keeps the hatch solid and losing support after impact allows recovery to finish.
+
+- **Stationary wall strikes, 2026-12-13.** In the [Brute V2 test](ART_ASSET_PIPELINE.md#brute-v2-playback), a resting character against the 0-2 wall lost side contact and selected the floor swing. A short static-body query at hammer height selected the correct strike on both sides. Keep this visual selection separate from break eligibility.
+
+- **Art feedback, 2026-12-13.** In [Brute V2 movement](ART_ASSET_PIPELINE.md#brute-v2-playback), Michael wants the right hand beside the hammer head, a rocking two-handed carry and a lift through the jump. Check which hand is nearest the stone across poses, including direction changes. Keep the visual lift separate from jump physics.
+
+- **Ambient motion, 2026-12-13.** Michael chose [the hammer study’s floating pixels](TUTORIAL_LAB.md#ambient-particles) with a local palette for each environment. Keep the steady drift separate from impact bursts. Place the particles behind collision surfaces and characters. Chromium checks confirmed the offsets freeze on pause.
+
+- **Animation hypothesis, 2026-12-13.** Michael wants repeat presses to feel rewarding even on solid ground. Compare [Brute’s hammer clips](ART_ASSET_PIPELINE.md#brute-v2-playback) with terrain breaking disabled. Judge anticipation, impact and recovery separately. The preview’s airborne poses already include lift, so adding a second rendered jump would double the height.
+
+- **Art feedback, 2026-12-13.** Michael chose the [Master Craftsman](SESSION_HANDOFF.md#2026-12-13--brute-v2-master-craftsman) over C4. Show the crown flowing continuously into one braid at the nape. Check braid separation from the hammer at sprite scale.
+
+- **Art direction, 2026-12-13.** Michael wants Brute’s blue skin and bulk retained while his clothes reflect the [0-2 workshops](TUTORIAL_LAB.md#room-0-2-blockout). Use handmade clothing, leather and locally refined materials. Check that his silhouette stays distinct from residents at gameplay scale.
+
+- **Gate feedback, 2026-12-13.** In [0-2](TUTORIAL_LAB.md#room-0-2-blockout), Chromium confirmed a character can occupy the doorway after the plate releases. Drive the panel from passability and the circuit lights from the signal. Verify that intermediate state alongside fully open and closed views.
+
+- **Surface review, 2026-12-13.** In the [0-2 art pass](TUTORIAL_LAB.md#room-0-2-blockout), distinct pixel samples still produced a regular cadence of brass studs. Vary accent spacing and inspect full runs. A floor switch can draw inside the floor with a separate sensor above it. Verify the visual offset against the contact edge.
+
+- **Resident variety, 2026-12-13.** Michael flagged similar-looking residents in the [city studies](TUTORIAL_LAB.md#room-0-2-blockout). Vary builds, ages, faces, hair and work poses while keeping shared species traits. Check silhouettes at gameplay scale.
+
+- **Vertical city studies, 2026-12-13.** A hypothesis for [0-2](TUTORIAL_LAB.md#room-0-2-blockout) is that distant waterfalls can draw attention down the route. Test whether they compete with interactive highlights during descent in both camera views before committing to their brightness.
+
+- **Unapproved art study, 2026-12-13.** In the [0-2 pit](TUTORIAL_LAB.md#room-0-2-blockout), the weight covers the plate and the gate can be offscreen. Place redundant feedback above the block and draw the cable behind it. Anchor pit lighting to world height and evaluate slow layers separately per camera. Recognition remains a playtest question.
+
+- **Dialogue art direction, 2026-12-13.** For the first meeting, keep Pilot on the left looking right and Brute on the right looking left. For the stoic take, turn his torso left and cross his arms. Keep “And who are you supposed to be?” separate from the portrait so both characters can remain on screen.
 
 - **Art direction, 2026-12-13.** At the [first exit](TUTORIAL_LAB.md#room-0-1-blockout), maintain side view, scale, opacity and foot contact. Let foreground rock hide the trailing cape before the pan.
 
