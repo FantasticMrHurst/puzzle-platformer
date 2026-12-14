@@ -497,6 +497,10 @@ current open playtest questions.
 
 ## Learning log
 
+### 2026-12-14 — Camera follow during slow frames
+
+During the [crew fall](TUTORIAL_LAB.md#room-0-21-transition-blockout), one render can contain several physics steps. Apply the follow fraction over the elapsed time the simulation can consume. In a Chromium replay with 100 ms added per frame, the lowest sampled player position improved from 993 px to 584 px on a 720 px viewport. Exercise the existing fall and landing assertions under slow rendering as well as at normal speed.
+
 ### 2026-12-14 — Optional rescue and exit
 
 The [archive rescue](TUTORIAL_LAB.md#room-0-3-archive-and-optional-rescue) can start from either break order. Return the view to the player during an indefinite wait and let movement dismiss the shot without cancelling the animation. Phaser startFollow recenters immediately, so preserve the previous scroll when easing into and out of a shot. Keep the completed exit on screen for a second so the crew sees the illuminated doorway before changing scenes.

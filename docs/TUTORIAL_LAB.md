@@ -194,6 +194,8 @@ it opens.
 
 ## Room 0-2.1 transition blockout
 
+On 2026-12-14, both main CI and Pages failed the camera check after #67. The shared tutorial view now compounds the original 12% follow adjustment per 1/60 second using raw frame time, capped at the physics catch-up limit. The change preserves the fall preview, 424 px settled target and landing geometry. The original browser test remains unchanged.
+
 Room 0-2.1 is a short, straight corridor at the same start elevation as 0-2.
 It has no traversal obstacles. The exit is centered over the covered drop and
 keeps the whole crew inside the 288 px opening between 0-3's original pillars.

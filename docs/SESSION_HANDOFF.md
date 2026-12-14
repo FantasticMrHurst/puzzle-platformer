@@ -16,6 +16,10 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-14 — Frame-rate independent tutorial camera
+
+On `codex/frame-rate-camera-follow` from d86c4c6, addressed the [0-2.1 crew fall](TUTORIAL_LAB.md#room-0-21-transition-blockout) failure in main CI and Pages after #67. Shared camera easing now uses elapsed time with the same catch-up cap as physics. Preserved the existing browser test and added unit coverage for smoothing. A clean Node 22 copy passed npm ci, type checking, lint, formatting, 66 unit tests, 13 Chromium tests and production builds. The unchanged fall test also passed three times with an additional 100 ms per animation frame and zero retries. Next verify hosted CI and the Pages deployment after merge. Related to #53.
+
 ### 2026-12-14 — Archive rescue and direct lift
 
 On `codex/room-03-archive-station` from e4986be, integrated F and the tank layers for [Room 0-3](TUTORIAL_LAB.md#room-0-3-archive-and-optional-rescue), #29 and #33. Both rescue orders work, with an interruptible camera follow and no reward. The tutorial skips Service. The illuminated exit opens for one second before HUB transfer. Typecheck, formatting, lint, 64 unit tests, production build and 13 browser tests passed. Staged Chromium checks covered both break orders, reset, pause, camera skip, co-op split restoration, two virtual pads on both lift trips and the exit without rescue. Next review camera timing on a continuous run with physical controllers.
