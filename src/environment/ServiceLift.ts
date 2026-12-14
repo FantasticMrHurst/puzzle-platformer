@@ -49,22 +49,23 @@ export class ServiceLift {
     this.body.checkCollision.down = false;
     this.body.checkCollision.left = false;
     this.body.checkCollision.right = false;
-    const rail = scene.add.graphics().setDepth(1);
-    rail.lineStyle(2, 0x155e75);
-    rail.lineBetween(x + width / 2, stops[2], x + width / 2, stops[0]);
-    for (const [i, stop] of stops.entries()) {
-      scene.add.text(x + 14, stop + 6, STOP_NAMES[i]!, {
-        color: '#a5f3fc',
-        fontSize: '12px',
-      });
-    }
     if (control === 'station') {
+      this.physicsObject.setVisible(false);
       this.station = new LiftControlStation(
         scene,
         this.physicsObject.x,
         stops[0],
       );
     } else {
+      const rail = scene.add.graphics().setDepth(1);
+      rail.lineStyle(2, 0x155e75);
+      rail.lineBetween(x + width / 2, stops[2], x + width / 2, stops[0]);
+      for (const [i, stop] of stops.entries()) {
+        scene.add.text(x + 14, stop + 6, STOP_NAMES[i]!, {
+          color: '#a5f3fc',
+          fontSize: '12px',
+        });
+      }
       scene.add
         .text(control.callX, stops[0] - 90, 'F · CALL LIFT', {
           color: '#a5f3fc',
@@ -100,7 +101,11 @@ export class ServiceLift {
       this.station === undefined ||
       Math.abs(feet.centerX - this.station.x) <= STATION_REACH;
     if (boarded && atControls && character.hasAbility('reconfigure-machine')) {
-      this.selection = this.selection === 0 ? 1 : this.selection === 1 ? 2 : 0;
+      if (this.layout.control === 'station') {
+        this.selection = this.selection === 0 ? 2 : 0;
+      } else
+        this.selection =
+          this.selection === 0 ? 1 : this.selection === 1 ? 2 : 0;
       return true;
     }
     if (
@@ -130,8 +135,8 @@ export class ServiceLift {
     );
   }
 
-  public complete(): void {
-    this.updateStatus();
+  public complete(crew: readonly PlayerCharacter[]): void {
+    this.updateStatus(crew);
   }
 
   public reset(): void {
@@ -145,12 +150,12 @@ export class ServiceLift {
     this.updateStatus();
   }
 
-  private updateStatus(): void {
-    this.station?.setPlatformTop(this.body.top);
+  private updateStatus(crew: readonly PlayerCharacter[] = []): void {
     const moving =
       Math.abs(this.layout.stops[this.selection] - this.body.top) > 1;
+    this.station?.setPlatformTop(this.body.top, moving, crew);
     this.status
-      .setY(this.body.top - (this.station === undefined ? 94 : 112))
+      .setY(this.body.top - (this.station === undefined ? 94 : 162))
       .setText(
         this.powered
           ? `TINKERER F · ${moving ? 'TO' : 'AT'} ${STOP_NAMES[this.selection]}`

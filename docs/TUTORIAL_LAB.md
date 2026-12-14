@@ -277,6 +277,44 @@ clearance between that pillar and the barrel; the pulley machinery and the
 rest of the level stay fixed. Confirm the Pilot can alternate wall jumps
 through the narrower pocket without trapping the starting crew.
 
+### Room 0-3 archive and optional rescue
+
+Accepted 2026-12-14 for #29 and #33. Use the archive hall, separate pillar faces, crate, suspended weight, animated service gate, foundation and concealed bedroom. Brute breaks the crate on hammer contact. The existing plate and occupancy checks control the gate. The tutorial lift now runs directly between Ground and Exit.
+
+Ember and the violet ray float independently over four and six seconds. The orange specimen alone has a cracked tank. Brute can break its lower glass with F or Square. The shell stays behind and the violet ray remains in place. The burst already contains Ember for the first 480 ms. Continue the release animation from that point, then run left for 3.6 s. If the bedroom is sealed, alternate sitting and looking up outside. When the wall opens, leap onto the cushion, curl up and flick the tail during sleep. Opening the room first reveals an empty bed and skips the wait. This rescue grants no reward and does not control the lift, pressure plate or exit.
+
+The camera briefly follows the rescue, returns to the crew during the wait and follows the leap when the room opens. Moving or jumping can dismiss the shot while the rescue continues. Pause freezes the simulation. Reset restores the glass and wall. All three crew members entering the upper doorway lights the green arrow, slides the doors apart and starts a one-second hold before the HUB.
+
+Chromium checks used staged player positions with gameplay inputs for both break orders, the plate, reset, pausing, camera interruption, a two-pad round trip and exit without rescue. Next check the pace during a continuous playthrough with physical controllers.
+
+### Room 0-3 visual studies
+
+**Implementation review, 2026-12-14.** The rescue film compresses travel. Keeping the camera on the crew means Ember can run offscreen before reaching the cushion. The current exit starts the HUB on the same tick as full arrival, leaving no time to see the ready frame. Confirm both presentation choices. Keep the tank outside the counterweight release logic and use the live room offset for both entry paths.
+
+**Layered specimens, 2026-12-14.** Archive-Tanks keeps the integrated 113 × 226 footprints and separates the creatures from the water, fixed glass and optional orange crack. After adjusting the ray mask near the hanging vine, all offsets passed the alpha check. The proposed 4 s and 6 s motions loop together in 12 s. The preview is offline. Check pause, rescue handoff and reset during integration.
+
+**F, art pack, 2026-12-14.** The integrated station remains the gameplay baseline. Local `Room-03-F/` adds distinct pillar faces, hall and foundation, a crate skin for the existing barrel, the pulley and gate group, exit, concealed room and orange specimen rescue. The 20-second film stages a wall-first rescue. The waiting still covers the tank-first alternative. The proposed creature waits at x=1830 until the alcove opens, then jumps onto the cushion at (1655,959). Keep this optional and independent of lift power. See the pack README and placement.json.
+
+The staged review caught repeated pillar vents and a gap above the alcove. Distinct bases and the full-height deck fix these. Normalized transparent debris end frames and matched all 71 exported frames to their sheets. No gameplay changes or browser playtest. Next check Brute targeting near the loose plug, both break orders and room reset in Phaser.
+
+**Runtime pass, 2026-12-14 (#29, #33).** From main e4986be, use D for station layout and E for the archive and lift. This supersedes E’s separated clue and port. In room pixels, center the sign at (3330, 846), bank at (3330, 943) and feed at (3541, 918). Round inset faces replace the oval openings without resizing the bank. The side-view plug keeps its 42 × 50 interaction box. Its 42 × 30 art rests 10 px lower. When seated, hide the pins, turn the body a quarter turn and attach the cord under the socket. The wall anchor persists through reset. Power runs along the wire over 0.6 s.
+
+In staged Chromium checks, both approach directions seated at the center, both wrong sockets shocked and held until recovery, and unplugging allowed retry. Green powered the lamp and cable. Reset cleared power. Checked the crew at all three deck heights and rode to Service with two virtual pads. Review the transition from prototype machinery into the archive and try physical controllers next. Recruitment and puzzle rules remain unchanged.
+
+Design review, 2026-12-14. Michael wants a centuries-abandoned underground complex with white metal panels, structural glass, overgrown libraries and shared spaces. Tinkerer and the flower companion keep a few areas running. The meeting is staged here for art review. Recruitment still happens in 0-2.1.
+
+Local reference images in `generated_images/` on the art workstation, in review order
+
+- A, `exec-8995de6e-aa18-4247-9f89-ae5668ce0e75.png`. Terraced book galleries and an ivory lift. Test a failing artificial light source instead of apparent daylight.
+- B, `exec-040beb42-bfe8-4da8-b463-30042d07a944.png`. Two specimen cylinders behind the path, field sketches and a steel lift. Keep the rest of the facility empty and test tank brightness against the outlets.
+- C, `exec-7351dc32-8e13-4f74-a544-0917bb0f4c4a.png`. Dark commons, a single occupied workbench and a powered lift. A proposed floor light links the seated green connection to the cabin.
+
+- D, `exec-55fe1184-fca9-494f-94a5-1c4631856286.png`. Michael requested A’s galleries, B’s specimens and C’s commons and station. A recessed wall feed replaces C’s floor circuit. The connected cord glows green. Keep the wall port in the artwork. Proposed implementation uses the simulated wire path and isPowered() for the glow. The current anchor is set on pickup, so align it to the port during integration. Check loose, carried, incorrect, powered, unplugged and reset states.
+
+Studies A–D compress the encounter and power puzzle into one view. Michael accepted D and requested more varied architecture and separate lift layers.
+
+- E, `Room-03-E/review/Preview.mp4`. The train and glass rooms replace repeating landings. The staged film cuts from plug carry to side boarding, then cycles all three stops. Corrected a preview anchor error that put boots below the deck. Verified the PNG sizes and glass alpha, reviewed stills and checked the ZIP. No layout change or playtest. See `Room-03-E/placement.json` for proposed offsets. Review the truss fade at Service, wall port alignment and two-controller boarding before adopting the art.
+
 ### Room 0-3 lift console
 
 The lift carries a 68 × 84 px computer cabinet in the middle of its 240 px
@@ -287,8 +325,8 @@ connected. The lift also shows its power or destination in text.
 
 Pilot can deploy the rope at the main deck edge so Tinkerer can return from
 the power chamber. After the crew boards, Tinkerer presses F or controller
-Square within 48 px of the cabinet center to cycle Ground, Service, Exit,
-and back to Ground. The tutorial uses the cabinet as its only lift control.
+Square within 48 px of the cabinet center to go directly from Ground to Exit
+or back down. The standalone abilities lab retains Service. The tutorial uses the cabinet as its only lift control.
 Bring the crew aboard before leaving Ground, and keep Tinkerer aboard until
 the rest disembark. R resets the plug, lamp, and platform.
 

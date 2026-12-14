@@ -1,0 +1,14 @@
+{
+  "ember": {
+    "position": [2850, 754],
+    "amplitude": 11,
+    "periodMs": 4000,
+    "phaseRadians": 0
+  },
+  "ray": {
+    "position": [2970, 754],
+    "amplitude": 8,
+    "periodMs": 6000,
+    "phaseRadians": 2.1048670779051615
+  }
+}

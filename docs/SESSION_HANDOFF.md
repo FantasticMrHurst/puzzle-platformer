@@ -16,6 +16,38 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-14 — Archive rescue and direct lift
+
+On `codex/room-03-archive-station` from e4986be, integrated F and the tank layers for [Room 0-3](TUTORIAL_LAB.md#room-0-3-archive-and-optional-rescue), #29 and #33. Both rescue orders work, with an interruptible camera follow and no reward. The tutorial skips Service. The illuminated exit opens for one second before HUB transfer. Typecheck, formatting, lint, 64 unit tests, production build and 13 browser tests passed. Staged Chromium checks covered both break orders, reset, pause, camera skip, co-op split restoration, two virtual pads on both lift trips and the exit without rescue. Next review camera timing on a continuous run with physical controllers.
+
+### 2026-12-14 — Archive asset review
+
+Reviewed [F and Archive-Tanks](TUTORIAL_LAB.md#room-0-3-visual-studies) on `codex/room-03-archive-station` from e4986be. Both ZIPs matched the extracted files, 71 sheet frames matched their exports and both creatures stayed inside the masks. Sampled both local films. No gameplay edits or playtest. Confirm rescue framing and exit timing before integration.
+
+### 2026-12-14 — Layered archive tanks
+
+On codex/room-03-archive-station from e4986be, prepared [tank layers](TUTORIAL_LAB.md#room-0-3-visual-studies) for the #29 power chamber in Archive-Tanks. Checked every vertical offset against mask alpha, loop endpoints, 360 video frames, preview script syntax and ZIP integrity. No runtime change or playtest. Next connect the layers to the game clock and hide the entire orange group at rescue impact.
+
+### 2026-12-14 — Room 0-3 archive expansion art
+
+On `codex/room-03-archive-station` from e4986be, preserved the pending integration for #29 and #33. Prepared [F](TUTORIAL_LAB.md#room-0-3-visual-studies) in `Room-03-F/` and a local ZIP. Checked 119 PNGs, byte-matched 71 sheet frames to individual exports, reviewed the 600-frame staged film and tested ZIP integrity. No runtime edits or playtest in this art pass. Next wire the artwork and optional rescue, then check both break orders, reset and co-op.
+
+### 2026-12-14 — Archive station integration
+
+Branch `codex/room-03-archive-station` from main e4986be. Applied [D’s station layout and E’s runtime art](TUTORIAL_LAB.md#room-0-3-visual-studies) for #29 and #33. Checked both plug directions, wrong connections, recovery, power, reset, three riders at all stops and virtual two-pad travel in Chromium. Typecheck, lint, format, 62 unit tests, production build and all 13 Playwright tests on a fresh test build passed. Run production and test builds sequentially because both replace dist and production omits the browser test probe. Next review the transition from the prototype entrance and try two physical controllers.
+
+### 2026-12-14 — Room 0-3 E
+
+On tutorial-obsidian-machinery at e0cacd8, branch creation remained blocked. Michael accepted D and requested a train, windowed rooms, walk-on lift and layered glass. [Study E](TUTORIAL_LAB.md#room-0-3-visual-studies) for #29 and #33 is a local standalone pack in `Room-03-E/`. Checked 17 PNG dimensions, glass alpha, boarding and carry stills, the 480-frame film and ZIP integrity. No gameplay edits or playtest. Next review E and check the fixed port and foreground visibility in Phaser.
+
+### 2026-12-14 — Room 0-3 D
+
+On tutorial-obsidian-machinery, reviewed [D](TUTORIAL_LAB.md#room-0-3-visual-studies) and checked the existing wire renderer for issue #29. D shows C’s station, a wall feed, powered cord and lit lift without a floor circuit. No runtime changes or playtest. Next review D, then align the cable anchor and test power feedback during integration.
+
+### 2026-12-14 — Room 0-3 art review
+
+On tutorial-obsidian-machinery at e0cacd8, Git denied creating the art branch. Reviewed the [three concept frames](TUTORIAL_LAB.md#room-0-3-visual-studies) against the crew art, plug puzzle and lift notes for issues #29 and #33. A and B show the disconnected plug. C shows green power. No runtime edits or playtest. Await Michael’s choice and confirm meeting timing before changing recruitment.
+
 ### 2026-12-13 — Obsidian machinery and HUB reconciliation
 
 On `tutorial-obsidian-machinery` at `c140127`, combined the HUB arrival and controls with the city, ambient particles and contact-timed hammer work for [issue #31](https://github.com/FantasticMrHurst/puzzle-platformer/issues/31). Restoring the local changes after switching branches left conflicts in both session documents and two scenes. Kept both histories, HUB routing and the HUB brace restriction. Local source packs and offline previews remain on disk outside the staged game. A clean Node 22 install passed typecheck, lint, formatting, 62 unit tests, production build and 13 Playwright tests after fixing an exact floating-point comparison in the HUB arrival test. Next publish the feature branch for review and check physical pad feel.

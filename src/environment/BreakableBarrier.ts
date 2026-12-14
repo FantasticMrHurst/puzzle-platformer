@@ -128,6 +128,8 @@ export class BreakableBarrier {
   public hideBlockout(): void {
     this.physicsObject.setAlpha(0);
     this.markings.setAlpha(0);
+    this.cover?.setAlpha(0);
+    this.label?.setAlpha(0);
   }
 
   public canBreak(character: PlayerCharacter): boolean {
