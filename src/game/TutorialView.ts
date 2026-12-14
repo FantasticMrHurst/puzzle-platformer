@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { CharacterRoster } from '../entities/CharacterRoster';
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import {
+  getPlatformCameraLerp,
   getPlatformCameraOffsetY,
   startPlatformCameraFollow,
 } from './PlatformCamera';
@@ -85,6 +86,8 @@ export class TutorialView {
     focus?: Phaser.GameObjects.Image,
   ): void {
     const first = roster.getActive();
+    // Use the same raw frame time as the physics clock. Phaser smooths scene delta.
+    const smooth = getPlatformCameraLerp(this.main.scene.game.loop.rawDelta);
     if (focus) {
       if (this.focus !== focus) {
         this.reset();
@@ -92,6 +95,7 @@ export class TutorialView {
         this.main.ignore(this.hints);
         this.easeTo(focus);
       }
+      this.main.setLerp(smooth);
       return;
     }
     if (this.focus) {
@@ -118,7 +122,10 @@ export class TutorialView {
           this.shared.set(this.main.scrollX, this.main.scrollY);
       }
     }
-    if (!partner) return;
+    if (!partner) {
+      this.main.setLerp(smooth);
+      return;
+    }
     const a = first.visualObject;
     const b = partner.visualObject;
     const dx = Math.abs(a.x - b.x);
@@ -139,7 +146,6 @@ export class TutorialView {
     const blend = Phaser.Math.Easing.Sine.InOut(this.progress);
     const half = this.height / 2;
     const bounds = this.main.getBounds();
-    const smooth = 1 - Math.pow(0.88, dt / (1000 / 60));
     const middleX = (a.x + b.x) / 2 - this.main.width / 2;
     const velocityA = first.getDebugState().velocity;
     const velocityB = partner.getDebugState().velocity;
