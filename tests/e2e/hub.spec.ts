@@ -13,9 +13,16 @@ test('0-3 waits for the whole crew and delivers them to the HUB arrival', async 
   ).toBe('test-room');
   await page.keyboard.down('d');
   await page.waitForFunction(
-    () => window.__PUZZLE_PLATFORMER_TEST__?.scene === 'hub',
+    () => window.__PUZZLE_PLATFORMER_TEST__?.exit.arrivedCount === 3,
   );
   await page.keyboard.up('d');
+  // The ready doorway stays visible before the HUB loads.
+  expect(
+    await page.evaluate(() => window.__PUZZLE_PLATFORMER_TEST__?.scene),
+  ).toBe('test-room');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.scene === 'hub',
+  );
   const arrived = await page.evaluate(
     () => window.__PUZZLE_PLATFORMER_TEST__!.roster,
   );

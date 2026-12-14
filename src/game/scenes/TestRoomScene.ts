@@ -1,11 +1,13 @@
+import { createArchiveInterior } from '../../rendering/ArchiveInterior';
 import Phaser from 'phaser';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
 
+import { drawPowerSign } from '../../rendering/PowerMarkings';
 import {
-  drawPowerChalkboard,
-  drawPowerSign,
-} from '../../rendering/PowerMarkings';
-
+  preloadArchive,
+  addArchive,
+  addArchiveSurface,
+} from '../../rendering/ArchiveStation';
 import type { MovementDebugSnapshot } from '../../debug/MovementDebugSnapshot';
 import { calculateExitProgress } from '../../environment/ExitProgress';
 import { BreakableBarrier } from '../../environment/BreakableBarrier';
@@ -142,6 +144,10 @@ export class TestRoomScene extends Phaser.Scene {
   private ropeLadder?: RopeLadder;
   private breakableFloor?: BreakableBarrier;
   private smashablePulley?: SmashablePulley;
+  private tank?: BreakableBarrier;
+  private archive?: ReturnType<typeof createArchiveInterior>;
+  private rescueFocus?: Phaser.GameObjects.Image;
+  private exitMs = 0;
   private secretWall?: BreakableBarrier;
   private counterweight?: PushableBlock;
   private serviceLift?: ServiceLift;
@@ -195,6 +201,11 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   public init(data: unknown): void {
+    this.archive = undefined;
+    this.rescueFocus = undefined;
+    this.tank = undefined;
+    this.exitMs = 0;
+    this.roomComplete = false;
     this.tutorialRoom03 =
       typeof data === 'object' &&
       data !== null &&
@@ -208,6 +219,9 @@ export class TestRoomScene extends Phaser.Scene {
       data.tutorialRoom021Start === true;
   }
 
+  public preload(): void {
+    if (this.tutorialRoom03) preloadArchive(this);
+  }
   public create(): void {
     const params = new URLSearchParams(window.location.search);
     const selectedLevel = this.isHub
@@ -264,6 +278,7 @@ export class TestRoomScene extends Phaser.Scene {
 
     this.configureWorld(this.level);
     this.createBackdrop(this.level);
+    if (this.tutorialRoom03) addArchive(this, this.getTutorialRoom03Offset());
     const left = this.tutorialRoom021Start ? TUTORIAL_ROOMS[2].x : 0;
     const { width, height } = this.level.world;
     addAmbientMotes(this, 'machinery', {
@@ -353,15 +368,7 @@ export class TestRoomScene extends Phaser.Scene {
           ? 'station'
           : { callX: lift.callX + offset.x },
       });
-      if (this.tutorialRoom03) {
-        drawPowerChalkboard(
-          this,
-          power.tutorial.chalkboard.x +
-            offset.x +
-            TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
-          power.tutorial.chalkboard.floorY + offset.y,
-        );
-      } else {
+      if (!this.tutorialRoom03) {
         power.signs.forEach((sign) =>
           drawPowerSign(this, {
             ...sign,
@@ -446,16 +453,8 @@ export class TestRoomScene extends Phaser.Scene {
       }
       const offset = this.getTutorialRoom03Offset();
       const offsetX = offset.x + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION;
-      if (this.tutorialRoom03) {
-        const outlets = power.tutorial.outlets;
-        return new TinkererPlugPuzzle(this, plug, floorY, {
-          ...outlets,
-          decoys: outlets.decoys.map((outlet) => ({
-            ...outlet,
-            position: offsetPosition(outlet.position, offsetX, offset.y),
-          })),
-        });
-      }
+      if (this.tutorialRoom03)
+        return new TinkererPlugPuzzle(this, plug, floorY, 'archive');
       return new TinkererPlugPuzzle(this, plug, floorY, {
         ...power.outlets,
         decoys: power.outlets.decoys.map((outlet) => ({
@@ -472,9 +471,26 @@ export class TestRoomScene extends Phaser.Scene {
         this.level.exit,
         this.level.characters.length,
       );
-      this.createSpawnMarkers(this.level);
+      if (this.tutorialRoom03) {
+        const origin = this.getTutorialRoom03Offset();
+        this.archive = createArchiveInterior(this, origin);
+        // Backdrop target only. Never register the tank with terrain or ladder collisions.
+        this.tank = new BreakableBarrier(this, {
+          x: origin.x + 2870,
+          y: origin.y + 873,
+          width: 72,
+          height: 76,
+        });
+        this.tank.hideBlockout();
+        this.secretWall?.hideBlockout();
+        this.counterweight?.hideBlockout();
+        this.gates[0]?.hideBlockout();
+        this.pressurePlates[0]?.hideBlockout();
+        this.exitPresentation.hideBlockout();
+      } else this.createSpawnMarkers(this.level);
     }
     this.createCharacters(this.level);
+    this.advanceArchive(0);
     this.createPushableBlockColliders();
     if (this.tutorialRoom03Handoff !== undefined) {
       const camera = this.cameras.main;
@@ -657,6 +673,14 @@ export class TestRoomScene extends Phaser.Scene {
 
     this.captureSelectionInput(reset ? 0 : gamepad?.cycleDirection);
     this.captureMovementInput(gamepad?.movement);
+    if (
+      this.rescueFocus &&
+      (this.pendingIntent.moveX ||
+        this.pendingIntent.jumpPressed ||
+        this.coop.intent.moveX ||
+        this.coop.intent.jumpPressed)
+    )
+      this.archive?.rescue.skip();
     this.aimIntent = this.aimInput.readIntent();
     const wasPrimaryHeld = this.primaryAbilityHeld;
     this.primaryAbilityHeld = this.abilityInput.readPrimaryHeld(
@@ -689,6 +713,13 @@ export class TestRoomScene extends Phaser.Scene {
     this.stepsThisFrame = this.fixedStepClock.advance(
       this.game.loop.rawDelta / 1_000,
       () => {
+        if (this.tutorialRoom03 && this.roomComplete) {
+          if (this.exitMs >= 1000) return;
+          this.exitMs += GAMEPLAY_STEP_SECONDS * 1000;
+          this.advanceArchive(GAMEPLAY_STEP_SECONDS * 1000);
+          if (this.exitMs >= 1000) this.scene.start(HUB_ID);
+          return;
+        }
         const activeCharacter = this.roster.getActive();
         const partner = this.coop.partner;
         const useAbility = (actor: PlayerCharacter) =>
@@ -786,7 +817,7 @@ export class TestRoomScene extends Phaser.Scene {
           GAMEPLAY_STEP_SECONDS,
         );
         this.physics.world.singleStep();
-        this.serviceLift?.complete();
+        this.serviceLift?.complete(characters);
         this.pushableBlocks.forEach((block) => block.completeStep());
         if (
           this.smashablePulley !== undefined &&
@@ -844,6 +875,7 @@ export class TestRoomScene extends Phaser.Scene {
           this.resetRoomToCheckpoint();
         } else {
           this.updateExitProgress();
+          this.advanceArchive(GAMEPLAY_STEP_SECONDS * 1000);
         }
       },
     );
@@ -852,7 +884,7 @@ export class TestRoomScene extends Phaser.Scene {
       .getMembers()
       .forEach((character) => character.render(interpolationAlpha));
     this.tinkererCompanions.forEach((companion) => companion.render());
-    this.view?.update(this.roster, this.coop.partner, delta);
+    this.view?.update(this.roster, this.coop.partner, delta, this.rescueFocus);
     this.ropeLadder?.render(
       this.coop.partner?.getArchetype() === 'pilot'
         ? this.coop.partner
@@ -972,6 +1004,8 @@ export class TestRoomScene extends Phaser.Scene {
 
     rectangle.setData('levelEntityId', geometry.id);
     this.staticGeometry.add(rectangle);
+    if (this.tutorialRoom03 && addArchiveSurface(this, geometry))
+      return rectangle.setVisible(false);
     if (
       this.isHub &&
       geometry.surface === 'platform' &&
@@ -1043,6 +1077,7 @@ export class TestRoomScene extends Phaser.Scene {
     const { wall, room } = CREW_ABILITIES_LAYOUT.secretAlcove;
     const adjustedWall = offsetRectangle(wall, offset.x, offset.y);
     const adjustedRoom = offsetRectangle(room, offset.x, offset.y);
+    if (this.tutorialRoom03) return new BreakableBarrier(this, adjustedWall);
     const deck = this.level.staticGeometry.find(
       ({ id }) => id === 'main-deck',
     )!;
@@ -1312,7 +1347,7 @@ export class TestRoomScene extends Phaser.Scene {
     const mixedLabHint =
       level.id === CREW_ABILITIES_LAB_ID
         ? this.tutorialRoom03
-          ? 'Pilot: F at ledge, ↑/↓ climb · Brute: F to smash pulley release, hold F to grip · Tinkerer: C for plug, F at lift console'
+          ? 'Pilot: F at ledge, ↑/↓ climb · Brute: F to break crate, hold F to grip · Tinkerer: C for plug, F at lift console'
           : 'Pilot: F at ledge, ↑/↓ climb · Brute: F to break, hold F to grip · Tinkerer: C for plug, F on lift'
         : level.id === 'relay-station'
           ? 'Restore the service crossing and get the whole crew through the exit airlock.'
@@ -1436,6 +1471,7 @@ export class TestRoomScene extends Phaser.Scene {
         : this.roster.selectSlot(selection.directSlot, this.coop.partner);
 
     if (changed) {
+      if (this.rescueFocus) this.archive?.rescue.skip();
       this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
       this.lastSampledIntent = { ...NEUTRAL_PLAYER_INTENT };
       this.primaryAbilityHeld = false;
@@ -1487,13 +1523,17 @@ export class TestRoomScene extends Phaser.Scene {
       this.smashablePulley,
       this.breakableFloor,
       this.secretWall,
+      this.tank,
     ].find((object) => object?.canBreak(activeCharacter));
     if (target) {
       activeCharacter.swingHammer({
         kind: target === this.breakableFloor ? 'floor' : 'wall',
         x: target.physicsObject.x,
         onContact: () => {
-          if (target.tryBreak(activeCharacter) && target !== this.secretWall)
+          if (
+            target.tryBreak(activeCharacter) &&
+            (target === this.smashablePulley || target === this.breakableFloor)
+          )
             this.counterweight?.drop();
         },
       });
@@ -1651,6 +1691,10 @@ export class TestRoomScene extends Phaser.Scene {
     this.breakableFloor?.reset();
     this.smashablePulley?.reset();
     this.secretWall?.reset();
+    this.exitMs = 0;
+    this.tank?.reset();
+    this.archive?.reset();
+    this.rescueFocus = undefined;
     this.ropeLadder?.reset();
     this.serviceLift?.reset();
     this.mechanismConsoles.forEach((consoleObject) => consoleObject.reset());
@@ -1660,6 +1704,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.plantStructures.forEach((structure) => structure.reset());
     this.tinkererPlugPuzzles.forEach((puzzle) => puzzle.reset());
     this.updateGates();
+    this.advanceArchive(0);
     this.rangerShots.forEach((shot) => shot.destroy());
     this.rangerShots = [];
     this.aimIntent = NEUTRAL_AIM_INTENT;
@@ -1716,6 +1761,28 @@ export class TestRoomScene extends Phaser.Scene {
     );
   }
 
+  private advanceArchive(ms: number): void {
+    if (!this.archive || !this.counterweight) return;
+    const breakPrompt =
+      !!this.tank &&
+      [this.roster.getActive(), this.coop.partner].some(
+        (actor) => actor && this.tank?.canBreak(actor),
+      );
+    this.tinkererPlugPuzzles.forEach((puzzle) =>
+      puzzle.showPlugPrompt(!breakPrompt),
+    );
+    this.rescueFocus = this.archive.advance(ms, {
+      breakPrompt,
+      weight: this.counterweight.physicsObject,
+      wallOpen: this.secretWall?.isBroken() ?? false,
+      tankBroken: this.tank?.isBroken() ?? false,
+      crateBroken: this.smashablePulley?.isBroken() ?? false,
+      gateOpen: this.gates[0]?.isOpen() ?? false,
+      pressed: this.pressurePlates[0]?.isPressed() ?? false,
+      exitMs: this.exitMs,
+    });
+  }
+
   private updateExitProgress(): void {
     if (this.roomComplete || !this.exitPresentation) {
       return;
@@ -1734,7 +1801,7 @@ export class TestRoomScene extends Phaser.Scene {
     if (progress.complete) {
       this.roomComplete = true;
       if (this.tutorialRoom03) {
-        this.scene.start(HUB_ID);
+        this.archive?.rescue.skip();
         return;
       }
       this.completionText.setVisible(true);

@@ -27,13 +27,13 @@ interface PulleyWheelLayout {
   readonly mountY: number;
 }
 
-/** Brute smashes the barrel anchor, releasing the suspended weight. */
+/** Brute smashes the crate anchor, releasing the suspended weight. */
 export class SmashablePulley {
   public breakReach = DEFAULT_BREAK_REACH_PX;
   public readonly physicsObject: Phaser.GameObjects.Rectangle;
   private readonly body: Phaser.Physics.Arcade.StaticBody;
   private readonly pulleyArt: Phaser.GameObjects.Graphics;
-  private readonly barrelArt: Phaser.GameObjects.Graphics;
+
   private readonly label: Phaser.GameObjects.Text;
   private broken = false;
   private ropePoints: RopePoint[] = [];
@@ -59,10 +59,9 @@ export class SmashablePulley {
     }
     this.body = this.physicsObject.body;
     this.pulleyArt = scene.add.graphics().setDepth(3.5);
-    this.barrelArt = scene.add.graphics().setDepth(4.5);
-    this.drawBarrelMarkings();
+    this.physicsObject.setAlpha(0);
     this.label = scene.add
-      .text(x + width / 2, y - 8, 'CRUSH BARREL · BRUTE F', {
+      .text(x + width / 2, y - 8, 'BREAK CRATE · F / □', {
         color: '#fde68a',
         backgroundColor: '#080b16dd',
         fontSize: '12px',
@@ -74,7 +73,7 @@ export class SmashablePulley {
 
   public render(weight?: Phaser.GameObjects.Rectangle): void {
     this.pulleyArt.clear();
-    this.drawMountAndWheel();
+
     const path =
       this.ropePoints.length > 0
         ? this.ropePoints
@@ -192,68 +191,8 @@ export class SmashablePulley {
     this.broken = broken;
     this.body.enable = !broken;
     this.physicsObject.setVisible(!broken);
-    this.barrelArt.setVisible(!broken);
+
     this.label.setVisible(!broken);
-  }
-
-  private drawBarrelMarkings(): void {
-    const { x, y, width, height } = this.barrel;
-    this.barrelArt.lineStyle(3, 0xfbbf24, 1);
-    this.barrelArt.lineBetween(
-      x + 2,
-      y + height * 0.28,
-      x + width - 2,
-      y + height * 0.28,
-    );
-    this.barrelArt.lineBetween(
-      x + 2,
-      y + height * 0.72,
-      x + width - 2,
-      y + height * 0.72,
-    );
-    this.barrelArt.lineStyle(2, 0x451a03, 1);
-    this.barrelArt.lineBetween(
-      x + width * 0.3,
-      y + 5,
-      x + width * 0.3,
-      y + height - 5,
-    );
-    this.barrelArt.lineBetween(
-      x + width * 0.7,
-      y + 5,
-      x + width * 0.7,
-      y + height - 5,
-    );
-    this.barrelArt.lineBetween(
-      x + width * 0.5,
-      y + height * 0.38,
-      x + width * 0.43,
-      y + height * 0.52,
-    );
-    this.barrelArt.lineBetween(
-      x + width * 0.43,
-      y + height * 0.52,
-      x + width * 0.56,
-      y + height * 0.63,
-    );
-    this.barrelArt.lineBetween(
-      x + width * 0.56,
-      y + height * 0.63,
-      x + width * 0.49,
-      y + height * 0.78,
-    );
-  }
-
-  private drawMountAndWheel(): void {
-    const { x, y, radius, mountX, mountY } = this.wheel;
-    this.pulleyArt.lineStyle(8, 0x334155, 1);
-    this.pulleyArt.lineBetween(mountX, mountY, x, y - radius);
-    this.pulleyArt.lineStyle(3, 0x94a3b8, 1);
-    this.pulleyArt.strokeCircle(x, y, radius);
-    this.pulleyArt.fillStyle(0x475569, 1);
-    this.pulleyArt.fillCircle(x, y, radius * 0.72);
-    this.pulleyArt.fillStyle(0xcbd5e1, 1);
-    this.pulleyArt.fillCircle(x, y, radius * 0.2);
   }
 
   private getSuspendedPath(

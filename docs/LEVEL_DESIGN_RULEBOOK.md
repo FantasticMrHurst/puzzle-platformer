@@ -497,6 +497,34 @@ current open playtest questions.
 
 ## Learning log
 
+### 2026-12-14 — Optional rescue and exit
+
+The [archive rescue](TUTORIAL_LAB.md#room-0-3-archive-and-optional-rescue) can start from either break order. Return the view to the player during an indefinite wait and let movement dismiss the shot without cancelling the animation. Phaser startFollow recenters immediately, so preserve the previous scroll when easing into and out of a shot. Keep the completed exit on screen for a second so the crew sees the illuminated doorway before changing scenes.
+
+### 2026-12-14 — Exit presentation
+
+In [0-3](TUTORIAL_LAB.md#room-0-3-visual-studies), the completion tick starts the HUB immediately. Check whether a final visual state has time to render before binding it to a scene transition.
+
+### 2026-12-14 — Stationary masks
+
+The [0-3 specimen preview](TUTORIAL_LAB.md#room-0-3-visual-studies) caught a ray wing clipping at the top of travel near a vine. Test all integer motion offsets against the actual aperture alpha. Keep decorative occlusion in the foreground layer.
+
+### 2026-12-14 — Optional rescue art
+
+The [0-3 F](TUTORIAL_LAB.md#room-0-3-visual-studies) preview exposed a 20 px gap when a 180 px alcove texture stood in for the 200 px deck. Size the surface to its own bounds after the tutorial transform. For optional rescues with separate release and destination barriers, plan a waiting pose and check both orders in play. The waiting behavior remains a proposal.
+
+### 2026-12-14 — Wall sockets
+
+The [0-3 browser check](TUTORIAL_LAB.md#room-0-3-visual-studies) showed that the supplied socket strip already had oval openings. Compare the native sprite to the concept before adjusting scale. Use the same centers for the rendered rims and snap checks. Verify the seated cable anchor from both facing directions, especially when the carry sprite mirrors.
+
+### 2026-12-14 — Boarding through glass
+
+In [0-3 study E](TUTORIAL_LAB.md#room-0-3-visual-studies), checking feet against the deck exposed a sprite anchor error in the staged animation. Check deck alignment at rest before judging travel. Hypothesis for playtest — fading a fixed brace as riders pass behind it can preserve depth while keeping the cabinet and crew readable.
+
+- **Art feedback, 2026-12-14.** For [0-3 D](TUTORIAL_LAB.md#room-0-3-visual-studies), Michael dropped the floor circuit. Show the cable coming from the wall and reserve its illumination for actual lift power. A seated plug alone is insufficient.
+
+- **Design hypothesis, 2026-12-14.** For [0-3](TUTORIAL_LAB.md#room-0-3-visual-studies), separate light from local repairs and light driven by the puzzle. Check that a player can tell when the lift is powered even if the specimen tanks or desk lights are already on.
+
 - **HUB arrival test, 2026-12-13.** Chromium returned 229.99999999999997 for a spawn at y=230. In [the HUB checks](../tests/e2e/hub.spec.ts), compare simulated coordinates to six decimal places while keeping roster identity and platform bounds strict.
 
 - **Observation, 2026-12-13 — hub spacing.** Test both directions when
@@ -621,7 +649,8 @@ current open playtest questions.
   him and brighter arcs in front.
 - **Lift.** The console rides on the platform. Its lamp pulses green when
   power is restored and returns to red when power is cut. Tinkerer operates
-  it from beside the cabinet to cycle Ground, Service, and Exit. Reset
+  it from beside the cabinet to travel directly between Ground and Exit
+  (updated 2026-12-14). Reset
   restores the plug, lamp, and lift to their starting states.
 - **Verified in Edge.** Both wrong outlets accepted the plug and triggered
   the timed shock. The green outlet powered the lift. The browser check also

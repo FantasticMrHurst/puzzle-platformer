@@ -53,6 +53,10 @@ export class LevelExit {
       );
   }
 
+  public hideBlockout(): void {
+    this.area.setVisible(false);
+    this.label.setY(this.area.y - this.area.height / 2 - 28);
+  }
   public reset(): void {
     this.setProgress(0, false);
   }

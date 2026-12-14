@@ -1,0 +1,34 @@
+{
+  "anchor": [48, 72],
+  "facing": "left",
+  "timing": "milliseconds per pose",
+  "release": [
+    ["float", 100],
+    ["fall", 300],
+    ["flop", 170],
+    ["alert", 340]
+  ],
+  "scurry": [
+    ["stride", 75],
+    ["contact", 75],
+    ["gather", 75],
+    ["kick", 75]
+  ],
+  "wait": [
+    ["sit", 1200],
+    ["alert", 600]
+  ],
+  "bed": [
+    ["leap", 320],
+    ["land", 130],
+    ["sit", 440],
+    ["rest", 320],
+    ["curl", 260],
+    ["tuck", 370]
+  ],
+  "sleep": [
+    ["sleep", 1900],
+    ["flick", 160],
+    ["sleep", 1300]
+  ]
+}

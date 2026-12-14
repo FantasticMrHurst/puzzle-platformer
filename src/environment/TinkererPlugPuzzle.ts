@@ -1,3 +1,4 @@
+import { addPowerStation, SOCKET_SPACING } from '../rendering/ArchiveStation';
 import type Phaser from 'phaser';
 
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
@@ -35,20 +36,12 @@ export interface PlugOutletOptions {
   }[];
 }
 
-export interface ColoredPlugOutlets {
-  readonly color: number;
-  readonly decoys: readonly {
-    readonly position: Position;
-    readonly color: number;
-  }[];
-}
-
 interface OutletPresentation {
   readonly position: Position;
   readonly shape?: PowerShape;
-  readonly plate: Phaser.GameObjects.Rectangle;
+  readonly plate?: Phaser.GameObjects.Rectangle;
   readonly marking?: Phaser.GameObjects.Graphics;
-  readonly sockets: readonly Phaser.GameObjects.Ellipse[];
+  readonly sockets?: readonly Phaser.GameObjects.Ellipse[];
   readonly label?: Phaser.GameObjects.Text;
 }
 
@@ -59,8 +52,8 @@ function paintOutlet(outlet: OutletPresentation, occupied: boolean): void {
     .setColor(
       occupied ? '#bbf7d0' : shape === undefined ? '#fecaca' : '#f8fafc',
     );
-  sockets.forEach((socket) => socket.setVisible(!occupied));
-  if (shape === undefined || marking === undefined) return;
+  sockets?.forEach((socket) => socket.setVisible(!occupied));
+  if (!plate || shape === undefined || marking === undefined) return;
 
   plate
     .setFillStyle(occupied ? PLUG_COLOR : OUTLET_WHITE)
@@ -79,38 +72,27 @@ function paintOutlet(outlet: OutletPresentation, occupied: boolean): void {
 function createOutlet(
   scene: Phaser.Scene,
   position: Position,
-  style?: PowerShape | number,
+  shape?: PowerShape,
 ): OutletPresentation {
   const { x, y } = position;
-  const color = typeof style === 'number' ? style : undefined;
-  const shape = typeof style === 'string' ? style : undefined;
-  const colored = color !== undefined;
   const outlet = {
     position,
     shape,
     plate: scene.add
-      .rectangle(
-        colored ? x : x + 14,
-        y,
-        64,
-        colored ? 60 : 84,
-        color ?? PLUG_COLOR,
-      )
-      .setStrokeStyle(4, colored ? 0xcbd5e1 : 0xfca5a5)
+      .rectangle(x + 14, y, 64, 84, PLUG_COLOR)
+      .setStrokeStyle(4, 0xfca5a5)
       .setDepth(3),
     sockets: [-9, 9].map((dy) =>
       scene.add.ellipse(x, y + dy, 8, 16, SOCKET_COLOR).setDepth(4),
     ),
     marking: shape === undefined ? undefined : scene.add.graphics().setDepth(4),
-    label: colored
-      ? undefined
-      : scene.add
-          .text(x + 14, y - 48, 'OUTLET', {
-            fontFamily: 'ui-monospace, monospace',
-            fontSize: '12px',
-          })
-          .setOrigin(0.5, 1)
-          .setDepth(6),
+    label: scene.add
+      .text(x + 14, y - 48, 'OUTLET', {
+        fontFamily: 'ui-monospace, monospace',
+        fontSize: '12px',
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(6),
   };
   paintOutlet(outlet, false);
   return outlet;
@@ -128,6 +110,10 @@ export class TinkererPlugPuzzle {
   private readonly targetOutlet: OutletPresentation;
   private readonly decoyOutlets: readonly OutletPresentation[];
   private readonly coloredOutlets: boolean;
+  private readonly feed?: Position;
+  private readonly light?: Phaser.GameObjects.Arc;
+  private readonly plugArt?: Phaser.GameObjects.Image;
+  private pulseSeconds = 0;
   private readonly idlePrompt: string;
   private readonly statusText: Phaser.GameObjects.Text;
   private readonly wireGraphics: Phaser.GameObjects.Graphics;
@@ -145,21 +131,21 @@ export class TinkererPlugPuzzle {
     scene: Phaser.Scene,
     public readonly data: TinkererPlugData,
     private readonly floorY: number,
-    outlets?: PlugOutletOptions | ColoredPlugOutlets,
+    outlets?: PlugOutletOptions | 'archive',
   ) {
     this.plugPosition = { ...data.plugStart };
-    this.coloredOutlets = outlets !== undefined && 'color' in outlets;
-    if (outlets !== undefined && 'color' in outlets) {
+    this.coloredOutlets = outlets === 'archive';
+    if (outlets === 'archive') {
       this.idlePrompt = 'POWER PLUG';
-      const outletY = floorY - 37;
-      this.targetOutlet = createOutlet(
-        scene,
-        { ...data.outlet, y: outletY },
-        outlets.color,
-      );
-      this.decoyOutlets = outlets.decoys.map(({ position, color }) =>
-        createOutlet(scene, { ...position, y: outletY }, color),
-      );
+      const center = { x: data.outlet.x, y: floorY - 37 };
+      const { feed, light } = addPowerStation(scene, center);
+      this.feed = feed;
+      this.light = light;
+      this.wireAnchor = this.feed;
+      this.targetOutlet = { position: center };
+      this.decoyOutlets = [-SOCKET_SPACING, SOCKET_SPACING].map((dx) => ({
+        position: { ...center, x: center.x + dx },
+      }));
     } else {
       this.idlePrompt =
         outlets === undefined
@@ -172,22 +158,25 @@ export class TinkererPlugPuzzle {
         ) ?? [];
     }
     this.plugVisual = scene.add.container(data.plugStart.x, data.plugStart.y);
-    const plugBody = scene.add.rectangle(
-      -6,
-      0,
-      30,
-      PLUG_HEIGHT,
-      this.coloredOutlets ? NEUTRAL_PLUG_COLOR : PLUG_COLOR,
-    );
-    this.plugVisual.add([
-      scene.add.rectangle(-18, 0, 15, 18, 0x374151).setStrokeStyle(2, 0x111827),
-      plugBody,
-      scene.add.rectangle(15, -9, 12, 6, 0xe5e7eb),
-      scene.add.rectangle(15, 9, 12, 6, 0xe5e7eb),
-    ]);
-    if (outlets === undefined) {
-      plugBody.setStrokeStyle(3, 0xfca5a5);
-      this.plugVisual.add(scene.add.rectangle(-6, 0, 12, 16, PLUG_BODY_COLOR));
+    if (this.coloredOutlets) {
+      this.plugArt = scene.add.image(0, 0, 'archive-plug');
+      this.plugVisual.add(this.plugArt);
+    } else {
+      const plugBody = scene.add.rectangle(-6, 0, 30, PLUG_HEIGHT, PLUG_COLOR);
+      this.plugVisual.add([
+        scene.add
+          .rectangle(-18, 0, 15, 18, 0x374151)
+          .setStrokeStyle(2, 0x111827),
+        plugBody,
+        scene.add.rectangle(15, -9, 12, 6, 0xe5e7eb),
+        scene.add.rectangle(15, 9, 12, 6, 0xe5e7eb),
+      ]);
+      if (outlets === undefined) {
+        plugBody.setStrokeStyle(3, 0xfca5a5);
+        this.plugVisual.add(
+          scene.add.rectangle(-6, 0, 12, 16, PLUG_BODY_COLOR),
+        );
+      }
     }
     this.plugVisual.setDepth(5);
     this.statusText = scene.add
@@ -260,11 +249,17 @@ export class TinkererPlugPuzzle {
       }
     }
 
+    this.pulseSeconds = this.isPowered()
+      ? Math.min(0.6, this.pulseSeconds + deltaSeconds)
+      : 0;
     this.updateWire(deltaSeconds);
     this.updatePresentation(activeCharacter);
     return consumed;
   }
 
+  public showPlugPrompt(visible: boolean): void {
+    this.statusText.setVisible(visible);
+  }
   public render(): void {
     const position =
       this.holder === null
@@ -276,9 +271,20 @@ export class TinkererPlugPuzzle {
       .setDepth(
         this.holder === null ? 5 : this.holder.visualObject.depth - 0.25,
       );
+    if (this.plugArt) {
+      const seated = this.connectedOutlet !== undefined;
+      // Side view in hand. At the wall the pins disappear behind the bezel.
+      this.plugArt
+        .setCrop(0, 0, seated ? 34 : 42, 30)
+        .setAngle(seated ? -90 : 0)
+        .setPosition(
+          seated ? PLUG_TIP_OFFSET - 4 : 0,
+          seated ? 6 : this.restOffset(),
+        );
+    }
     this.statusText.setPosition(
       position.x,
-      position.y - (this.coloredOutlets ? 58 : PLUG_HEIGHT / 2 + 10),
+      position.y - (this.coloredOutlets ? 169 : PLUG_HEIGHT / 2 + 10),
     );
     this.drawWire(this.getWireRoot(position));
   }
@@ -288,7 +294,9 @@ export class TinkererPlugPuzzle {
     this.mismatchSeconds = 0;
     this.release();
     this.plugOrientation = 1;
-    this.wireAnchor = null;
+    this.wireAnchor = this.feed ?? null;
+    this.pulseSeconds = 0;
+    this.statusText.setVisible(true);
     this.wireAnchorMarker.setVisible(false);
     this.plugPosition = { ...this.data.plugStart };
     this.resetWirePoints();
@@ -364,6 +372,7 @@ export class TinkererPlugPuzzle {
 
   private plugIn(outlet: OutletPresentation): void {
     this.connectedOutlet = outlet;
+    this.light?.setVisible(this.isPowered());
     this.release();
     this.plugPosition = {
       x: outlet.position.x - this.plugOrientation * PLUG_TIP_OFFSET,
@@ -386,6 +395,7 @@ export class TinkererPlugPuzzle {
     if (this.connectedOutlet === undefined) return;
     paintOutlet(this.connectedOutlet, false);
     this.connectedOutlet = undefined;
+    this.light?.setVisible(false);
   }
 
   private updatePresentation(
@@ -443,10 +453,22 @@ export class TinkererPlugPuzzle {
     this.dropSpeed = 0;
   }
 
+  private restOffset(): number {
+    return this.holder === null &&
+      !this.connectedOutlet &&
+      this.plugPosition.y >= this.floorY - PLUG_HEIGHT / 2
+      ? 10
+      : 0;
+  }
+
   private getWireRoot(position: Position): Position {
+    if (this.plugArt && this.connectedOutlet) {
+      const { x, y } = this.connectedOutlet.position;
+      return { x, y: y + 26 };
+    }
     return {
       x: position.x - this.plugOrientation * PLUG_TIP_OFFSET,
-      y: position.y,
+      y: position.y + (this.plugArt ? 4 + this.restOffset() : 0),
     };
   }
 
@@ -538,20 +560,32 @@ export class TinkererPlugPuzzle {
       1,
     );
     this.drawWirePath(root);
+    if (this.isPowered() && this.feed) {
+      const progress = this.pulseSeconds / 0.6;
+      this.wireGraphics.lineStyle(8, 0x42ff74, 0.32);
+      this.drawWirePath(root, progress);
+      this.wireGraphics.lineStyle(3, 0x85ffac);
+      this.drawWirePath(root, progress);
+    }
+    if (this.plugArt) return;
     this.wireGraphics.fillStyle(0xe5e7eb, 1).fillCircle(root.x, root.y, 4);
   }
 
-  private drawWirePath(root: Position): void {
+  private drawWirePath(root: Position, progress = 1): void {
     const anchor = this.getWireAnchor(root);
     this.wireGraphics.beginPath();
     this.wireGraphics.moveTo(anchor.x, anchor.y);
     if (this.wireAnchor !== null) {
-      for (let index = 1; index < this.wirePoints.length - 1; index += 1) {
+      for (
+        let index = 1;
+        index < (this.wirePoints.length - 1) * progress;
+        index += 1
+      ) {
         const point = this.wirePoints[index]!;
         this.wireGraphics.lineTo(point.x, point.y);
       }
     }
-    this.wireGraphics.lineTo(root.x, root.y);
+    if (progress === 1) this.wireGraphics.lineTo(root.x, root.y);
     this.wireGraphics.strokePath();
   }
 }

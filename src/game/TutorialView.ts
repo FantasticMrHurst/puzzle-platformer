@@ -18,6 +18,7 @@ export class TutorialView {
   private first?: PlayerCharacter;
   private second?: PlayerCharacter;
   private split = false;
+  private focus?: Phaser.GameObjects.Image;
   private progress = 0;
   private readonly shared = new Phaser.Math.Vector2();
   private readonly firstFocus = new Phaser.Math.Vector2();
@@ -59,6 +60,7 @@ export class TutorialView {
   }
 
   public reset(): void {
+    this.focus = undefined;
     this.main.useBounds = true;
     this.divider.setVisible(false);
     this.edges.setVisible(false);
@@ -69,12 +71,33 @@ export class TutorialView {
     this.first = this.second = undefined;
   }
 
+  private easeTo(target: Phaser.GameObjects.Components.Transform): void {
+    // Phaser's startFollow centers immediately. Keep the old scroll for the first lerp.
+    const { scrollX, scrollY } = this.main;
+    startPlatformCameraFollow(this.main, target);
+    this.main.setScroll(scrollX, scrollY);
+  }
+
   public update(
     roster: CharacterRoster<PlayerCharacter>,
     partner: PlayerCharacter | undefined,
     delta: number,
+    focus?: Phaser.GameObjects.Image,
   ): void {
     const first = roster.getActive();
+    if (focus) {
+      if (this.focus !== focus) {
+        this.reset();
+        this.focus = focus;
+        this.main.ignore(this.hints);
+        this.easeTo(focus);
+      }
+      return;
+    }
+    if (this.focus) {
+      this.reset();
+      this.easeTo(first.visualObject);
+    }
     if (this.first !== first || this.second !== partner) {
       const leaving = this.second && !partner;
       if (leaving) {
