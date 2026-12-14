@@ -23,6 +23,7 @@ The project is in pre-production. The first milestone is a movement prototype us
   Confirm the review at kickoff and name the baseline or open issue that
   matters for the task. Follow links to relevant decisions and detailed
   notes before revisiting an area.
+- Collaborate by default. Before making decisions or starting creative or implementation work, share the proposed direction and wait for Michael’s feedback and agreement. Proceed independently only where his instructions clearly delegate that choice, explicitly or implicitly. Managing a process alone does not grant creative approval.
 - Capture lessons as they emerge from feedback, playtests, research,
   failed attempts, or debugging. Do this without waiting for a reminder.
   Treat requests to remember or carry something forward as an instruction

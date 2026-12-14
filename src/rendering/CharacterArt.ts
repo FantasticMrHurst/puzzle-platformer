@@ -36,6 +36,12 @@ export interface CharacterArt {
     readonly fall: string;
     readonly liftoffSeconds: number;
   };
+  readonly recovery?: {
+    readonly takeoff: string;
+    readonly frames: Clip;
+    readonly landingMs: readonly number[];
+    readonly brakingMs: readonly number[];
+  };
   readonly wall?: {
     readonly cling: string;
     readonly slide: string;
@@ -114,6 +120,12 @@ export const CHARACTER_ART = {
     previewFlag: 'bruteArt',
     tuning: DEFAULT_BRUTE_POSE_TUNING,
     climb: 'brute',
+    recovery: {
+      takeoff: 'brute_jump_takeoff',
+      frames: ['brute_recover', 'brute_raise', 'brute_rack', 'brute_shoulder'],
+      landingMs: [85, 74, 80, 90],
+      brakingMs: [95, 95, 92, 90],
+    },
     grip: {
       push: numberedFrames('brute_push', 4),
       pull: numberedFrames('brute_pull', 4),
@@ -154,6 +166,7 @@ export function getCharacterArtFrames(art: CharacterArt): readonly string[] {
     jump.apex,
     jump.descend,
     jump.fall,
+    ...(art.recovery ? [art.recovery.takeoff, ...art.recovery.frames] : []),
     ...(wall ? [wall.cling, wall.slide, wall.kick] : []),
     ...(grip ? [...grip.push, ...grip.pull] : []),
     ...(brace?.frames ?? []),

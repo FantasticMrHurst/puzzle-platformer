@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { TinkererCompanion } from '../../entities/TinkererCompanion';
 import { getCharacterDefinition } from '../../entities/CharacterCatalog';
 import { PLATFORM_CAMERA_LOOK_ABOVE_PX } from '../PlatformCamera';
+import { preloadHammer } from '../../rendering/BruteHammer';
 import { CHARACTER_ART } from '../../rendering/CharacterArt';
 import { TinkererArt } from '../../rendering/TinkererArt';
 import { LadderClimbAnimation } from '../../rendering/LadderClimbAnimation';
@@ -24,17 +25,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   public preload(): void {
-    const params = new URLSearchParams(window.location.search);
-    const level = params.get('level');
-    for (const [id, art] of Object.entries(CHARACTER_ART)) {
-      if (
-        id === 'pilot' ||
-        (id === 'brute' && (level === TUTORIAL_LAB_ID || level === HUB_ID)) ||
-        params.get(art.previewFlag) === '1'
-      ) {
-        this.load.atlas(art.textureKey, art.textureUrl, art.atlasUrl);
-      }
+    for (const art of Object.values(CHARACTER_ART)) {
+      this.load.atlas(art.textureKey, art.textureUrl, art.atlasUrl);
     }
+    preloadHammer(this);
     TinkererArt.preload(this);
     LadderClimbAnimation.preload(this);
     TinkererCompanion.preload(this);

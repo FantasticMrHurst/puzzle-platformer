@@ -24,8 +24,9 @@ test('0-3 waits for the whole crew and delivers them to the HUB arrival', async 
   for (const actor of arrived) {
     expect(actor.position.x).toBeGreaterThan(arrival.x);
     expect(actor.position.x).toBeLessThan(arrival.x + arrival.width);
-    expect(actor.position.y).toBe(
+    expect(actor.position.y).toBeCloseTo(
       hub.characters.find((c) => c.id === actor.id)!.spawn.y,
+      6,
     );
   }
 });
@@ -57,5 +58,11 @@ test('hub opens with three playable characters and resets to the one-way arrival
   await page.keyboard.up('d');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Reset Room' }).click();
-  await expect.poll(positions).toEqual(start);
+  await expect.poll(positions).toEqual(
+    start.map(({ id, x, y }) => ({
+      id,
+      x: expect.closeTo(x, 6),
+      y: expect.closeTo(y, 6),
+    })),
+  );
 });

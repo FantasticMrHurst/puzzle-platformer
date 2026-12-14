@@ -9,3 +9,26 @@ test-results/
 .env.*
 !.env.example
 
+# Local art studies and offline previews. Runtime assets live under src/.
+/Batch-A/
+/Batch-A.zip
+/Batch-B/
+/Batch-B.zip
+/Brute-Movement/
+/Brute-Movement.zip
+/Brute-V2/
+/Brute-V2.zip
+/Counterweight-Hall.zip
+/Pilot-Intro.html
+/Room-02/
+/Room-02-D/
+/Room-02-D.zip
+/Statue-Passage/
+/Statue-Passage.zip
+/forest-far.png
+/forest-midground.png
+/generated_images/
+/moss-stone.png
+/room-0-1-v2.png
+/room-0-1.png
+/statue-ring.png

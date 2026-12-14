@@ -16,6 +16,10 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-13 — Obsidian machinery and HUB reconciliation
+
+On `tutorial-obsidian-machinery` at `c140127`, combined the HUB arrival and controls with the city, ambient particles and contact-timed hammer work for [issue #31](https://github.com/FantasticMrHurst/puzzle-platformer/issues/31). Restoring the local changes after switching branches left conflicts in both session documents and two scenes. Kept both histories, HUB routing and the HUB brace restriction. Local source packs and offline previews remain on disk outside the staged game. A clean Node 22 install passed typecheck, lint, formatting, 62 unit tests, production build and 13 Playwright tests after fixing an exact floating-point comparison in the HUB arrival test. Next publish the feature branch for review and check physical pad feel.
+
 ### 2026-12-13 — HUB and tutorial handoff
 
 - On `feature/tutorial-level-next`, the team liked the raised arrival
@@ -42,6 +46,82 @@ takeoffs. All three cleared both return jumps. Pilot cleared the 1-0
 rise, Brute and Tinkerer climbed his ladder, and the blue lock stopped
 entry. Next playtest the route continuously with two physical controllers.
 No unlock condition has been chosen for 3-0.
+
+### 2026-12-13 — Break on hammer contact
+
+On codex/tutorial-fallen-hand, Michael replaced instant breaks with [full hammer swings](ART_ASSET_PIPELINE.md#brute-v2-playback). Staged Chromium checks confirmed the tutorial hatch and lab floor break on slam, the concealed wall and pulley break on reach, and the weight releases on the same step. Verified pause during windup and follow-through during the drop. Typecheck, build, source/test lint and formatting, 59 unit tests and 11 Playwright tests passed. Full lint still flags two errors in the untracked Brute-V2/render.js study. Next review interruption feel on a physical pad.
+
+### 2026-12-13 — Brute V2 in gameplay
+
+On codex/tutorial-fallen-hand, integrated [movement, climbing, hammer strikes and sounds](ART_ASSET_PIPELINE.md#brute-v2-playback). Preserved movement physics, grip, brace and instant breaks. Solid surfaces play the full windup. Verified keyboard and simulated pad input in Chromium, including mirrored wall swings, buffered slams, jump recovery, grip reversal, ladder, brace, hatch, concealed wall, pulley, pause and reset. Typecheck, build, source/test lint and formatting, 53 unit tests and 11 Playwright tests passed. Full lint still reports two issues in the untracked Brute-V2/render.js preview. Review break timing, audio balance and physical pad feel next.
+
+### 2026-12-13 — Brute V2 movement sprites
+
+Michael accepted the hammer study for the first game version and asked for two-handed runs and jumps, right hand nearest the head. Git denied branch creation on codex/tutorial-fallen-hand. Kept the [44 movement slots and preview](ART_ASSET_PIPELINE.md#brute-v2-playback) separate from live V1. Checked all 35 Phaser entries against PNGs, grip edges, foot bounds, unchanged neighboring climb rows, the rendered movie and ZIP. Exercised the viewer controls in a Node harness. No live playtest. Review grip and foot slide, then wire the extra recovery poses without delaying input.
+
+### 2026-12-13 — Ambient particles from the hammer study
+
+On codex/tutorial-fallen-hand, Michael selected consistent motion with environment colors. Added [ambient motes](TUTORIAL_LAB.md#ambient-particles) throughout gameplay. The Brute V2 preview, impact effects and live V1 character remain separate. Checked Chromium views in the tutorial forest, city, corridor, Verdant Ruins and Crew Abilities Lab. Observed drifting and paused offsets. Typecheck, source/test lint and formatting, build, 50 unit tests and 11 Playwright tests passed. Full lint flagged the untracked Brute-V2/render.js at lines 2 and 97. Keep the preview out of the runtime change. Next review contrast during traversal and continue the separate hammer study.
+
+### 2026-12-13 — Brute V2 hammer study
+
+Michael selected the speckled trousers and removed the pouch. Git denied branch creation on codex/tutorial-fallen-hand. Kept the study separate in [Brute-V2](ART_ASSET_PIPELINE.md#brute-v2-playback), preserving the live V1 atlas and gameplay. Checked rendered contact sequences, grounded boot positions, MP4 streams and ZIP integrity. A Node harness exercised the embedded renderer, simulated keyboard and pad events, half speed and buffered repeats. Chromium exited with SIGTRAP. Next play the HTML with sound and a physical pad, compare solid and breakable surfaces and review pose continuity before integration.
+
+### 2026-12-13 — Brute V2, trouser variation
+
+On codex/tutorial-fallen-hand, visually checked the alternate Master Craftsman concept `generated_images/exec-fe9629f2-20b2-416c-9687-3efc4ce3b29d.png`. The apron is removed, the pouch remains and the trousers have stone-dust speckles. Await outfit choice before animation. No runtime change or playtest.
+
+### 2026-12-13 — Brute V2, Master Craftsman
+
+On codex/tutorial-fallen-hand, Michael chose B as the new base. Visually checked `generated_images/exec-36638e5f-2eba-4059-a93b-1f34e95c8008.png` against the lineup for combed-back hair feeding one braid, crossed harness and triangle, A’s worn apron and C’s raw obsidian with B’s brasswork. Pending review before idle and smash animation tests. No runtime edits or playtest.
+
+### 2026-12-13 — Brute V2, C4
+
+On codex/tutorial-fallen-hand, Michael supplied a half-up hairstyle reference. Visually checked `generated_images/exec-4cbfb92a-96bb-46ac-80a3-917894a4ee10.png` against C3. The white hair now touches the shoulder guard and a loose lock frames the face. Await review before animation. No runtime changes or playtest.
+
+### 2026-12-13 — Brute V2, C3
+
+On codex/tutorial-fallen-hand, C3 supersedes C2’s long hair and layered guard. Visually checked `generated_images/exec-67c6181f-adf0-490b-8f27-c934457834f0.png` for short hair below the bun, one shoulder cap and crossed straps. Await review before animating. No runtime change or playtest.
+
+### 2026-12-13 — Brute V2, Deep Miner revision
+
+On codex/tutorial-fallen-hand, Michael requested a top bun, straight hair down the back and shoulder protection for C. Visually reviewed `generated_images/exec-9a9b2bb3-efe8-49f3-a718-318f834113d2.png` with layered leather, brass and obsidian shoulder guards. Await design approval before animation. Check hair clearance around the hammer at sprite size. No runtime changes or playtest.
+
+### 2026-12-13 — Brute V2 concept review
+
+Reviewed the V1 atlas and Variant D on codex/tutorial-fallen-hand. Git blocked branch creation. Michael approved exploring three looks. The local sheet `generated_images/exec-f9856c6e-60f2-47f0-ae5a-1bfbeb33af5c.png` shows Stoneworker, Master Craftsman and Deep Miner. Visually checked the lineup. No runtime changes or playtest. Await Michael’s choice before testing idle, floor and wall impacts at game scale. Preserve [approved movement](ART_ASSET_PIPELINE.md#moving-objects).
+
+### 2026-12-13 — Room 0-2 Variant D integration
+
+On codex/tutorial-fallen-hand, Michael approved implementation. Integrated [the underground city](TUTORIAL_LAB.md#room-0-2-blockout) over the accepted physics. The dev shortcut is `?level=tutorial-lab&startRoom=0-2`. Typecheck, lint, build, 50 unit tests, 11 Playwright checks and source/test formatting passed. Full formatting flagged nine untracked review files. Staged Chromium checks covered the puzzle, rescue and simulated two-pad split. Next play the uninterrupted route with physical controllers and review the pit and wall-jump readability.
+
+### 2026-12-13 — Room 0-2 Variant D art review
+
+On codex/tutorial-fallen-hand, Michael selected D with freight machinery, a flush plate and a portable canister. Prepared [the new art pack](TUTORIAL_LAB.md#room-0-2-blockout) separately from the old studies. Compared 28 bounds with TypeScript, checked 454 terrain cells, camera coverage and simulated review controls. Browser startup failed. Keep the live blockout until Michael reviews the visuals and authorizes integration.
+
+### 2026-12-13 — Combined 0-2 city draft
+
+Kept the live blockout on codex/tutorial-fallen-hand. Visually checked one [combined scene](TUTORIAL_LAB.md#room-0-2-blockout) for capsules, water power, vertical neighborhoods and distinct residents. No in-game tests. Await Michael’s feedback before production.
+
+### 2026-12-13 — Room 0-2 underground city studies
+
+Kept the live blockout on codex/tutorial-fallen-hand. Reviewed three concept images with Brute for the [city brief](TUTORIAL_LAB.md#room-0-2-blockout) — canal neighborhood, obsidian workshop and waterfall terraces. Visual review only. No gameplay or parallax tests. Await Michael’s selection or revisions before production.
+
+### 2026-12-13 — Agree on direction before production
+
+Michael requested collaboration before decisions and creation. Updated the [working agreements](../AGENTS.md#working-agreements) and checked that the [room notes](TUTORIAL_LAB.md#room-0-2-blockout) mark the assistant’s 0-2 concept as unapproved. The live blockout remains the baseline. No art or gameplay changes. Discuss the room’s direction with Michael before resuming.
+
+### 2026-12-13 — Counterweight Hall art review
+
+On codex/tutorial-fallen-hand, preserved live 0-2 geometry. Room-02 contains 75 PNGs, placement data, offline previews and an implementation handoff. Checked 28 footprints, paired states and two-axis coverage. Chromium startup denied. Await art review before Phaser integration and live two-pad tests.
+
+### 2026-12-13 — Stoic Brute alternate
+
+On codex/tutorial-fallen-hand, retained the inquisitive portrait and checked the 920 px crossed-arm alternate facing left. Try “And who are you supposed to be?” with Pilot on the left. Two-person staging remains pending.
+
+### 2026-12-13 — Brute first meeting portrait
+
+On codex/tutorial-fallen-hand, matched the A2 Pilot portrait height and checked the left-facing Brute against his sprite. The transparent src/ui/brute-inquisitive.png is art only. Next stage Brute on the right asking “Who are you?” with Pilot on the left.
 
 ### 2026-12-12 — Pilot opening dialogue wording
 

@@ -149,7 +149,7 @@ export class SmashablePulley {
     }
   }
 
-  public tryBreak(character: PlayerCharacter): boolean {
+  public canBreak(character: PlayerCharacter): boolean {
     if (
       this.isBroken() ||
       !character.hasAbility('break-barrier') ||
@@ -170,8 +170,11 @@ export class SmashablePulley {
       target.top - actor.bottom,
       actor.top - target.bottom,
     );
-    if (gapX > this.breakReach || gapY > this.breakReach) return false;
+    return gapX <= this.breakReach && gapY <= this.breakReach;
+  }
 
+  public tryBreak(character: PlayerCharacter): boolean {
+    if (!this.canBreak(character)) return false;
     this.setBroken(true);
     return true;
   }

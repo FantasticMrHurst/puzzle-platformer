@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addAmbientMotes } from '../../rendering/AmbientMotes';
 
 import {
   drawPowerChalkboard,
@@ -263,6 +264,14 @@ export class TestRoomScene extends Phaser.Scene {
 
     this.configureWorld(this.level);
     this.createBackdrop(this.level);
+    const left = this.tutorialRoom021Start ? TUTORIAL_ROOMS[2].x : 0;
+    const { width, height } = this.level.world;
+    addAmbientMotes(this, 'machinery', {
+      x: left,
+      y: 0,
+      width: width - left,
+      height,
+    });
     this.level.staticGeometry.forEach((geometry) => {
       const rectangle = this.createStaticGeometry(geometry);
       if (geometry.id === 'room-021-drop-floor') {
@@ -1474,15 +1483,22 @@ export class TestRoomScene extends Phaser.Scene {
     ) {
       return;
     }
-    if (this.smashablePulley?.tryBreak(activeCharacter)) {
-      this.counterweight?.drop();
+    const target = [
+      this.smashablePulley,
+      this.breakableFloor,
+      this.secretWall,
+    ].find((object) => object?.canBreak(activeCharacter));
+    if (target) {
+      activeCharacter.swingHammer({
+        kind: target === this.breakableFloor ? 'floor' : 'wall',
+        x: target.physicsObject.x,
+        onContact: () => {
+          if (target.tryBreak(activeCharacter) && target !== this.secretWall)
+            this.counterweight?.drop();
+        },
+      });
       return;
     }
-    if (this.breakableFloor?.tryBreak(activeCharacter)) {
-      this.counterweight?.drop();
-      return;
-    }
-    if (this.secretWall?.tryBreak(activeCharacter)) return;
 
     if (
       this.mechanismConsoles.some((consoleObject) =>
@@ -1512,15 +1528,7 @@ export class TestRoomScene extends Phaser.Scene {
       return;
     }
 
-    if (
-      this.isHub ||
-      !activeCharacter.hasAbility('prototype-brace') ||
-      this.smashablePulley !== undefined ||
-      this.breakableFloor !== undefined
-    ) {
-      return;
-    }
-
+    if (this.isHub || !activeCharacter.hasAbility('prototype-brace')) return;
     const canGripBlock =
       !activeCharacter.isBraced() &&
       this.pushableBlocks.some((block) =>
@@ -1529,7 +1537,10 @@ export class TestRoomScene extends Phaser.Scene {
           activeCharacter,
         ),
       );
-    if (!canGripBlock) {
+    if (canGripBlock) return;
+    if (this.smashablePulley || this.breakableFloor) {
+      activeCharacter.swingHammer();
+    } else {
       activeCharacter.toggleBraceStance();
     }
   }

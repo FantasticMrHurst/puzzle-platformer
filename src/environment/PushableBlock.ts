@@ -80,6 +80,14 @@ export class PushableBlock {
       .setDepth(6);
   }
 
+  public hideBlockout(): void {
+    this.physicsObject.setVisible(false);
+    this.statusText.setOrigin(
+      0.5,
+      1 + (this.data.height / 2 + 6) / this.statusText.height,
+    );
+  }
+
   public prepareStep(
     signalActive: boolean,
     activeCharacter: PlayerCharacter,

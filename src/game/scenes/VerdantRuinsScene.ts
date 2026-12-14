@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addAmbientMotes } from '../../rendering/AmbientMotes';
 
 import { RedExplorer } from '../../entities/RedExplorer';
 import { CarryCrate } from '../../environment/CarryCrate';
@@ -100,6 +101,12 @@ export class VerdantRuinsScene extends Phaser.Scene {
     this.ability = new KeyboardAbilityInput(keyboard);
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.art = new VerdantRuinsArt(this);
+    addAmbientMotes(
+      this,
+      'forest',
+      { x: 0, y: 0, width: WORLD_WIDTH, height: WORLD_HEIGHT },
+      -3,
+    );
     this.solids = FOREST_TERRAIN.map((region) => this.addSolid(region));
 
     const {
