@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import clips from '../assets/tutorial/workshop/clips.json';
-import valve from '../assets/tutorial/workshop/valve.png?url';
-import fitting from '../assets/tutorial/workshop/fitting.png?url';
-import carrier from '../assets/tutorial/workshop/carrier.png?url';
 import furnace from '../assets/tutorial/workshop/furnace.png?url';
 import tubes from '../assets/tutorial/workshop/tubes.png?url';
 
-const art = { valve, fitting, carrier, furnace, tubes };
+import valve from '../assets/tutorial/workshop/valve.png?url';
+import fitting from '../assets/tutorial/workshop/fitting.png?url';
+import carrier from '../assets/tutorial/workshop/carrier.png?url';
+
+const art = { furnace, tubes, valve, fitting, carrier };
 const names = Object.keys(art) as (keyof typeof art)[];
 const key = (name: keyof typeof art) => 'tutorial-workshop-' + name;
 

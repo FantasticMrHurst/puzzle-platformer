@@ -541,6 +541,10 @@ current open playtest questions.
 
 ## Learning log
 
+### 2026-12-15 — Workshop character animation
+
+Clean the original pose out of the scenery before animating a character that was painted into it. Build full-body poses around tool contact and planted feet. Inspect the raised, contact and recovery poses, then watch the loop at gameplay scale. For the workshop workers, start with a separate character reference and draw clean key poses. Each limb appears once, with the near and far sides ordered consistently. Keep feet planted for standing tasks and draw the canister throughout its bend and lift without flipping the worker. Review the loop over the stationary workshop before using it in the room.
+
 ### 2026-12-15 — Split-screen timing
 
 Check both test and job limits. In [main CI](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/49543444351/attempts/1), three split-screen attempts used nearly five minutes before the job ran out of time during a later test. [Pages](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/49543444453) completed the same split-screen journey in 49 seconds. Keep the rendered divider and regroup checks when adjusting CI time limits.

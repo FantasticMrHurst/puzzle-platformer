@@ -51,7 +51,7 @@ export class TutorialCity {
       control,
     } of placement.layers) {
       // Draw in front of the distant city and behind the workshop and solids.
-      if (file === 'works/workshop') {
+      if (file === 'works/animated-workshop') {
         addAmbientMotes(scene, 'city', {
           x: room.x,
           y: 0,
@@ -80,7 +80,7 @@ export class TutorialCity {
           clipHeight ?? image.height,
         );
       }
-      if (file === 'works/workshop')
+      if (file === 'works/animated-workshop')
         this.updateWorkshop = addWorkshopAnimation(scene, image.x, image.y);
       if (motion === 'turn') {
         image
