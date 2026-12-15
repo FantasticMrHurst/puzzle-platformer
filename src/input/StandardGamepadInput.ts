@@ -3,7 +3,6 @@ import type { RawPlayerInput } from './PlayerIntent';
 // Physical button positions in the browser's standard gamepad mapping.
 const CROSS = 0;
 const SQUARE = 2;
-const TRIANGLE = 3;
 const L1 = 4;
 const R1 = 5;
 const DPAD_UP = 12;
@@ -19,7 +18,6 @@ interface GamepadIntent {
   readonly primaryHeld: boolean;
   readonly primaryPressed: boolean;
   readonly cycleDirection: -1 | 0 | 1;
-  readonly grabPressed: boolean;
   readonly climbAxis: -1 | 0 | 1;
 }
 
@@ -49,7 +47,6 @@ export class StandardGamepadInput {
     primary: false,
     previousCharacter: false,
     nextCharacter: false,
-    grab: false,
   };
 
   public sample(): GamepadIntent {
@@ -66,7 +63,6 @@ export class StandardGamepadInput {
       primary: pressed(SQUARE),
       previousCharacter: pressed(L1),
       nextCharacter: pressed(R1),
-      grab: pressed(TRIANGLE),
     };
     const previous = this.previous;
     this.previous = current;
@@ -87,7 +83,6 @@ export class StandardGamepadInput {
       primaryPressed: current.primary && !previous.primary,
       cycleDirection:
         previousCharacter === nextCharacter ? 0 : previousCharacter ? -1 : 1,
-      grabPressed: current.grab && !previous.grab,
       climbAxis: up === down ? 0 : up ? -1 : 1,
     };
   }

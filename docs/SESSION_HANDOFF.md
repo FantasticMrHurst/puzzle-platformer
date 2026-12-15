@@ -16,6 +16,50 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-14 — Open lift rails
+
+On feature/room-03-c3, Michael requested removal of the diagonal above the elevator. Removed the truss and tie plate from the [station](TUTORIAL_LAB.md#room-0-3-visual-studies), superseding the support detail below. Both rails and lift behavior remain unchanged. Type checks and rendering lint passed. In a staged powered ride, the truss texture was absent and Tinkerer reached Exit from Ground. Ready for visual review.
+
+### 2026-12-14 — Station props and lift supports
+
+On feature/room-03-c3, enlarged the foreground desk and reduced the glazed study at the original sill. Attached the rear truss to both rails and the gallery. Seated the crate on the deck, matched the weight to Brute’s grip, realigned the rope ends and added a visible plate light. See [station notes](TUTORIAL_LAB.md#room-0-3-visual-studies). Platform and collision bounds are unchanged.
+
+Type checks, build, 66 unit and 15 browser tests passed. After the final rope endpoint adjustment, replayed the smash, grip and pull to the active plate with staged positions. Checked a staged powered lift ride to Exit. Review [plate visibility](http://127.0.0.1:5174/?level=tutorial-lab&testHandoff=0-3&guide=off) and [desk scale](http://127.0.0.1:5174/?level=tutorial-lab&testHandoff=0-3&testPlug=1&guide=off) with the owners in local test mode.
+
+### 2026-12-14 — C.3 ceiling and reading desk
+
+On feature/room-03-c3, revised the [station](TUTORIAL_LAB.md#room-0-3-visual-studies) after feedback. One scrolling glass roof replaces the three separate cutouts. The clock and floral arch stay fixed, and the train stays with the tracks. The desk and stool are independent foreground scenery. Camera, terrain and controls are unchanged.
+
+Checked the clock in a jump and during lateral movement, the gallery train and Tinkerer beside the desk. Type checking, rendering lint, 66 unit tests and all 15 browser tests passed on the final run. An earlier run failed at the 0-1 rope reel check. Review the [ceiling](http://127.0.0.1:5174/?level=tutorial-lab&testHandoff=0-3&guide=off) and [desk](http://127.0.0.1:5174/?level=tutorial-lab&testHandoff=0-3&testPlug=1&guide=off) in local test mode. Switch to Tinkerer with 3 for the desk. Confirm scale and motion with the owners.
+
+### 2026-12-14 — Crew hatch and art review
+
+On feature/room-03-c3, resolved the [upper hatch](TUTORIAL_LAB.md#room-0-21-transition-blockout) catch noted below. The crew gathers on the closed hatch and drops together without moving platforms or changing the camera. Read the full rulebook at kickoff and reopen [Game art review](LEVEL_DESIGN_RULEBOOK.md#game-art-review) immediately before each art pass. The GitHub issue and PR templates now prompt contributors to record their checks.
+
+Reproduced Tinkerer sticking at the lip and replayed the approach successfully. Type checks, lint, builds, 66 unit tests and 15 browser tests passed against the local project. Browser tests used the local test server. Check the brief loss of steering with physical controllers in co-op.
+
+### 2026-12-14 — Upper cavern and C.3 parallax
+
+On feature/room-03-c3, restored the 1× shared camera, superseding the zoom below. Kept the C.3 platform art and mechanism fixes. The village and train now use the flooded tunnel's horizontal scroll rate behind stationary architecture. The [upper viaduct](TUTORIAL_LAB.md#room-0-21-transition-blockout) carries the 0-2 city into the existing open fall with a cable car, swaying light and retracting deck. No new collision bodies.
+
+Type checks, lint, production build, 66 unit tests and 14 browser tests passed. Walked all three characters through the drop and checked the landing. Existing exit overlap can open the hatch while the last character still stands on the lip. Stepping farther onto the hatch worked. Review that timing separately before changing the trigger or movement rules.
+
+### 2026-12-14 — Room 0-3 camera and station layers
+
+Supersedes the panorama pass below. Widened the room view to 0.56×, separated the flooded tunnel from the fixed arch and station, tied the pulley to the gate post, aligned the pressure plate with its trigger and increased prompt size. Kept gameplay coordinates intact. See [station framing](TUTORIAL_LAB.md#room-0-3-station-art-c3).
+
+### 2026-12-14 — Room 0-3 depth pass
+
+Reduced the C.3 hall width from 3660 to 2520, preserved its proportions and added parallax. The workshop sits on the foreground floor. Checked the landing, exit deck and archive at 1280 × 720. Camera settings, platform positions and interactions are unchanged.
+
+### 2026-12-14 — Room 0-3 C.3 station
+
+On feature/room-03-c3 from 9f251ef with the pending Tinkerer controls, integrated [C.3](TUTORIAL_LAB.md#room-0-3-station-art-c3) for #29 and #33. Preserved level coordinates and gameplay logic. Recorded [background review checks](LEVEL_DESIGN_RULEBOOK.md#background-art-and-playable-surfaces). Type checking, lint, formatting of changed code, 66 unit tests, 14 Chromium tests and the production build passed. Visually checked entry and overview. Verified the secret wall with a staged hammer strike, passage and reset. Next play the complete route and assess the secret clue without prior knowledge.
+
+### 2026-12-14 — Tinkerer plug controls
+
+On feature/tinkerer-primary-action from 9f251ef, unified plug actions with F, PlayStation Square and Xbox X for both players. A successful lift or console action consumes the press. Updated the prompts and added a Room 0-3 browser test for keyboard pickup, simulated controller connection and keyboard unplugging. Type checking, lint, 66 unit tests, 14 browser tests and the production build passed. Next check the feel on a physical controller. Related to [#29](https://github.com/FantasticMrHurst/puzzle-platformer/issues/29).
+
 ### 2026-12-14 — Frame-rate independent tutorial camera
 
 On `codex/frame-rate-camera-follow` from d86c4c6, addressed the [0-2.1 crew fall](TUTORIAL_LAB.md#room-0-21-transition-blockout) failure in main CI and Pages after #67. Shared camera easing now uses elapsed time with the same catch-up cap as physics. Preserved the existing browser test and added unit coverage for smoothing. A clean Node 22 copy passed npm ci, type checking, lint, formatting, 66 unit tests, 13 Chromium tests and production builds. The unchanged fall test also passed three times with an additional 100 ms per animation frame and zero retries. Next verify hosted CI and the Pages deployment after merge. Related to #53.

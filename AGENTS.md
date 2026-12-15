@@ -23,6 +23,7 @@ The project is in pre-production. The first milestone is a movement prototype us
   Confirm the review at kickoff and name the baseline or open issue that
   matters for the task. Follow links to relevant decisions and detailed
   notes before revisiting an area.
+- Immediately before every art pass, reopen the working branch’s [game art review](docs/LEVEL_DESIGN_RULEBOOK.md#game-art-review). This includes concept prompts, revisions, animation and rendering changes, even midway through a coding session. State what to keep, change and verify in the chat or issue. Check the result at gameplay scale and carry lessons into that same section.
 - Collaborate by default. Before making decisions or starting creative or implementation work, share the proposed direction and wait for Michael’s feedback and agreement. Proceed independently only where his instructions clearly delegate that choice, explicitly or implicitly. Managing a process alone does not grant creative approval.
 - Capture lessons as they emerge from feedback, playtests, research,
   failed attempts, or debugging. Do this without waiting for a reminder.

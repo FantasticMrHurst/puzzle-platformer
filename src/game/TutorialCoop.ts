@@ -14,7 +14,6 @@ export function playerControls(
   intent: PlayerIntent,
   climbAxis: -1 | 0 | 1,
   primaryPressed: boolean,
-  grabPressed: boolean,
   useAbility: (character: PlayerCharacter) => void,
 ) {
   if (character.isShocked()) return undefined;
@@ -22,14 +21,13 @@ export function playerControls(
     character,
     intent,
     climbAxis,
-    primaryPressed || grabPressed,
+    primaryPressed,
   );
   if (primaryPressed && !controls?.locked) useAbility(character);
   if (ladder?.isCasting(character)) return undefined;
   return {
     intent: controls?.intent ?? intent,
     climbAxis: controls?.climbAxis ?? climbAxis,
-    grabPressed,
   };
 }
 
@@ -42,7 +40,6 @@ export class TutorialCoop {
   public climbAxis: -1 | 0 | 1 = 0;
   public primaryHeld = false;
   public primaryPressed = false;
-  public grabPressed = false;
 
   public sample(
     roster: CharacterRoster<PlayerCharacter>,
@@ -87,19 +84,17 @@ export class TutorialCoop {
     this.climbAxis = input.climbAxis;
     this.primaryHeld = input.primaryHeld && !this.suppressAbility;
     this.primaryPressed ||= input.primaryPressed && !this.suppressAbility;
-    this.grabPressed ||= input.grabPressed && !changed;
   }
 
   public clearEdges(): void {
     this.intent = { ...this.intent, jumpPressed: false, jumpReleased: false };
     this.primaryPressed = false;
-    this.grabPressed = false;
   }
 
   public reset(): void {
     this.partner = undefined;
     this.intent = NEUTRAL_PLAYER_INTENT;
-    this.primaryPressed = this.primaryHeld = this.grabPressed = false;
+    this.primaryPressed = this.primaryHeld = false;
     this.climbAxis = 0;
     this.mapper.reset();
   }

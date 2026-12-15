@@ -1,3 +1,4 @@
+import { addUpperCavern } from '../../rendering/UpperCavern';
 import { createArchiveInterior } from '../../rendering/ArchiveInterior';
 import Phaser from 'phaser';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
@@ -36,7 +37,6 @@ import { RangedTarget } from '../../environment/RangedTarget';
 import { NEUTRAL_AIM_INTENT, type AimIntent } from '../../input/AimIntent';
 import { KeyboardAimInput } from '../../input/KeyboardAimInput';
 import { KeyboardAbilityInput } from '../../input/KeyboardAbilityInput';
-import { KeyboardGrabInput } from '../../input/KeyboardGrabInput';
 import { KeyboardCharacterSelectionInput } from '../../input/KeyboardCharacterSelectionInput';
 import { KeyboardInput } from '../../input/KeyboardInput';
 import { KeyboardRoomInput } from '../../input/KeyboardRoomInput';
@@ -60,7 +60,6 @@ import {
   TUTORIAL_ROOM_03_START_PILLAR_SHIFT_X,
   TUTORIAL_ROOM_03_CONTINUATION_WALL,
   TUTORIAL_ROOM_03_PULLEY_PLATFORM,
-  TUTORIAL_ROOM_03_X,
   TUTORIAL_ROOMS,
 } from '../../levels/tutorialLab';
 import {
@@ -120,7 +119,6 @@ export class TestRoomScene extends Phaser.Scene {
   private keyboardInput!: KeyboardInput;
   private aimInput!: KeyboardAimInput;
   private abilityInput!: KeyboardAbilityInput;
-  private grabInput!: KeyboardGrabInput;
   private selectionInput!: KeyboardCharacterSelectionInput;
   private roomInput!: KeyboardRoomInput;
   private gamepadInput?: StandardGamepadInput;
@@ -173,16 +171,22 @@ export class TestRoomScene extends Phaser.Scene {
   private roomComplete = false;
   private primaryAbilityHeld = false;
   private primaryAbilityPressed = false;
-  private grabPressed = false;
   private aimIntent: AimIntent = NEUTRAL_AIM_INTENT;
   private tutorialRoom03 = false;
   private tutorialRoom03Handoff?: TutorialRoom03Handoff;
   private tutorialRoom021Start = false;
   private tutorialRoom021DropFloor?: Phaser.GameObjects.Rectangle;
   private tutorialRoom021Exit?: Phaser.Geom.Rectangle;
+  private hatchLineup?: {
+    character: PlayerCharacter;
+    from: number;
+    to: number;
+  }[];
+  private lineupSeconds = 0;
   private tutorialRoom021FallStarted = false;
   private tutorialRoom021Landed = false;
   private tutorialBasementSpawns?: LevelData['characters'];
+  private cavern?: ReturnType<typeof addUpperCavern>;
   private tutorialSectionHud?: Phaser.GameObjects.Text;
 
   public constructor(key = 'test-room') {
@@ -201,6 +205,11 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   public init(data: unknown): void {
+    this.hatchLineup = undefined;
+    this.tutorialRoom021Landed = false;
+    this.tutorialRoom021FallStarted = false;
+    this.cavern = undefined;
+    this.tutorialSectionHud = undefined;
     this.archive = undefined;
     this.rescueFocus = undefined;
     this.tank = undefined;
@@ -254,6 +263,7 @@ export class TestRoomScene extends Phaser.Scene {
     }
     this.gamepadInput =
       this.isHub ||
+      this.level.tinkererPlugs.length > 0 ||
       this.level.id === 'relay-station' ||
       this.level.id === CREW_ABILITIES_LAB_ID
         ? new StandardGamepadInput()
@@ -266,7 +276,6 @@ export class TestRoomScene extends Phaser.Scene {
     this.keyboardInput = new KeyboardInput(this.input.keyboard);
     this.aimInput = new KeyboardAimInput(this.input.keyboard);
     this.abilityInput = new KeyboardAbilityInput(this.input.keyboard);
-    this.grabInput = new KeyboardGrabInput(this.input.keyboard);
     this.selectionInput = new KeyboardCharacterSelectionInput(
       this.input.keyboard,
     );
@@ -277,7 +286,8 @@ export class TestRoomScene extends Phaser.Scene {
     this.staticGeometry = this.physics.add.staticGroup();
 
     this.configureWorld(this.level);
-    this.createBackdrop(this.level);
+    if (!this.tutorialRoom03) this.createBackdrop(this.level);
+    if (this.tutorialRoom021Start) this.cavern = addUpperCavern(this);
     if (this.tutorialRoom03) addArchive(this, this.getTutorialRoom03Offset());
     const left = this.tutorialRoom021Start ? TUTORIAL_ROOMS[2].x : 0;
     const { width, height } = this.level.world;
@@ -473,7 +483,13 @@ export class TestRoomScene extends Phaser.Scene {
       );
       if (this.tutorialRoom03) {
         const origin = this.getTutorialRoom03Offset();
-        this.archive = createArchiveInterior(this, origin);
+        this.archive = createArchiveInterior(
+          this,
+          origin,
+          this.level.pressurePlates.find(
+            (plate) => plate.id === 'weight-plate',
+          )!,
+        );
         // Backdrop target only. Never register the tank with terrain or ladder collisions.
         this.tank = new BreakableBarrier(this, {
           x: origin.x + 2870,
@@ -498,9 +514,10 @@ export class TestRoomScene extends Phaser.Scene {
         camera.clampX(this.tutorialRoom03Handoff.cameraScrollX),
         camera.clampY(this.tutorialRoom03Handoff.cameraScrollY),
       );
-      this.roster
-        .getMembers()
-        .forEach((character) => character.setFallPose(true));
+      if (!this.tutorialRoom021Start)
+        this.roster
+          .getMembers()
+          .forEach((character) => character.setFallPose(true));
     }
     this.updateGates();
     if (
@@ -519,70 +536,51 @@ export class TestRoomScene extends Phaser.Scene {
           ),
         );
     }
-    if (!this.isHub) this.createHud(this.level);
+    if (
+      import.meta.env.MODE === 'test' &&
+      this.tutorialRoom03 &&
+      params.get('testPlug') === '1'
+    ) {
+      const { plugStart } = this.level.tinkererPlugs[0]!;
+      this.roster
+        .getMembers()
+        .find((actor) => actor.hasAbility('route-power'))
+        ?.placeFeetAt(plugStart.x - 48, plugStart.y);
+    }
+    const hideLabGuide = this.tutorialRoom03 && params.get('guide') === 'off';
+    if (!this.isHub && !hideLabGuide) this.createHud(this.level);
     if (this.tutorialRoom021Start) {
-      this.tutorialSectionHud = this.add
-        .text(24, 132, 'ROOM 0-2.1 · TINKERER JOINS THE CREW', {
-          backgroundColor: '#080b16cc',
-          color: '#fef3c7',
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: '16px',
-          padding: { x: 10, y: 6 },
-        })
-        .setScrollFactor(0)
-        .setDepth(10);
+      if (!hideLabGuide)
+        this.tutorialSectionHud = this.add
+          .text(24, 132, 'ROOM 0-2.1 · TINKERER JOINS THE CREW', {
+            backgroundColor: '#080b16cc',
+            color: '#fef3c7',
+            fontFamily: 'ui-monospace, monospace',
+            fontSize: '16px',
+            padding: { x: 10, y: 6 },
+          })
+          .setScrollFactor(0)
+          .setDepth(10);
       this.tutorialRoom021Exit = new Phaser.Geom.Rectangle(
         TUTORIAL_ROOMS[2]!.x + TUTORIAL_ROOM_021_EXIT.x,
         TUTORIAL_ROOM_021_EXIT.y,
         TUTORIAL_ROOM_021_EXIT.width,
         TUTORIAL_ROOM_021_EXIT.height,
       );
-      const ex = this.tutorialRoom021Exit;
-      this.add
-        .graphics()
-        .setDepth(2)
-        .lineStyle(4, 0xfbbf24, 1)
-        .strokeRect(ex.x, ex.y, ex.width, ex.height);
-      this.add
-        .text(ex.centerX, ex.y + 12, 'EXIT', {
-          color: '#f8fafc',
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: '16px',
-          fontStyle: 'bold',
-          backgroundColor: '#080b16cc',
-          padding: { x: 8, y: 4 },
-        })
-        .setOrigin(0.5, 0)
-        .setDepth(3);
-      this.add
-        .text(TUTORIAL_ROOMS[2]!.x + 76, 118, 'ROOM 0-2.1', {
-          color: '#e2e8f0',
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: '24px',
-          fontStyle: 'bold',
-          backgroundColor: '#080b16cc',
-          padding: { x: 12, y: 8 },
-        })
-        .setDepth(3);
-      this.add
-        .text(
-          TUTORIAL_ROOM_03_X + 76,
-          this.tutorialRoom03Handoff!.offsetY + 118,
-          'ROOM 0-3 · BASEMENT',
-          {
-            color: '#e2e8f0',
-            fontFamily: 'ui-monospace, monospace',
-            fontSize: '24px',
-            fontStyle: 'bold',
-            backgroundColor: '#080b16cc',
-            padding: { x: 12, y: 8 },
-          },
-        )
-        .setDepth(3);
     }
     this.debugOverlay = new MovementDebugOverlay(this);
     this.coop.reset();
     this.view = this.usesTutorialCamera ? new TutorialView(this) : undefined;
+    if (this.tutorialRoom03 && this.view) {
+      for (const item of this.children.list) {
+        if (
+          item instanceof Phaser.GameObjects.Text &&
+          item.scrollFactorX === 1 &&
+          item.depth === 6
+        )
+          item.setFontSize(20).setDepth(8);
+      }
+    }
     this.pauseMenu = this.view
       ? new PauseMenu(this, () => this.roster.getMembers().length > 1)
       : undefined;
@@ -640,7 +638,6 @@ export class TestRoomScene extends Phaser.Scene {
                 keyboard.disableGlobalCapture();
                 this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
                 this.primaryAbilityPressed = false;
-                this.grabPressed = false;
               } else {
                 keyboard.enableGlobalCapture();
               }
@@ -691,12 +688,6 @@ export class TestRoomScene extends Phaser.Scene {
     );
     this.primaryAbilityPressed ||=
       primaryPressed && (!wasPrimaryHeld || !this.gamepadPrimaryHeld);
-    const keyboardGrab = this.grabInput.readPressed();
-    this.grabPressed ||=
-      keyboardGrab ||
-      (gamepad?.grabPressed === true &&
-        this.serviceLift !== undefined &&
-        !reset);
     const climbAxis =
       this.ropeLadder === undefined
         ? 0
@@ -722,28 +713,36 @@ export class TestRoomScene extends Phaser.Scene {
         }
         const activeCharacter = this.roster.getActive();
         const partner = this.coop.partner;
-        const useAbility = (actor: PlayerCharacter) =>
-          this.applyPrimaryAbility(actor);
-        const first = playerControls(
-          activeCharacter,
-          this.ropeLadder,
-          this.pendingIntent,
-          climbAxis,
-          this.primaryAbilityPressed,
-          this.grabPressed,
-          useAbility,
-        );
+        let plugActor: PlayerCharacter | undefined;
+        const useAbility = (actor: PlayerCharacter) => {
+          if (this.applyPrimaryAbility(actor) === 'plug') plugActor = actor;
+        };
+        // Keep consuming input edges, but neither player can steer onto a lip
+        // or deploy a ladder while the crew is lining up or falling.
+        const inDrop =
+          this.hatchLineup !== undefined ||
+          (this.tutorialRoom021FallStarted && !this.tutorialRoom021Landed);
+        const first = inDrop
+          ? undefined
+          : playerControls(
+              activeCharacter,
+              this.ropeLadder,
+              this.pendingIntent,
+              climbAxis,
+              this.primaryAbilityPressed,
+              useAbility,
+            );
         const second =
-          partner &&
-          playerControls(
-            partner,
-            this.ropeLadder,
-            this.coop.intent,
-            this.coop.climbAxis,
-            this.coop.primaryPressed,
-            this.coop.grabPressed,
-            useAbility,
-          );
+          !inDrop && partner
+            ? playerControls(
+                partner,
+                this.ropeLadder,
+                this.coop.intent,
+                this.coop.climbAxis,
+                this.coop.primaryPressed,
+                useAbility,
+              )
+            : undefined;
         const controlsFor = (character: PlayerCharacter) =>
           character === activeCharacter
             ? first
@@ -817,7 +816,7 @@ export class TestRoomScene extends Phaser.Scene {
           GAMEPLAY_STEP_SECONDS,
         );
         this.physics.world.singleStep();
-        this.serviceLift?.complete(characters);
+        this.serviceLift?.complete();
         this.pushableBlocks.forEach((block) => block.completeStep());
         if (
           this.smashablePulley !== undefined &&
@@ -843,7 +842,7 @@ export class TestRoomScene extends Phaser.Scene {
         );
         const plugUser =
           partner?.getArchetype() === 'tinkerer' ? partner : activeCharacter;
-        let grab = controlsFor(plugUser)?.grabPressed ?? false;
+        let grab = plugActor === plugUser;
         for (const puzzle of this.tinkererPlugPuzzles) {
           const consumed = puzzle.update(plugUser, grab, GAMEPLAY_STEP_SECONDS);
           if (consumed) grab = false;
@@ -884,6 +883,7 @@ export class TestRoomScene extends Phaser.Scene {
       .getMembers()
       .forEach((character) => character.render(interpolationAlpha));
     this.tinkererCompanions.forEach((companion) => companion.render());
+    this.cavern?.advance(delta);
     this.view?.update(this.roster, this.coop.partner, delta, this.rescueFocus);
     this.ropeLadder?.render(
       this.coop.partner?.getArchetype() === 'pilot'
@@ -916,6 +916,8 @@ export class TestRoomScene extends Phaser.Scene {
         position: character.getDebugState().position,
       })),
       movement: snapshot,
+      carryingPlug: this.roster.getActive().getPlugGrip() !== undefined,
+      plugPowered: this.tinkererPlugPuzzles.some((plug) => plug.isPowered()),
       ...(this.tutorialRoom021Start
         ? {
             tutorial: {
@@ -1004,6 +1006,8 @@ export class TestRoomScene extends Phaser.Scene {
 
     rectangle.setData('levelEntityId', geometry.id);
     this.staticGeometry.add(rectangle);
+    if (this.cavern && geometry.id.startsWith('room-021-'))
+      return rectangle.setVisible(false);
     if (this.tutorialRoom03 && addArchiveSurface(this, geometry))
       return rectangle.setVisible(false);
     if (
@@ -1037,17 +1041,43 @@ export class TestRoomScene extends Phaser.Scene {
     const members = this.roster.getMembers();
     if (!this.tutorialRoom021FallStarted) {
       const exit = this.tutorialRoom021Exit;
-      if (
-        exit === undefined ||
-        !members.every((character) =>
-          Phaser.Geom.Intersects.RectangleToRectangle(
-            character.physicsObject.getBounds(),
-            exit,
-          ),
+      if (!exit) return;
+      if (!this.hatchLineup) {
+        if (
+          !members.every(
+            (character) =>
+              character.getContacts().grounded &&
+              Phaser.Geom.Intersects.RectangleToRectangle(
+                character.physicsObject.getBounds(),
+                exit,
+              ),
+          )
         )
-      )
-        return;
+          return;
 
+        // Partial overlap is enough to gather, but not to clear either ledge.
+        // Preserve left-to-right order without changing the roster or camera.
+        this.ropeLadder?.reset();
+        this.lineupSeconds = 0;
+        const spacing = exit.width / members.length;
+        this.hatchLineup = [...members]
+          .sort((a, b) => a.physicsObject.x - b.physicsObject.x)
+          .map((character, i) => ({
+            character,
+            from: character.physicsObject.x,
+            to: exit.left + (i + 0.5) * spacing,
+          }));
+      }
+      this.lineupSeconds += GAMEPLAY_STEP_SECONDS;
+      const progress = Math.min(1, this.lineupSeconds / 0.24);
+      for (const { character, from, to } of this.hatchLineup) {
+        character.placeFeetAt(
+          Phaser.Math.Linear(from, to, Phaser.Math.Easing.Sine.InOut(progress)),
+          TUTORIAL_ROOM_021_START_Y,
+        );
+      }
+      if (progress < 1) return;
+      this.hatchLineup = undefined;
       this.tutorialRoom021FallStarted = true;
       this.setTutorialDropFloorClosed(false);
       members.forEach((character) => character.setFallPose(true));
@@ -1275,8 +1305,6 @@ export class TestRoomScene extends Phaser.Scene {
         24,
         78,
         `Move: A/D or ←/→  ·  Jump: W, ↑, or Space  ·  Ability: F${
-          this.tinkererPlugPuzzles.length > 0 ? '  ·  Grab/place: C' : ''
-        }${
           level.characters.some(({ archetype }) => archetype === 'ranger')
             ? '  ·  Aim: I/J/K/L'
             : ''
@@ -1331,7 +1359,7 @@ export class TestRoomScene extends Phaser.Scene {
         .text(
           24,
           176,
-          `Controller: D-pad/stick move · Cross jump · Square ability · L1/R1 switch · ${this.tutorialRoom03 ? 'Options / Esc pause' : 'Options reset'}${this.ropeLadder === undefined ? '' : ' · ↑/↓ climb'}${this.serviceLift === undefined ? '' : ' · Triangle plug'}`,
+          `Controller: D-pad/stick move · Cross jump · Square/X ability · L1/R1 switch · ${this.tutorialRoom03 ? 'Options / Esc pause' : 'Options reset'}${this.ropeLadder === undefined ? '' : ' · ↑/↓ climb'}`,
           {
             backgroundColor: '#080b16cc',
             color: '#cbd5e1',
@@ -1347,8 +1375,8 @@ export class TestRoomScene extends Phaser.Scene {
     const mixedLabHint =
       level.id === CREW_ABILITIES_LAB_ID
         ? this.tutorialRoom03
-          ? 'Pilot: F at ledge, ↑/↓ climb · Brute: F to break crate, hold F to grip · Tinkerer: C for plug, F at lift console'
-          : 'Pilot: F at ledge, ↑/↓ climb · Brute: F to break, hold F to grip · Tinkerer: C for plug, F on lift'
+          ? 'Pilot: F at ledge, ↑/↓ climb · Brute: F to break crate, hold F to grip · Tinkerer: F for plug or lift console'
+          : 'Pilot: F at ledge, ↑/↓ climb · Brute: F to break, hold F to grip · Tinkerer: F for plug or lift'
         : level.id === 'relay-station'
           ? 'Restore the service crossing and get the whole crew through the exit airlock.'
           : level.id === 'cooperation-lab'
@@ -1448,7 +1476,7 @@ export class TestRoomScene extends Phaser.Scene {
         .text(
           24,
           148,
-          'Sequence: Tinkerer presses C to grab · presses C again to place the red plug in the matching outlet',
+          'Sequence: Tinkerer presses F to grab · presses F again to place the red plug in the matching outlet',
           {
             backgroundColor: '#080b16cc',
             color: '#fca5a5',
@@ -1477,8 +1505,6 @@ export class TestRoomScene extends Phaser.Scene {
       this.primaryAbilityHeld = false;
       this.primaryAbilityPressed = false;
       this.abilityInput.suppressUntilReleased(this.gamepadPrimaryHeld);
-      this.grabPressed = false;
-      this.grabInput.suppressUntilReleased();
       this.applyActiveSelection();
     }
   }
@@ -1501,10 +1527,9 @@ export class TestRoomScene extends Phaser.Scene {
       jumpReleased: false,
     };
     this.primaryAbilityPressed = false;
-    this.grabPressed = false;
   }
 
-  private applyPrimaryAbility(activeCharacter: PlayerCharacter): void {
+  private applyPrimaryAbility(activeCharacter: PlayerCharacter): 'plug' | void {
     if (
       this.toggleSwitches.some((toggle) => toggle.tryToggle(activeCharacter))
     ) {
@@ -1547,6 +1572,8 @@ export class TestRoomScene extends Phaser.Scene {
     ) {
       return;
     }
+
+    if (activeCharacter.hasAbility('route-power')) return 'plug';
 
     if (activeCharacter.getArchetype() === 'ranger') {
       if (this.aimIntent.x !== 0 || this.aimIntent.y !== 0) {
@@ -1662,6 +1689,7 @@ export class TestRoomScene extends Phaser.Scene {
   private resetRoomToCheckpoint(): void {
     this.coop.reset();
     this.view?.reset();
+    this.hatchLineup = undefined;
     if (this.tutorialRoom021FallStarted && !this.tutorialRoom021Landed) {
       this.tutorialRoom021FallStarted = false;
       this.setTutorialDropFloorClosed(true);
@@ -1680,8 +1708,6 @@ export class TestRoomScene extends Phaser.Scene {
     this.primaryAbilityHeld = false;
     this.primaryAbilityPressed = false;
     this.abilityInput.suppressUntilReleased(this.gamepadPrimaryHeld);
-    this.grabPressed = false;
-    this.grabInput.suppressUntilReleased();
     this.exitArrivedCount = 0;
     this.roomComplete = false;
     this.exitPresentation?.reset();
@@ -1713,7 +1739,7 @@ export class TestRoomScene extends Phaser.Scene {
 
   private setTutorialDropFloorClosed(closed: boolean): void {
     const floor = this.tutorialRoom021DropFloor;
-    floor?.setVisible(closed);
+    this.cavern?.setOpen(!closed);
     if (floor?.body instanceof Phaser.Physics.Arcade.StaticBody) {
       floor.body.enable = closed;
     }

@@ -9,6 +9,10 @@ and [latest session handoff](docs/SESSION_HANDOFF.md) before planning or
 editing. Confirm the review at kickoff, then include a new handoff entry
 when you share your work.
 
+Before each art pass, reopen the [game art review](docs/LEVEL_DESIGN_RULEBOOK.md#game-art-review).
+Record what to keep, change and verify in the issue or session chat. Include
+the relevant gameplay views and any remaining concerns in the review.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 22.13 or newer (Node 22 LTS recommended)
@@ -77,7 +81,7 @@ The table describes the agreed design. The play lab controls below describe what
 
 The validated, data-driven movement test room supports three switchable characters. Device-independent input drives a shared custom movement controller through a fixed-step Arcade Physics integration with collision, camera follow, switching, and whole-roster fall reset.
 
-Use `1`–`3` to select a character directly or `Q`/`E` to cycle the roster. Movement remains `A`/`D` or the arrow keys, with `W`, Up, or Space to jump. `F` is the contextual ability: the Brute grips or braces, the Tinkerer operates nearby powered consoles, and the Ranger fires along the current `I`/`J`/`K`/`L` aim direction. In the Tinkerer Plug Lab, press `C` to grab the plug and press it again to place it. Press `R` to reset the complete room to its authored checkpoint. Bring all three characters into the shared exit to complete the room.
+Use `1`–`3` to select a character directly or `Q`/`E` to cycle the roster. Movement remains `A`/`D` or the arrow keys, with `W`, Up, or Space to jump. `F` is the contextual ability: the Brute grips or braces, the Tinkerer operates nearby powered consoles, and the Ranger fires along the current `I`/`J`/`K`/`L` aim direction. In the Tinkerer Plug Lab, press `F` (PlayStation Square or Xbox X) to grab the plug and press it again to place it. Press `R` to reset the complete room to its authored checkpoint. Bring all three characters into the shared exit to complete the room.
 
 Focused labs are selected with a query parameter: `?level=traversal-lab` for Pilot, Pet, and Brute cooperation, `?level=mechanism-lab` for the Tinkerer powered-bridge experiment, `?level=tinkerer-plug-lab` for the Tinkerer-only plug-and-outlet puzzle, `?level=ranger-lab` for the Ranger's aimed environmental shot, and `?level=gardener-lab` for the Gardener's living platform.
 

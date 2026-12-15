@@ -5,9 +5,9 @@ The plug lab explores a deliberate carry-and-connect interaction for the Tinkere
 ## Controls and sequence
 
 1. Select the Tinkerer with `1` and approach the red plug.
-2. Press `C` within reach to grab it. The grab area extends 64 px from each edge of the plug, including above and below.
+2. Press `F` (PlayStation Square or Xbox X) within reach to grab it. The grab area extends 64 px from each edge of the plug, including above and below.
 3. Run or jump with the plug in both hands. The cable stays anchored at the pickup point and swings as the Tinkerer moves.
-4. Press `C` again to drop the plug. When its prongs line up with the outlet, the prompt reads `PRESS C TO CONNECT` and the plug snaps into place.
+4. Press `F` again to drop the plug. When its prongs line up with the outlet, the prompt reads `PRESS F / □ TO CONNECT` and the plug snaps into place.
 
 Only the active Tinkerer can grab or place the plug. Brute and Pilot see a `TINKERER ONLY` prompt near the object. The Tinkerer keeps his grip through jumps, landings, and character switches. Press `R` to reset the room and return the plug to its starting location.
 
@@ -23,7 +23,7 @@ Only the active Tinkerer can grab or place the plug. Brute and Pilot see a `TINK
 ## Play-test questions
 
 - Is it clear where to stand to grab the plug?
-- Does pressing `C` to grab and place feel clear and predictable?
+- Does pressing `F` to grab and place feel clear and predictable?
 - Is the plug’s carrying position readable without blocking the Tinkerer?
 - Is the matching outlet obvious, and does snapping into place feel satisfying?
 - Does the trailing wire feel fluid without feeling too loose or too springy?
