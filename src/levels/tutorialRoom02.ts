@@ -56,6 +56,25 @@ export const TUTORIAL_ROOM_02_SPIKE_HAZARD = {
 export const TUTORIAL_ROOM_02_JUMP_CHECKPOINT_X =
   TUTORIAL_ROOM_02_GATE_X + TUTORIAL_ROOM_02_GATE_WIDTH + 80;
 
+export const TUTORIAL_ROOM_02_STORAGE_CRATES = [
+  {
+    id: 'room-02-low-storage-crate',
+    x: 2056,
+    y: TUTORIAL_ROOM_02_PIT_FLOOR_Y - 44,
+    width: 88,
+    height: 44,
+    surface: 'ground',
+  },
+  {
+    id: 'room-02-tall-storage-crate',
+    x: 3032,
+    y: TUTORIAL_ROOM_02_PIT_FLOOR_Y - 58,
+    width: 96,
+    height: 58,
+    surface: 'ground',
+  },
+] as const satisfies readonly StaticGeometryData[];
+
 export const TUTORIAL_ROOM_02_TERRAIN: readonly StaticGeometryData[] = [
   {
     id: 'room-02-roof',
