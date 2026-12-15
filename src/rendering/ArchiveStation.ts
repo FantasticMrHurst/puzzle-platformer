@@ -310,32 +310,29 @@ export function addArchiveSurface(
     const right = g.x + g.width;
     const bevel = scene.make.graphics({}, false);
     scene.events.once('shutdown', () => bevel.destroy());
+    const edgeProfile = [
+      { x: right, y: g.y + 15 },
+      { x: right - 12, y: g.y + 32 },
+      { x: right - 32, y: g.y + 55 },
+      { x: right - 62, y: g.y + g.height },
+    ];
     bevel.fillPoints(
       [
         { x: g.x + split, y: g.y },
         { x: right, y: g.y },
-        { x: right, y: g.y + 15 },
-        { x: right - 12, y: g.y + 32 },
-        { x: right - 47, y: g.y + 55 },
-        { x: right - 90, y: g.y + g.height },
+        ...edgeProfile,
         { x: g.x + split, y: g.y + g.height },
       ],
       true,
     );
     end.setMask(bevel.createGeometryMask());
-    // End cap and knee plate carry the deck back into the existing beam.
-    const cap = scene.add.graphics();
-    const lip = { x: right - 3, y: g.y + 14 };
-    const foot = { x: right - 89, y: g.y + g.height - 5 };
-    cap
-      .lineStyle(10, 0x211c27)
-      .lineBetween(lip.x, lip.y, foot.x, foot.y)
-      .lineStyle(5, 0x957051)
-      .lineBetween(lip.x - 4, lip.y, foot.x, foot.y - 4);
-    for (const offset of [14, 34, 58]) {
-      cap
-        .fillStyle(0xc9a174)
-        .fillCircle(lip.x - offset, lip.y + offset * 0.84, 2.5);
+    // Mark the dressed edge with a bolted steel cap flush to the beam.
+    const cap = scene.add.graphics().setMask(bevel.createGeometryMask());
+    const trim = edgeProfile.map(({ x, y }) => ({ x: x - 6, y }));
+    cap.lineStyle(12, 0x302631).strokePoints(trim);
+    cap.lineStyle(3, 0x957051).strokePoints(trim);
+    for (const { x, y } of trim.slice(1, -1)) {
+      cap.fillStyle(0xc9a174).fillCircle(x - 3, y, 2);
     }
     return true;
   }

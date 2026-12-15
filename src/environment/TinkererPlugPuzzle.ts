@@ -286,10 +286,12 @@ export class TinkererPlugPuzzle {
           seated ? -5 : this.restOffset(),
         );
     }
-    this.statusText.setPosition(
-      position.x,
-      position.y - (this.coloredOutlets ? 169 : PLUG_HEIGHT / 2 + 10),
-    );
+    const promptOffset = this.coloredOutlets
+      ? this.connectedOutlet
+        ? 169
+        : 76
+      : PLUG_HEIGHT / 2 + 10;
+    this.statusText.setPosition(position.x, position.y - promptOffset);
     this.drawWire(this.getWireRoot(position));
   }
 
