@@ -58,7 +58,12 @@ export class TutorialCity {
         .setOrigin(0)
         .setScrollFactor(sx, sy)
         .setAlpha(opacity ?? 1);
-      image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      if (file === 'depth/waterfall-village') {
+        // Match the approved view at 1× and cover the full horizontal pan.
+        image.setDisplaySize(1880, 1058).setTint(0xc5acd9);
+      } else {
+        image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      }
       if (scroll) this.parallax.push(image.setVisible(false));
       else if (clipHeight || x + image.width > room.width) {
         image.setCrop(
@@ -123,10 +128,12 @@ export class TutorialCity {
   public clipBackdrop(scrollX: number): void {
     const u = scrollX - room.x;
     for (const image of this.parallax) {
-      const left = Math.max(0, Math.round(-u * (1 - image.scrollFactorX)));
+      // Phaser crops in source pixels, before the backdrop is scaled.
+      const offset = u * (1 - image.scrollFactorX);
+      const left = Math.max(0, Math.round(-offset / image.scaleX));
       const right = Math.min(
         image.width,
-        Math.round(room.width - u * (1 - image.scrollFactorX)),
+        Math.round((room.width - offset) / image.scaleX),
       );
       image.setVisible(right > left);
       if (right > left) image.setCrop(left, 0, right - left, image.height);

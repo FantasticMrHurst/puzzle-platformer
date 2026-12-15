@@ -306,6 +306,22 @@ test('accepts controller input in 0-1 and keyboard after disconnect', async ({
   await page.keyboard.up('d');
 });
 
+test('the cavern shortcut starts Pilot and Brute in room 0-2', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Room 0-2 · Cavern Village' }).click();
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-2',
+  );
+  const probe = await readTutorialProbe(page);
+  expect(probe.roster.map(({ id }) => id)).toEqual(['pilot', 'brute']);
+  await page.keyboard.press('2');
+  await expect
+    .poll(async () => (await readTutorialProbe(page)).activeCharacterId)
+    .toBe('brute');
+});
+
 test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
   await page.goto('/');
 

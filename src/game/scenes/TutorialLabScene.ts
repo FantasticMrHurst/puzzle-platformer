@@ -329,10 +329,16 @@ export class TutorialLabScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       this.speechBubble.destroy(),
     );
+    const params = new URLSearchParams(location.search);
     if (
       import.meta.env.MODE !== 'production' &&
-      new URLSearchParams(location.search).get('startRoom') === '0-2'
+      params.get('startRoom') === '0-2'
     ) {
+      if (params.get('guide') === 'off') {
+        this.roomHud.setVisible(false);
+        this.statusHud.setVisible(false);
+        this.controllerHud.setAlpha(0);
+      }
       this.roomIndex = 1;
       this.room01RopeLadder.reset();
       this.prepareRoom02Crew(TUTORIAL_ROOMS[1].x, pilotDefinition);
