@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 test('0-3 uses the shared ability to grab, connect and unplug', async ({
   page,
 }) => {
+  // Carry the plug across the power chamber, which takes longer on software rendering.
+  test.setTimeout(60_000);
   await page.goto('/?level=tutorial-lab&testHandoff=0-3&testPlug=1');
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
@@ -18,8 +20,7 @@ test('0-3 uses the shared ability to grab, connect and unplug', async ({
   await page.keyboard.up('f');
 
   // The socket is 850 px right of the plug. Start 48 px behind it.
-  // Connect while the prongs are still
-  // about 20 px shy of the socket, outside the old 14 px window.
+  // Connect with the prongs about 20 px shy of the socket, outside the old window.
   await page.evaluate(
     (distance) => {
       const start = window.__PUZZLE_PLATFORMER_TEST__!.movement.position.x;
