@@ -21,6 +21,15 @@ export function showLabMenu(container: HTMLElement): void {
   list.className = 'lab-list';
   list.append(labLink(VERDANT_RUINS_NAME, { level: VERDANT_RUINS_ID }));
   list.append(labLink(TUTORIAL_LAB_NAME, { level: TUTORIAL_LAB_ID }));
+  if (import.meta.env.MODE !== 'production') {
+    list.append(
+      labLink('Room 0-2 · Cavern Village', {
+        level: TUTORIAL_LAB_ID,
+        startRoom: '0-2',
+        guide: 'off',
+      }),
+    );
+  }
   list.append(labLink(hub.name, { level: hub.id }));
   for (const { id, name } of getLabEntries()) {
     const params = new URLSearchParams({ level: id });

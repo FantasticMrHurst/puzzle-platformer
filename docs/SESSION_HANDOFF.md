@@ -16,6 +16,12 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-15 — Cavern Village
+
+On feature/room-03-c3, applied the [0-2 village and bookcase](TUTORIAL_LAB.md#room-0-2-blockout) with sparse homes around the falls. Kept camera zoom, collision and the later rooms unchanged. The [playtest shortcut](http://127.0.0.1:5174/?level=tutorial-lab&startRoom=0-2&guide=off) opens at the workshop with the guide hidden.
+
+Verified the menu shortcut and staged Brute landings at y=1088, 1056 and 1024. Build and 66 unit tests passed. Of 16 browser tests, 15 passed on the first run. The canvas startup timeout cleared on a separate smoke run. Review the new ridge lights during normal play.
+
 ### 2026-12-14 — Open lift rails
 
 On feature/room-03-c3, Michael requested removal of the diagonal above the elevator. Removed the truss and tie plate from the [station](TUTORIAL_LAB.md#room-0-3-visual-studies), superseding the support detail below. Both rails and lift behavior remain unchanged. Type checks and rendering lint passed. In a staged powered ride, the truss texture was absent and Tinkerer reached Exit from Ground. Ready for visual review.

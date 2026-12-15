@@ -145,9 +145,9 @@ follow resumes.
 
 ## Room 0-2 blockout
 
-Variant D is live in the tutorial. In development open `/?level=tutorial-lab&startRoom=0-2` to review it directly. Production still begins with Pilot in 0-1.
+Select **Room 0-2 · Cavern Village** in the local playtest menu or open `/?level=tutorial-lab&startRoom=0-2&guide=off`. Omit `guide=off` for controls. Production still begins with Pilot in 0-1.
 
-The [city renderer](../src/rendering/TutorialCity.ts) reads the [ordered placements](../src/assets/tutorial/city/placement.json) at native resolution. Both cameras share the freight clock. The city and columns scroll independently per camera at 0.22 and 0.46 on both axes. The pit shading, workshops and terrain stay fixed in world space. The canister is part of the weight image. The flush plate draws at y=1120 and its 12 px trigger starts at 1108. Its check, wire, lights and header follow the signal while the gate follows actual passability. The arch keeps both arrivals lit during the outgoing pan.
+The [city renderer](../src/rendering/TutorialCity.ts) reads the [ordered placements](../src/assets/tutorial/city/placement.json). Both cameras share the freight clock. The 0-2 waterfall panorama renders at 1880 × 1058 with 0.22 scroll on both axes. Its lit cliff homes and bridge share one plane. The old city and columns remain available to later rooms. The pit shading, workshops and terrain stay fixed in world space. The canister is part of the weight image. The flush plate draws at y=1120 and its 12 px trigger starts at 1108. Its check, wire, lights and header follow the signal while the gate follows actual passability. The arch keeps both arrivals lit during the outgoing pan.
 
 **Integration checks, 2026-12-13.** Preserved all 23 terrain bodies and five device footprints. Staged Chromium checks covered Brute smashing the hatch, pushing the weight, the occupied gate delay, spike recovery, Pilot deploying the rope, Brute climbing out, reset, split views with simulated pads and the corridor handoff. Still play through both wall-jump shafts continuously and check signal readability with physical controllers.
 
@@ -166,7 +166,7 @@ cracked floor. Switch with `1`/`2` or `Q`/`E`.
    floor area. Only the block activates the plate; Brute holds `F` beside it
    and pushes it onto the target. A small optional three-step rise sits around
    the midpoint between the plate and right pit wall, giving Brute a short
-   jumping challenge without obstructing the push route. Each step rises 32 px.
+   jumping challenge without obstructing the push route. Each step rises 32 px. The bookcase uses three 96 × 32 tops and a decorative base with no added collision.
 3. The plate opens a 96 px tall door at the end of the bridge. The door panel
    spans only the character-height opening at the floor. A fixed wall continues
    from its top to the roof, so Pilot cannot jump over the closed door. The

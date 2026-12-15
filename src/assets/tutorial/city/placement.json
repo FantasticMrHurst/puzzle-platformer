@@ -2,16 +2,10 @@
   "room": "0-2",
   "layers": [
     {
-      "file": "depth/city",
+      "file": "depth/waterfall-village",
       "x": 0,
-      "y": 0,
+      "y": -119,
       "scroll": [0.22, 0.22]
-    },
-    {
-      "file": "depth/columns",
-      "x": 0,
-      "y": 0,
-      "scroll": [0.46, 0.46]
     },
     {
       "file": "works/workshop",
@@ -320,6 +314,11 @@
       "collider": "room-02-pit-right-wall"
     },
     {
+      "file": "terrain/bookcase-base",
+      "x": 2544,
+      "y": 1056
+    },
+    {
       "file": "terrain/brute-pit-step-one",
       "x": 2448,
       "y": 1088,
@@ -483,165 +482,55 @@
     },
     {
       "file": "details/chain",
-      "x": 1976,
+      "x": 2500,
       "y": 672,
       "clipHeight": 32
     },
     {
       "file": "details/chain",
-      "x": 1976,
+      "x": 2500,
       "y": 704,
       "clipHeight": 32
     },
     {
       "file": "details/chain",
-      "x": 1976,
+      "x": 2500,
       "y": 736,
       "clipHeight": 32
     },
     {
       "file": "details/chain",
-      "x": 1976,
+      "x": 2500,
       "y": 768,
       "clipHeight": 32
     },
     {
       "file": "details/chain",
-      "x": 1976,
+      "x": 2500,
       "y": 800,
       "clipHeight": 32
     },
     {
       "file": "details/chain",
-      "x": 1976,
+      "x": 2500,
       "y": 832,
       "clipHeight": 32
     },
     {
       "file": "details/chain",
-      "x": 1976,
-      "y": 864,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 1976,
-      "y": 896,
-      "clipHeight": 10
-    },
-    {
-      "file": "details/lamp",
-      "x": 1970,
-      "y": 906
-    },
-    {
-      "file": "details/light-warm",
-      "x": 1900,
-      "y": 848
-    },
-    {
-      "file": "details/chain",
-      "x": 2396,
-      "y": 672,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2396,
-      "y": 704,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2396,
-      "y": 736,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2396,
-      "y": 768,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2396,
-      "y": 800,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2396,
-      "y": 832,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2396,
+      "x": 2500,
       "y": 864,
       "clipHeight": 16
     },
     {
       "file": "details/lamp",
-      "x": 2390,
+      "x": 2494,
       "y": 880
     },
     {
       "file": "details/light-warm",
-      "x": 2320,
+      "x": 2424,
       "y": 822
-    },
-    {
-      "file": "details/chain",
-      "x": 2886,
-      "y": 672,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2886,
-      "y": 704,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2886,
-      "y": 736,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2886,
-      "y": 768,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2886,
-      "y": 800,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2886,
-      "y": 832,
-      "clipHeight": 32
-    },
-    {
-      "file": "details/chain",
-      "x": 2886,
-      "y": 864,
-      "clipHeight": 31
-    },
-    {
-      "file": "details/lamp",
-      "x": 2880,
-      "y": 895
-    },
-    {
-      "file": "details/light-warm",
-      "x": 2810,
-      "y": 837
     },
     {
       "file": "details/chain",

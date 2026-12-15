@@ -540,6 +540,10 @@ current open playtest questions.
 
 ## Learning log
 
+### 2026-12-15 — Cavern village
+
+- **Art feedback.** Leave mist between small groups of homes. Use existing ledges around one waterfall to place warm windows and path lights. Check the ridge with the guide visible and hidden. In [0-2](TUTORIAL_LAB.md#room-0-2-blockout), the bookcase joins three steps visually while keeping the original landing heights.
+
 ### 2026-12-14 — Station art and group drops
 
 - **Contact and scale.** In 0-3 the original weight left Brute gripping air. Compare the art with his hands about 49 px above the deck and follow the eye through the drop. Michael removed the decorative diagonal above the lift. Keep the space between the rails open and check both stops. Michael wanted the foreground books more legible. Judge small details at normal zoom alongside the crew.
