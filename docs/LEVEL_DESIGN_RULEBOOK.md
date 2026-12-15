@@ -540,6 +540,10 @@ current open playtest questions.
 
 ## Learning log
 
+### 2026-12-15 — Split-screen timing
+
+Check both test and job limits. In [main CI](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/49543444351/attempts/1), three split-screen attempts used nearly five minutes before the job ran out of time during a later test. [Pages](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/49543444453) completed the same split-screen journey in 49 seconds. Keep the rendered divider and regroup checks when adjusting CI time limits.
+
 ### 2026-12-15 — Browser test timing
 
 Compare timings across the suite on the same commit before changing gameplay. In [the Pages run](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/49533636679/attempts/1), even unrelated browser tests took nearly twice as long as in CI. Allow extra total time for multi-step journeys on slow runners while retaining individual state checks.
