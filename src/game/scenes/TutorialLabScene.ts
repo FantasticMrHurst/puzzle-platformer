@@ -58,9 +58,11 @@ import {
   TUTORIAL_ROOM_02_BREAKABLE_FLOOR,
   TUTORIAL_ROOM_02_GATE,
   TUTORIAL_ROOM_02_JUMP_CHECKPOINT_X,
+  TUTORIAL_ROOM_02_PIT_FLOOR_Y,
   TUTORIAL_ROOM_02_PRESSURE_PLATE,
   TUTORIAL_ROOM_02_SPIKE_HAZARD,
   TUTORIAL_ROOM_02_START_Y,
+  TUTORIAL_ROOM_02_STORAGE_CRATES,
   TUTORIAL_ROOM_02_TERRAIN,
   TUTORIAL_ROOM_02_WEIGHT,
 } from '../../levels/tutorialRoom02';
@@ -342,6 +344,14 @@ export class TutorialLabScene extends Phaser.Scene {
       this.roomIndex = 1;
       this.room01RopeLadder.reset();
       this.prepareRoom02Crew(TUTORIAL_ROOMS[1].x, pilotDefinition);
+      if (params.get('startAt') === 'basement') {
+        this.brute?.placeFeetAt(
+          TUTORIAL_ROOMS[1].x + 1760,
+          TUTORIAL_ROOM_02_PIT_FLOOR_Y,
+        );
+        this.roster.selectSlot(1);
+        this.applyActiveSelection();
+      }
       this.ropeLadder = this.room02RopeLadder;
       this.setCameraToRoom(1);
       this.updateHud();
@@ -751,7 +761,10 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private getRoom02WorldGeometry(): StaticGeometryData[] {
     const roomX = TUTORIAL_ROOMS[1]!.x;
-    return TUTORIAL_ROOM_02_TERRAIN.map((geometry) => ({
+    return [
+      ...TUTORIAL_ROOM_02_TERRAIN,
+      ...TUTORIAL_ROOM_02_STORAGE_CRATES,
+    ].map((geometry) => ({
       ...geometry,
       x: roomX + geometry.x,
     }));
@@ -870,11 +883,8 @@ export class TutorialLabScene extends Phaser.Scene {
     for (const [index, room] of TUTORIAL_ROOMS.entries()) {
       if (index === 1) {
         this.city = new TutorialCity(this);
-        for (const geometry of TUTORIAL_ROOM_02_TERRAIN) {
-          this.createStaticGeometry(
-            { ...geometry, x: room.x + geometry.x },
-            false,
-          );
+        for (const geometry of this.getRoom02WorldGeometry()) {
+          this.createStaticGeometry(geometry, false);
         }
         continue;
       }

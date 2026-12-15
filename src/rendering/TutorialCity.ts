@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import placement from '../assets/tutorial/city/placement.json';
+import { addBasementStorage } from './BasementStorage';
 import { addAmbientMotes } from './AmbientMotes';
 import { TUTORIAL_ROOM_HEIGHT, TUTORIAL_ROOMS } from '../levels/tutorialLab';
 
@@ -121,6 +122,7 @@ export class TutorialCity {
         }
       });
     }
+    addBasementStorage(scene, room.x);
   }
 
   // Only the single-camera room pans need a crop. During co-op Phaser applies

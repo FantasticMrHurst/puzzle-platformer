@@ -16,6 +16,16 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-15 — Room 0-2 basement storage preview
+
+From `87ea5a1`, added storage scenery and two fixed crates around the
+[existing basement route](TUTORIAL_LAB.md#room-0-2-blockout). Preview
+with `?level=tutorial-lab&startRoom=0-2&startAt=basement&guide=off`.
+At 1×, checked Brute walking through the scenery, stopping at the
+crates, jumping both, and crossing the bookcase. The existing weight
+still reached the pressure switch and opened the door. Get feedback
+on the density and crate spacing during a normal playthrough.
+
 ### 2026-12-15 — Room 0-3 deck collision
 
 From PR #73, the deck beside the elevator had a visibly recessed corner
