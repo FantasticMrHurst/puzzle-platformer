@@ -17,6 +17,8 @@ const OUTLET_WHITE = 0xf8fafc;
 const HANDLE_OFFSET = 18;
 const DROP_GRAVITY = 1400;
 const OUTLET_SNAP_RANGE = 14;
+const ARCHIVE_PLUG_SCALE = 1.25;
+const ARCHIVE_SNAP_RANGE = { x: 24, y: 30 };
 const MISMATCH_SECONDS = 0.8;
 const WRONG_OUTLET_SHOCK_SECONDS = 5;
 const WIRE_POINT_COUNT = 32;
@@ -159,7 +161,9 @@ export class TinkererPlugPuzzle {
     }
     this.plugVisual = scene.add.container(data.plugStart.x, data.plugStart.y);
     if (this.coloredOutlets) {
-      this.plugArt = scene.add.image(0, 0, 'archive-plug');
+      this.plugArt = scene.add
+        .image(0, 0, 'archive-plug')
+        .setScale(ARCHIVE_PLUG_SCALE);
       this.plugVisual.add(this.plugArt);
     } else {
       const plugBody = scene.add.rectangle(-6, 0, 30, PLUG_HEIGHT, PLUG_COLOR);
@@ -278,14 +282,16 @@ export class TinkererPlugPuzzle {
         .setCrop(0, 0, seated ? 34 : 42, 30)
         .setAngle(seated ? -90 : 0)
         .setPosition(
-          seated ? PLUG_TIP_OFFSET - 4 : 0,
-          seated ? 6 : this.restOffset(),
+          seated ? this.tipOffset() : 0,
+          seated ? -5 : this.restOffset(),
         );
     }
-    this.statusText.setPosition(
-      position.x,
-      position.y - (this.coloredOutlets ? 169 : PLUG_HEIGHT / 2 + 10),
-    );
+    const promptOffset = this.coloredOutlets
+      ? this.connectedOutlet
+        ? 169
+        : 76
+      : PLUG_HEIGHT / 2 + 10;
+    this.statusText.setPosition(position.x, position.y - promptOffset);
     this.drawWire(this.getWireRoot(position));
   }
 
@@ -363,10 +369,13 @@ export class TinkererPlugPuzzle {
   }
 
   private isAlignedWith(position: Position): boolean {
-    const tipX = this.plugPosition.x + this.plugOrientation * PLUG_TIP_OFFSET;
+    const tipX = this.plugPosition.x + this.plugOrientation * this.tipOffset();
+    const snap = this.coloredOutlets
+      ? ARCHIVE_SNAP_RANGE
+      : { x: OUTLET_SNAP_RANGE, y: PLUG_HEIGHT / 2 };
     return (
-      Math.abs(tipX - position.x) <= OUTLET_SNAP_RANGE &&
-      Math.abs(this.plugPosition.y - position.y) <= PLUG_HEIGHT / 2
+      Math.abs(tipX - position.x) <= snap.x &&
+      Math.abs(this.plugPosition.y - position.y) <= snap.y
     );
   }
 
@@ -375,7 +384,7 @@ export class TinkererPlugPuzzle {
     this.light?.setVisible(this.isPowered());
     this.release();
     this.plugPosition = {
-      x: outlet.position.x - this.plugOrientation * PLUG_TIP_OFFSET,
+      x: outlet.position.x - this.plugOrientation * this.tipOffset(),
       y: outlet.position.y,
     };
     paintOutlet(outlet, true);
@@ -453,21 +462,25 @@ export class TinkererPlugPuzzle {
     this.dropSpeed = 0;
   }
 
+  private tipOffset(): number {
+    return PLUG_TIP_OFFSET * (this.coloredOutlets ? ARCHIVE_PLUG_SCALE : 1);
+  }
+
   private restOffset(): number {
     return this.holder === null &&
       !this.connectedOutlet &&
       this.plugPosition.y >= this.floorY - PLUG_HEIGHT / 2
-      ? 10
+      ? PLUG_HEIGHT / 2 - 15 * ARCHIVE_PLUG_SCALE
       : 0;
   }
 
   private getWireRoot(position: Position): Position {
     if (this.plugArt && this.connectedOutlet) {
       const { x, y } = this.connectedOutlet.position;
-      return { x, y: y + 26 };
+      return { x, y: y + 21 };
     }
     return {
-      x: position.x - this.plugOrientation * PLUG_TIP_OFFSET,
+      x: position.x - this.plugOrientation * this.tipOffset(),
       y: position.y + (this.plugArt ? 4 + this.restOffset() : 0),
     };
   }

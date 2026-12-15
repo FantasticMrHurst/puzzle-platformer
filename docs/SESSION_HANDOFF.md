@@ -16,6 +16,16 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-15 — Room 0-3 plug and deck edges
+
+On `codex/room-03-plug-and-platforms` from `d3d6df5`, moved the
+[archive plug](TUTORIAL_LAB.md#room-0-3-power-chamber) left of the desk,
+enlarged it by 25% and widened its connect window. Reduced the hanging
+clock and reshaped the underside of the two lift-side deck edges. Type
+checking, lint, and 66 unit tests passed. The browser test now approaches
+the socket near the outer part of the new connect window. Review the
+descent and socket fit in a full room playthrough.
+
 ### 2026-12-15 — Split-screen timing
 
 On codex/slow-split-screen from #71, allowed 150 seconds in CI for split, pause and regroup and matched the quality job to the 15-minute Pages limit. Both tests adjusted in #71 passed in the cancelled job. Pages passed all 16 browser tests on the same commit. Check the next slow runner against the [timing notes](LEVEL_DESIGN_RULEBOOK.md#2026-12-15--split-screen-timing).

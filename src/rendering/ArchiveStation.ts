@@ -75,6 +75,70 @@ const surfaces: Record<string, keyof typeof details> = {
   'exit-deck': 'gallery',
 };
 
+function addClockVault(
+  scene: Phaser.Scene,
+  x: number,
+  top: number,
+  scale: number,
+): void {
+  const key = 'archive-vault-with-smaller-clock';
+  if (!scene.textures.exists(key)) {
+    const vault = scene.textures.createCanvas(key, 944, 268)!;
+    const source = scene.textures
+      .get('archive-c3-hall')
+      .getSourceImage() as HTMLImageElement;
+    const context = vault.context;
+    context.drawImage(source, 0, 0, 944, 268, 0, 0, 944, 268);
+    // Resample the clock around its lower chain link. The bands beside
+    // the face taper the adjustment into the original arch and glass.
+    const patch = document.createElement('canvas');
+    patch.width = 944;
+    patch.height = 268;
+    const patchContext = patch.getContext('2d')!;
+    const anchorY = 141;
+    const clockScale = 0.86;
+    const clockBottom = 262;
+    const reducedBottom = anchorY + (clockBottom - anchorY) * clockScale;
+    for (let y = anchorY; y < 268; y += 1) {
+      const sourceY =
+        y <= reducedBottom
+          ? anchorY + (y - anchorY) / clockScale
+          : clockBottom +
+            ((y - reducedBottom) * (268 - clockBottom)) / (268 - reducedBottom);
+      const inset =
+        8 * Math.min(1, (y - anchorY) / 16, (268 - y) / (268 - reducedBottom));
+      for (const [left, right, outLeft, outRight] of [
+        [106, 142, 106, 142 + inset],
+        [142, 253, 142 + inset, 253 - inset],
+        [253, 305, 253 - inset, 305],
+      ] as const) {
+        patchContext.drawImage(
+          source,
+          left,
+          sourceY,
+          right - left,
+          1,
+          outLeft,
+          y,
+          outRight - outLeft,
+          1,
+        );
+      }
+    }
+    const blend = patchContext.createLinearGradient(106, 0, 305, 0);
+    blend.addColorStop(0, 'transparent');
+    blend.addColorStop(0.19, 'black');
+    blend.addColorStop(0.74, 'black');
+    blend.addColorStop(1, 'transparent');
+    patchContext.globalCompositeOperation = 'destination-in';
+    patchContext.fillStyle = blend;
+    patchContext.fillRect(0, 0, patch.width, patch.height);
+    context.drawImage(patch, 0, 0);
+    vault.refresh();
+  }
+  scene.add.image(x, top, key).setOrigin(0).setScale(scale).setTint(0xb4b4cd);
+}
+
 export function addArchive(scene: Phaser.Scene, { x, y }: Position): void {
   const place = (name: string, left: number, bottom: number) =>
     scene.add.image(x + left, y + bottom, 'archive-' + name).setOrigin(0, 1);
@@ -99,7 +163,7 @@ export function addArchive(scene: Phaser.Scene, { x, y }: Position): void {
     .setDisplaySize(1640, 476)
     .setScrollFactor(DISTANT_SCROLL, 1)
     .setTint(0x889db0);
-  panel('vault', 0, 0, 944, 268);
+  addClockVault(scene, x, top, scale);
   addVaultView(scene, x, top, scale);
   panel('shadow', 120, 267, 820, 53).setAlpha(1, 1, 0, 0);
   // Fit the last bend of the vine between the arch and the pillar cap.
@@ -242,7 +306,34 @@ export function addArchiveSurface(
     face('deckVine', 0, vineWidth);
     face('deckLeaves', vineWidth, 82);
     face('deck', vineWidth + 82, split - vineWidth - 82);
-    face('overhang', split, g.width - split);
+    const end = face('overhang', split, g.width - split);
+    const right = g.x + g.width;
+    const bevel = scene.make.graphics({}, false);
+    scene.events.once('shutdown', () => bevel.destroy());
+    const edgeProfile = [
+      { x: right, y: g.y + 15 },
+      { x: right - 12, y: g.y + 32 },
+      { x: right - 32, y: g.y + 55 },
+      { x: right - 62, y: g.y + g.height },
+    ];
+    bevel.fillPoints(
+      [
+        { x: g.x + split, y: g.y },
+        { x: right, y: g.y },
+        ...edgeProfile,
+        { x: g.x + split, y: g.y + g.height },
+      ],
+      true,
+    );
+    end.setMask(bevel.createGeometryMask());
+    // Mark the dressed edge with a bolted steel cap flush to the beam.
+    const cap = scene.add.graphics().setMask(bevel.createGeometryMask());
+    const trim = edgeProfile.map(({ x, y }) => ({ x: x - 6, y }));
+    cap.lineStyle(12, 0x302631).strokePoints(trim);
+    cap.lineStyle(3, 0x957051).strokePoints(trim);
+    for (const { x, y } of trim.slice(1, -1)) {
+      cap.fillStyle(0xc9a174).fillCircle(x - 3, y, 2);
+    }
     return true;
   }
   if (g.id === 'exit-deck') {
@@ -264,7 +355,22 @@ export function addArchiveSurface(
   }
   const frame = surfaces[g.id];
   if (frame) {
-    face(frame, 0, g.width);
+    const surface = face(frame, 0, g.width);
+    if (g.id === 'exit-deck') {
+      const left = scene.make.graphics({}, false);
+      scene.events.once('shutdown', () => left.destroy());
+      left.fillPoints(
+        [
+          { x: g.x, y: g.y },
+          { x: g.x + g.width, y: g.y },
+          { x: g.x + g.width, y: g.y + g.height },
+          { x: g.x + 25, y: g.y + g.height },
+          { x: g.x, y: g.y + 14 },
+        ],
+        true,
+      );
+      surface.setMask(left.createGeometryMask());
+    }
     return true;
   }
   const skin = skins[g.id];
@@ -327,13 +433,13 @@ export function addPowerStation(
       .lineStyle(3, color)
       .strokeCircle(cx, y, 29)
       .fillStyle(0x352639)
-      .fillCircle(cx, y + 2, 24)
+      .fillCircle(cx, y + 1, 25)
       .lineStyle(1, 0x987889)
-      .strokeCircle(cx, y + 2, 24);
+      .strokeCircle(cx, y + 1, 25);
     for (const [dx, dy] of [
-      [-11, -4],
-      [11, -4],
-      [0, 11],
+      [-11, -6],
+      [11, -6],
+      [0, 10],
     ] as const) {
       rims
         .fillStyle(0x916f80)
