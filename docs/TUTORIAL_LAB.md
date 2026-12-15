@@ -341,6 +341,11 @@ Studies A–D compress the encounter and power puzzle into one view. Michael acc
 
 - E, `Room-03-E/review/Preview.mp4`. The train and glass rooms replace repeating landings. The staged film cuts from plug carry to side boarding, then cycles all three stops. Corrected a preview anchor error that put boots below the deck. Verified the PNG sizes and glass alpha, reviewed stills and checked the ZIP. No layout change or playtest. See `Room-03-E/placement.json` for proposed offsets. Review the truss fade at Service, wall port alignment and two-controller boarding before adopting the art.
 
+The hanging clock is about 14% smaller at its lower chain link. A beveled
+steel end cap and knee plate mark the main deck drop beside the lift, and
+the exit gallery has a beveled lift-side corner below its walking surface.
+The walking surfaces end at the same positions as their collision bounds.
+
 ### Room 0-3 lift console
 
 The lift carries a 68 × 84 px computer cabinet in the middle of its 240 px
@@ -365,8 +370,11 @@ plus a blue square equals a yellow lightning bolt. The same bolt appears on
 the lift console. Players can infer green from the two colors on the left
 and use the bolt to connect the clue with lift power.
 
-The gray plug fits the red, green, and purple outlets. Their unmarked faces
-clear the chamber floor. Red and purple trigger an immediate shock as the
+The gray plug starts on the open floor about 100 px left of the desk. Its
+carried shell measures roughly 53 × 38 px and fits the round recess in
+each outlet. The connect prompt appears when the tip is within 24 px
+horizontally and the plug center is within 30 px vertically of an outlet.
+The three sockets sit 100 px apart. Red and purple trigger an immediate shock as the
 plug seats. Tinkerer holds a slightly lifted, tilted pose as a jagged yellow
 corona pulses from above his helmet to below his boots.
 The prototype locks his movement and interactions for five seconds. Players

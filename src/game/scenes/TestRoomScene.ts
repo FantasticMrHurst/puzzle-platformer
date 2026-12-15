@@ -2057,7 +2057,8 @@ function offsetCrewAbilitiesLevel(
       ...plug,
       plugStart: {
         ...move(plug.plugStart),
-        x: plug.plugStart.x + offsetX + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION,
+        // Open floor between the deck end and the reading desk.
+        x: offsetX + TUTORIAL_ROOM_03_MAIN_DECK_WIDTH + 100,
       },
       outlet: {
         ...move(plug.outlet),
