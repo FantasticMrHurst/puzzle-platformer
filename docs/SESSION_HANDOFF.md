@@ -16,6 +16,15 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-15 — Room 0-2 workshop loop
+
+From PR #75, integrated the approved [workshop study](TUTORIAL_LAB.md#room-0-2-blockout)
+as five cropped sprite sheets. The three workers repeat the valve turn,
+fitting taps, and canister inspection on a shared six-second clock.
+Tube bubbles, furnace sparks, and a warm glow give the motion fixed
+sources. The hut stays behind the playable crew and has no collision.
+Review the hut on first arrival and during the pan to the hatch.
+
 ### 2026-12-15 — Room 0-2 basement storage preview
 
 From `87ea5a1`, added storage scenery and two fixed crates around the

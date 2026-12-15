@@ -150,6 +150,14 @@ development preview to start as Brute beside the pressure switch.
 
 The [city renderer](../src/rendering/TutorialCity.ts) reads the [ordered placements](../src/assets/tutorial/city/placement.json). Both cameras share the freight clock. The 0-2 waterfall panorama renders at 1880 × 1058 with 0.22 scroll on both axes. Its lit cliff homes and bridge share one plane. The old city and columns remain available to later rooms. The pit shading, workshops and terrain stay fixed in world space. The canister is part of the weight image. The flush plate draws at y=1120 and its 12 px trigger starts at 1108. Its check, wire, lights and header follow the signal while the gate follows actual passability. The arch keeps both arrivals lit during the outgoing pan.
 
+The entrance workshop uses its existing world position at full opacity, behind
+the playable crew. A six-second loop staggers the standing worker's valve
+turn, the kneeling worker's two taps, and the carrier's canister inspection.
+Bubbles move inside the cyan tubes. The furnace casts a small flickering glow
+and releases a few sparks. The workshop has no collision. The
+[frame tool](../tools/art/workshopFrames.mjs) rebuilds the cropped sprite
+sheets from the hut artwork using Chromium.
+
 **Integration checks, 2026-12-13.** Preserved all 23 terrain bodies and five device footprints. Staged Chromium checks covered Brute smashing the hatch, pushing the weight, the occupied gate delay, spike recovery, Pilot deploying the rope, Brute climbing out, reset, split views with simulated pads and the corridor handoff. Still play through both wall-jump shafts continuously and check signal readability with physical controllers.
 
 Michael’s 0-2 brief is an inhabited underground city of Brute’s people. Their builders craft natural obsidian into intricate structures and objects, combining simple machines with advanced old technology alongside workshops and bodies of water. Three drafts with Brute explore a canal neighborhood, an obsidian workshop and waterfall terraces. Variant D combines these studies. The name remains open.
