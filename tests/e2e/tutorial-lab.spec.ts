@@ -349,6 +349,72 @@ test('loads the 0-3 handoff scene and lands the crew on its deck', async ({
     .toBe(true);
 });
 
+test('a running arrival at the hatch lip releases the whole crew together', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.goto('/?level=tutorial-lab&startRoom=0-2.1&guide=off');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
+  );
+  // Use the real approach. Staging all three over the middle hides the lip bug.
+  for (const [slot, id] of [
+    ['1', 'pilot'],
+    ['2', 'brute'],
+  ] as const) {
+    await page.keyboard.press(slot);
+    await page.waitForFunction(
+      (id) => window.__PUZZLE_PLATFORMER_TEST__?.activeCharacterId === id,
+      id,
+    );
+    await page.keyboard.down('ArrowRight');
+    await page.waitForFunction(
+      () =>
+        (window.__PUZZLE_PLATFORMER_TEST__?.movement.position.x ?? 0) > 9300,
+    );
+    await page.keyboard.up('ArrowRight');
+    expect((await readTutorialProbe(page)).tutorial?.fallStarted).toBe(false);
+  }
+  await page.keyboard.press('3');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.activeCharacterId === 'tinkerer',
+  );
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.fallStarted,
+  );
+  // Keep steering and try a jump through the drop. Neither can split the party.
+  await page.keyboard.press('Space');
+  await page.waitForFunction(
+    () => (window.__PUZZLE_PLATFORMER_TEST__?.movement.position.y ?? 0) > 1000,
+  );
+  const falling = await readTutorialProbe(page);
+  await page.keyboard.up('ArrowRight');
+  expect(falling.tutorial?.landed).toBe(false);
+  const feet = falling.roster.map(
+    ({ id, position }) => position.y + (id === 'pilot' ? 34 : 36),
+  );
+  expect(Math.max(...feet) - Math.min(...feet)).toBeLessThan(0.01);
+  for (const { position } of falling.roster) {
+    expect(position.x - 24).toBeGreaterThan(9216);
+    expect(position.x + 24).toBeLessThan(9504);
+  }
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.landed,
+  );
+  const landed = await readTutorialProbe(page);
+  expect(landed.roster.map(({ position }) => position.y)).toEqual([
+    1766, 1764, 1764,
+  ]);
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(
+    (x) =>
+      (window.__PUZZLE_PLATFORMER_TEST__?.movement.position.x ?? 0) > x + 12,
+    landed.movement.position.x,
+  );
+  await page.keyboard.up('ArrowRight');
+});
+
 test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
   page,
 }) => {

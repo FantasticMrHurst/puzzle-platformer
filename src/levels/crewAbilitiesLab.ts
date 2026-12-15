@@ -5,6 +5,9 @@ import { CREW_ABILITIES_LAB_ID } from './LevelIds';
 
 export { CREW_ABILITIES_LAB_ID };
 
+// Visual height from deck to lifting eye. The collision body stays 55 px high.
+export const ARCHIVE_WEIGHT_HEIGHT = 84;
+
 export const CREW_ABILITIES_LAYOUT = {
   camera: { lookAbovePx: 180, verticalDeadzonePx: 48 },
   barrier: { x: 800, y: 240, width: 84, height: 26 },

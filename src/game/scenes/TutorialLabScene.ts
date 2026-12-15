@@ -1,3 +1,4 @@
+import { addUpperCavern } from '../../rendering/UpperCavern';
 import { TutorialCity } from '../../rendering/TutorialCity';
 import Phaser from 'phaser';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
@@ -871,6 +872,17 @@ export class TutorialLabScene extends Phaser.Scene {
         }
         continue;
       }
+      if (index === 2) {
+        for (const geometry of TUTORIAL_ROOM_021_TERRAIN) {
+          const rectangle = this.createStaticGeometry(
+            { ...geometry, x: room.x + geometry.x },
+            false,
+          );
+          if (geometry.id === 'room-021-drop-floor')
+            this.room021DropFloor = rectangle;
+        }
+        continue;
+      }
       this.add
         .text(room.x + 76, ROOM_TOP + 54, `ROOM ${room.id}`, {
           color: '#e2e8f0',
@@ -929,16 +941,6 @@ export class TutorialLabScene extends Phaser.Scene {
           }
         }
         this.createExitPassageArt();
-      } else if (index === 2) {
-        for (const geometry of TUTORIAL_ROOM_021_TERRAIN) {
-          const rectangle = this.createStaticGeometry({
-            ...geometry,
-            x: room.x + geometry.x,
-          });
-          if (geometry.id === 'room-021-drop-floor') {
-            this.room021DropFloor = rectangle;
-          }
-        }
       }
       if (index === 0) {
         this.createStaticRectangle(
@@ -959,27 +961,6 @@ export class TutorialLabScene extends Phaser.Scene {
           16,
           TUTORIAL_ROOM_FLOOR_Y - ROOM_TOP,
         );
-      }
-
-      const exit = index === 0 ? TUTORIAL_ROOM_01_EXIT : TUTORIAL_ROOM_021_EXIT;
-      const exitX = room.x + exit.x;
-      if (index !== 0) {
-        this.add
-          .graphics()
-          .setDepth(2)
-          .lineStyle(4, room.accent, 1)
-          .strokeRect(exitX, exit.y, exit.width, exit.height);
-        this.add
-          .text(exitX + exit.width / 2, exit.y + 12, 'EXIT', {
-            color: '#f8fafc',
-            fontFamily: 'ui-monospace, monospace',
-            fontSize: '16px',
-            fontStyle: 'bold',
-            backgroundColor: '#080b16cc',
-            padding: { x: 8, y: 4 },
-          })
-          .setOrigin(0.5, 0)
-          .setDepth(3);
       }
     }
   }
@@ -1237,7 +1218,6 @@ export class TutorialLabScene extends Phaser.Scene {
       this.pendingIntent,
       this.pendingClimbAxis,
       this.abilityPressed,
-      false,
       useAbility,
     );
     const second =
@@ -1248,7 +1228,6 @@ export class TutorialLabScene extends Phaser.Scene {
         this.coop.intent,
         this.coop.climbAxis,
         this.coop.primaryPressed,
-        false,
         useAbility,
       );
     const controlsFor = (character: PlayerCharacter) =>
@@ -1445,7 +1424,7 @@ export class TutorialLabScene extends Phaser.Scene {
       this.room02Gate.update(false, this.roster.getMembers());
     } else if (nextRoomIndex === 2) {
       this.prepareRoom021Crew(nextRoom.x);
-      this.room021DropFloor?.setVisible(true);
+      this.room021DropFloor?.setVisible(false);
       if (
         this.room021DropFloor?.body instanceof Phaser.Physics.Arcade.StaticBody
       ) {
@@ -1477,6 +1456,8 @@ export class TutorialLabScene extends Phaser.Scene {
         camera.height / 2 -
         PLATFORM_CAMERA_LOOK_ABOVE_PX,
     );
+    const preview = nextRoomIndex === 2 ? addUpperCavern(this) : undefined;
+    preview?.advance(0);
     this.transitionTween = this.tweens.add({
       targets: camera,
       scrollX: nextRoom.x,

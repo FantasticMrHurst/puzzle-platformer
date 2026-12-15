@@ -411,7 +411,7 @@ export class TinkererPlugPuzzle {
       const unplug =
         activeCharacter !== undefined && this.canUnplug(activeCharacter);
       this.statusText
-        .setText(unplug ? `${status} · C TO UNPLUG` : status)
+        .setText(unplug ? `${status} · F / □ TO UNPLUG` : status)
         .setColor(powered ? '#bbf7d0' : '#fde68a');
       return;
     }
@@ -420,10 +420,10 @@ export class TinkererPlugPuzzle {
       const alignedOutlet = this.getAlignedOutlet();
       const prompt =
         alignedOutlet === undefined
-          ? 'PRESS C TO DROP'
+          ? 'PRESS F / □ TO DROP'
           : alignedOutlet !== this.targetOutlet && this.mismatchSeconds > 0
             ? 'OUTLET MISMATCH'
-            : 'PRESS C TO CONNECT';
+            : 'PRESS F / □ TO CONNECT';
       this.statusText
         .setText(
           this.holder === activeCharacter ? prompt : 'TINKERER HOLDING PLUG',
@@ -433,7 +433,7 @@ export class TinkererPlugPuzzle {
     }
 
     if (activeCharacter === undefined) {
-      this.statusText.setText('PRESS C TO GRAB').setColor('#fee2e2');
+      this.statusText.setText('PRESS F / □ TO GRAB').setColor('#fee2e2');
       return;
     }
 
@@ -441,7 +441,7 @@ export class TinkererPlugPuzzle {
     if (!isNearby) {
       this.statusText.setText(this.idlePrompt).setColor('#fee2e2');
     } else if (activeCharacter.hasAbility('route-power')) {
-      this.statusText.setText('PRESS C TO GRAB').setColor('#fee2e2');
+      this.statusText.setText('PRESS F / □ TO GRAB').setColor('#fee2e2');
     } else {
       this.statusText.setText('TINKERER ONLY').setColor('#fde68a');
     }

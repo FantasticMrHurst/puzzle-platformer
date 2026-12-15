@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 
+import { ARCHIVE_WEIGHT_HEIGHT } from '../levels/crewAbilitiesLab';
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import type { StaticGeometryData } from '../levels/LevelSchema';
 
@@ -93,7 +94,7 @@ export class SmashablePulley {
     const [anchor, ...freePoints] = this.ropePoints;
     if (anchor === undefined) return;
     anchor.x = bounds.centerX;
-    anchor.y = bounds.top;
+    anchor.y = bounds.bottom - ARCHIVE_WEIGHT_HEIGHT;
     const surfaces = terrain
       .getChildren()
       .map(({ body }) => body)
@@ -202,14 +203,15 @@ export class SmashablePulley {
     return [
       new Phaser.Math.Vector2(
         weight?.centerX ?? x + radius,
-        weight?.top ?? y + 90,
+        weight ? weight.bottom - ARCHIVE_WEIGHT_HEIGHT : y + 90,
       ),
       new Phaser.Math.Vector2(x + radius, y),
       new Phaser.Math.Vector2(x, y - radius),
       new Phaser.Math.Vector2(x - radius, y),
       new Phaser.Math.Vector2(
         this.barrel.x + this.barrel.width / 2,
-        this.barrel.y,
+        // Reach the wood below the transparent edge and trailing leaves.
+        this.barrel.y + 8,
       ),
     ];
   }

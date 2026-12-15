@@ -26,7 +26,7 @@ Keep terrain placement, collision dimensions and signal connections in validated
 | Switch characters | 1–3 or Q/E | L1/R1 |
 | Use ability | F | Square |
 | Climb a deployed ladder | W/S or ↑/↓ | Stick or D-pad up/down |
-| Grab or place the plug | C | Triangle |
+| Grab or place the plug | F | Square |
 | Reset the room | R | Options |
 
 Use Space for wall jumps in the shaft. On the ladder, keep climbing until the character steps onto the upper deck. Release climb and move sideways to let go early.
@@ -37,7 +37,7 @@ The Pilot carries one ladder inside the satchel. When **F · THROW ROPE** appear
 
 1. **Pilot.** Wall-jump onto the west shelf, cross the starting shaft, and deploy the ladder from the upper-right ledge. Bring the Brute and Tinkerer up, then have the Pilot retract the ladder.
 2. **Brute.** Break the cracked floor and follow the counterweight to the main deck. Approach the weight from the right, hold the ability, and pull it onto the pressure plate to keep the service gate open.
-3. **Tinkerer.** Drop from the end of the main deck while the Pilot stays above. Pass the green square, blue circle, and red triangle signs. Grab the plain red plug with C, then use the signs to choose among the three white outlets. Connect to the triangle outlet with C. It turns red and powers the lift. The other two outlets reject the plug, and the Tinkerer keeps holding it.
+3. **Tinkerer.** Drop from the end of the main deck while the Pilot stays above. Pass the green square, blue circle, and red triangle signs. Grab the plain red plug with F, then use the signs to choose among the three white outlets. Connect to the triangle outlet with F. It turns red and powers the lift. The other two outlets reject the plug, and the Tinkerer keeps holding it.
 4. **Pilot.** Deploy the ladder at the edge of the power chamber. The lower floor is 380 px below the main deck. Have the Tinkerer climb back up, then gather the crew on the lift to the left of the drop.
 5. **Tinkerer.** Use F aboard the lift to reach Service. At Service, press F again for Exit. Walk all three crew members east to the nearby exit. Press R to reset the ladder, floor, gate, plug, and lift.
 

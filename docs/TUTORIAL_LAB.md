@@ -28,7 +28,7 @@ The [shared particle layer](../src/rendering/AmbientMotes.ts) follows the Brute 
 | Move and climb | A/D and W/S or arrows | Left stick or D-pad | Left stick or D-pad |
 | Jump | Space, W or Up | Cross | A |
 | Rope, smash, grip or lift console | F | Square | X |
-| Grab or release plug | C | Triangle | Y |
+| Grab, place or unplug | F | Square | X |
 | Switch character | Q/E or 1–3 | L1/R1 | LB/RB |
 | Pause or resume | Esc | Options | Menu |
 | Reset current room | R or Reset Room | Pause → Reset Room | Pause → Reset Room |
@@ -194,6 +194,8 @@ it opens.
 
 ## Room 0-2.1 transition blockout
 
+The upper viaduct uses the cavern city, purple stone and brass fittings from 0-2. A loaded gondola travels on an inclined cable. Gather the crew beneath the swaying lamp to retract the hatch. The arch, supports and winch are visual elements only. The village darkens under the bridge and reappears through the station glass. Start at `?level=tutorial-lab&startRoom=0-2.1&guide=off` on the development server. In test mode add `&testDrop=1` to stage everyone over the hatch.
+
 On 2026-12-14, both main CI and Pages failed the camera check after #67. The shared tutorial view now compounds the original 12% follow adjustment per 1/60 second using raw frame time, capped at the physics catch-up limit. The change preserves the fall preview, 424 px settled target and landing geometry. The original browser test remains unchanged.
 
 Room 0-2.1 is a short, straight corridor at the same start elevation as 0-2.
@@ -203,8 +205,20 @@ Entering this room adds the fully animated Tinkerer to the party. The roster
 persists through resets in this room and into 0-3; restarting the whole
 tutorial returns the party to Pilot and Brute until 0-2.1 is entered again.
 
-All three characters must overlap the exit before the cover disappears. The
-floor cover is removed in the same scene that contains the 0-3 basement, so
+All three characters must be grounded and overlap the exit. On 2026-12-14 a
+running approach left Tinkerer standing on the lip after Pilot and Brute fell.
+The crew now eases into three spaces across the closed hatch in about a
+quarter second, keeping their left-to-right order. One physics step releases
+everyone. Both players regain movement and ability control when the whole
+crew lands. Reset during the gathering or fall returns to the upper corridor.
+
+**Hatch replay, 2026-12-14.** Running Tinkerer onto the near lip last
+previously left Tinkerer upstairs while Pilot and Brute landed. The browser
+test now walks the crew from spawn, holds movement and tries jumping
+during the drop, checks clearance and matching feet heights, then verifies
+all three land on the deck and steering resumes.
+
+The floor cover is removed in the same scene that contains the 0-3 basement, so
 the crew and camera continue through the open shaft without a scene handoff
 during the fall. The combined world retains its 2400 px height. Keep all
 0-2.1 collision geometry at corridor height, with 32 px floor slabs on either
@@ -221,6 +235,8 @@ transition merge. Verify the camera tracks the fall and landing while
 preserving the pulley, hidden room, plug puzzle, and elevator.
 
 ## Room 0-3 base
+
+**2026-12-14 controls.** Use the same ability button to pick up, drop, connect or unplug. A fresh press is required for each action. The Room 0-3 browser test verified F and a simulated standard controller. Physical pad playtesting remains open.
 
 **Working baseline, 2026-12-02.** The player completed 0-3 with no reported
 issues after the 0-2.1 corridor floors were reduced to 32 px slabs. A browser
@@ -278,6 +294,14 @@ level bounds unchanged. This reduces the wall-jump span while opening more
 clearance between that pillar and the barrel; the pulley machinery and the
 rest of the level stay fixed. Confirm the Pilot can alternate wall jumps
 through the narrower pocket without trapping the starting crew.
+
+### Room 0-3 station art C.3
+
+Approved direction, 2026-12-14. The skylight looks up into the inhabited cavern of 0-2. Violet spill, flowering vines and brass trim give way to a flooded teal tunnel, an idle train and a dusty archive under broken glass. The pump feeds a single copper run. The hairline crack and chips belong to the breakable cover beside the lower passage.
+
+Room 0-3 uses the original 1× tutorial camera throughout the descent and station. The floral arch, clock, parked train, tracks, gate post and archive stay registered to the deck. The complete glass roof, including ribs and panes, moves with the cavern village at 84% of horizontal camera travel. The flooded tunnel uses the same rate. Inspect the clock chain and sill during a jump. The desk, books and stool share the crew’s plane beside the tanks without adding collision. The desk uses 86% of the source size for detail, with the seat 29 px above the floor. The glazed study uses 82% of its former scale at the original sill height. The elevator runs on two vertical rails with no diagonal brace above the cabin. The counterweight renders at 80 × 84 over its original 64 × 55 body. The rope runs to its lifting eye. A light below the plate shows its state when covered. Check the pulley brace and pressure plate at the landing, the lift at the gallery and the reading room behind the rescue puzzle. The actors, pulley, crate, plate, gate, lift, rescue, sockets and exit still use their live states. The test link `?level=tutorial-lab&testHandoff=0-3&guide=off` hides the large guide and retains interaction prompts. Omit the guide parameter for the control list.
+
+Verified the room overview and normal landing view, then staged Brute beside the wall and checked breaking, walking through and resetting. Check the clue's discoverability during an uninterrupted playthrough.
 
 ### Room 0-3 archive and optional rescue
 
@@ -346,8 +370,7 @@ clear the chamber floor. Red and purple trigger an immediate shock as the
 plug seats. Tinkerer holds a slightly lifted, tilted pose as a jagged yellow
 corona pulses from above his helmet to below his boots.
 The prototype locks his movement and interactions for five seconds. Players
-can switch crew during the reaction. After recovery, press C or controller
-Triangle beside the plug to unplug it and try another outlet. Green supplies
+can switch crew during the reaction. After recovery, press F, PlayStation Square or Xbox X beside the plug to unplug it and try another outlet. Green supplies
 power to the console for as long as the plug stays connected.
 
 Related issue [Tinkerer power](https://github.com/FantasticMrHurst/puzzle-platformer/issues/29).

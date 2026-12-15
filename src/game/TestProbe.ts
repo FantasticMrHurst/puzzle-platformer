@@ -1,6 +1,8 @@
 import type { MovementDebugSnapshot } from '../debug/MovementDebugSnapshot';
 
 interface PuzzlePlatformerTestState {
+  readonly carryingPlug?: boolean;
+  readonly plugPowered?: boolean;
   readonly scene: string;
   readonly debugOverlayVisible: boolean;
   readonly activeCharacterId: string;

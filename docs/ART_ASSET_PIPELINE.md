@@ -1,5 +1,7 @@
 # Art asset pipeline
 
+Before each new asset or revision, read the [game art review](LEVEL_DESIGN_RULEBOOK.md#game-art-review) on your working branch and record what to keep, change and verify. Use that checklist again when comparing the result in play.
+
 This guide covers sprites, animations, and tiles for the Brute, Pilot, and Tinkerer game. Use the Crew Abilities Lab to prove an asset at gameplay scale before expanding it into a full set. The specifications below are the starting point for the vertical slice.
 
 ## What the labs tell us

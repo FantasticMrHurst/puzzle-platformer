@@ -135,8 +135,8 @@ export class ServiceLift {
     );
   }
 
-  public complete(crew: readonly PlayerCharacter[]): void {
-    this.updateStatus(crew);
+  public complete(): void {
+    this.updateStatus();
   }
 
   public reset(): void {
@@ -150,10 +150,10 @@ export class ServiceLift {
     this.updateStatus();
   }
 
-  private updateStatus(crew: readonly PlayerCharacter[] = []): void {
+  private updateStatus(): void {
     const moving =
       Math.abs(this.layout.stops[this.selection] - this.body.top) > 1;
-    this.station?.setPlatformTop(this.body.top, moving, crew);
+    this.station?.setPlatformTop(this.body.top, moving);
     this.status
       .setY(this.body.top - (this.station === undefined ? 94 : 162))
       .setText(

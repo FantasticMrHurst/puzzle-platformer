@@ -1,7 +1,7 @@
 # Level Design Rulebook
 
 This is the shared, evolving guide for planning, building, and learning from
-levels in this game. Read it before starting level design. Use the linked
+levels in this game. Read it at the start of every project session. Use the linked
 movement and playtest documents when the work depends on their details.
 
 These principles guide decisions; they are not substitutes for testing. Keep
@@ -21,6 +21,8 @@ Every work session starts with this rulebook and the newest
 documentation work. After opening or syncing the branch, read both and
 confirm the baseline or open issue relevant to the session. This applies
 to both project owners and coding agents.
+
+Immediately before creating or revising art, reopen the [game art review](#game-art-review), even if the session began with code. Use the copy on the working branch. Repeat the review when changing art tasks or starting a revision after feedback.
 
 Before sketching or editing a level:
 
@@ -49,6 +51,8 @@ Check taps, holds, releases, character switching, resets, and room transitions.
 Verify a held ability cannot trigger the next character's action. Check
 keyboard fallback after disconnecting the controller. Record which checks
 used a simulated gamepad and which used physical hardware.
+
+Use the shared ability button for contextual interactions such as plugs and lift consoles. One press should trigger only one action, even when interaction ranges overlap.
 
 ### Local co-op in the tutorial
 
@@ -233,6 +237,45 @@ single character's envelope for the whole crew.
 - Recheck capability gates with every character after edits. Body size, jump
   range, wall behavior, and interaction reach can make an unintended bypass
   appear even when the drawn shape looks unchanged.
+
+## Game art review
+
+**Read this section immediately before each art pass.** It covers sketches, prompts, generated images, paintovers, sprites, animation, lighting and changes to how art is rendered. Use it for both contributors and every coding agent. The [asset pipeline](ART_ASSET_PIPELINE.md) covers production details.
+
+### Before making art
+
+1. Open the latest approved image and the current playable view side by side. Check the adjoining room, the player's latest feedback and the relevant [learning log](#learning-log) entries. Identify what was approved and what needs to change.
+2. Write one short note in the session chat or issue covering **keep**, **change** and **verify**. Example for C.3 — Keep the clock, floral arch, deck and 1× camera. Move the glass roof and its ribs with the distant village. Walk both directions and check that the clock stays attached to the arch.
+3. Mark the crew’s standing height, walkable edges, openings, contact points and moving parts on a reference view. For unfamiliar architecture or machinery, inspect a real example and trace how it works before drawing it. Resolve uncertain placement with a small study first.
+
+### Background art and playable surfaces
+
+| Layer | What belongs here | Check in motion |
+| --- | --- | --- |
+| Playable foreground | Crew, platforms, moving devices, switches, pickups, breakable surfaces and crew-scale props like the desk | Feet meet decks, hands meet grips and plugs meet socket centers. Use the live collision and interaction bounds after any room offsets. |
+| Fixed surroundings | Walls, floral arch, attached clock and vines, pulley mount, parked train and tracks | Walk past them. The attachments must stay aligned with their supports. Animate only parts with a reason to move. |
+| Distant scenery | Complete glass ceiling with its grid, ribs and cavern village, flooded tunnel | Pan in both directions. Move the distant view more slowly and clip it behind fixed openings. Keep one continuous view across adjacent panes. |
+
+Give each object one layer. Trace the entire silhouette at both camera limits and at jump height. Remove any baked-in copy showing through the mask. A noninteractive prop can share the crew’s plane. Check its seat against knee height, its worktop against the waist and its feet against the floor.
+
+Judge scale with the crew in the running game. Keep the standard **1× player camera** and approved platform placements unless a change is explicitly requested. If scenery crowds the player, adjust that scenery’s size, distance, contrast or framing. Preserve proportions. Check at normal zoom before judging a full-room overview.
+
+### Composition and construction
+
+- **Give the room an identity.** Name the landmark and the next action. Place the landmark once, outside repeating textures. Leave quiet space around it. Scan the whole room for copied silhouettes, identical plant clusters, evenly spaced damage and conspicuous tile seams. A regular row of fasteners can make sense. The same broken pipe or repair every few steps needs another pass.
+- **Follow the supports.** Trace weight to the ground. In C.3 the pulley axle hangs from a bracket braced against a post on the deck. Trace cables to anchors, pipes through fittings to equipment and floor spans to bearings. Check junctions at full size for floating ends, lines that merge or cross without depth, braces through glass and moving parts that hit solid objects.
+- **Connect neighboring rooms.** Carry a material, technology, color or distant landmark between them. In [0-2.1](TUTORIAL_LAB.md#room-0-21-transition-blockout) the lit cavern village remains visible through the station roof. Violet light and growth enter from the left and recede toward the dusty archive. Let moisture, light, age and use explain where things grow, break or wear away.
+- **Give light a source.** Show what casts each glow and where it lands. Use dust, webs and damaged glazing to show abandonment. Keep distant silhouettes quieter than the crew and usable surfaces. Ambient light must leave powered and unpowered states distinguishable, even with color muted.
+- **Show cause and effect.** Keep interactive art separate from the background. Align a subtle secret clue with the actual break point and remove it when opened. Show the difference between a seated plug and a powered circuit. Give motion a physical driver, such as a wheel turning with cable travel. Check character silhouettes, foot planting, hand contact and moving joints at sprite scale. Align visible feet and wood with the floor, ignoring transparent padding or trailing leaves. Check grip and pull poses together. Keep a plate’s signal visible under its load.
+
+### Before accepting art
+
+- Compare the proposal with the approved baseline. Keep studies separate from live assets until the direction is approved. Preserve unrelated work when revising a single detail.
+- Walk the route in both directions. Inspect entry, jumps, the middle of a transition, landing and exit. Test camera limits and split views for gaps, sliding supports, duplicated scenery and occluded action. Check prompts with the guide visible and hidden.
+- Exercise relevant states, including idle, moving, activated, broken, paused and reset. Check that scenery never suggests a false ledge or hides a usable route. For animation or parallax, review movement as well as stills.
+- Attach or link representative views in the issue, PR or handoff. Record what passed, what still needs a human playtest and any exception to the brief. When a mistake recurs, update the relevant check here and link the evidence in the learning log. Add a regression test when the failure can be measured.
+
+See [Room 0-3 C.3](TUTORIAL_LAB.md#room-0-3-station-art-c3) for the station example. Its palette and scroll rate are local choices.
 
 ## Spatial clarity and meaning
 
@@ -497,6 +540,15 @@ current open playtest questions.
 
 ## Learning log
 
+### 2026-12-14 — Station art and group drops
+
+- **Contact and scale.** In 0-3 the original weight left Brute gripping air. Compare the art with his hands about 49 px above the deck and follow the eye through the drop. Michael removed the decorative diagonal above the lift. Keep the space between the rails open and check both stops. Michael wanted the foreground books more legible. Judge small details at normal zoom alongside the crew.
+
+- **Playtest feedback.** Separate glass masks left stationary pieces of the old window beside the clock. A jump revealed edges hidden at deck height. Keep the complete roof grid on one scrolling layer. Keep the parked train with its rails. Trace the desk and stool separately from the wall so scaling them preserves the diagonal support.
+
+- **Design review.** A wider player camera changed the scale of the crew and controls along with the scenery. Michael restored 1× framing. Review [art scale and layers](#game-art-review) before revising scenery.
+- **Observation.** At the [upper hatch](TUTORIAL_LAB.md#room-0-21-transition-blockout), Tinkerer could overlap the trigger and still stand on a lip while the other two landed. Verify full body clearance at both ends of a drop. Test a running arrival with held controls alongside a centered start.
+
 ### 2026-12-14 — Camera follow during slow frames
 
 During the [crew fall](TUTORIAL_LAB.md#room-0-21-transition-blockout), one render can contain several physics steps. Apply the follow fraction over the elapsed time the simulation can consume. In a Chromium replay with 100 ms added per frame, the lowest sampled player position improved from 993 px to 584 px on a 720 px viewport. Exercise the existing fall and landing assertions under slow rendering as well as at normal speed.
@@ -645,7 +697,7 @@ In [0-3 study E](TUTORIAL_LAB.md#room-0-3-visual-studies), checking feet against
   the green outlet.
 - **Connection and power.** The gray plug seats in any of the three unmarked
   outlets. Green supplies power while connected. Red and purple seat the plug,
-  show `CONNECTED · NO POWER`, and immediately shock Tinkerer. Press C again
+  show `CONNECTED · NO POWER`, and immediately shock Tinkerer. Press F (Square/X) again
   near the plug to unplug it after recovery and retry in place.
 - **Shock.** The five-second lock holds Tinkerer's movement and interactions
   while crew switching remains available. The accepted look uses one intact
