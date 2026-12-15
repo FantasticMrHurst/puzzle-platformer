@@ -540,6 +540,10 @@ current open playtest questions.
 
 ## Learning log
 
+### 2026-12-15 — Browser test timing
+
+Compare timings across the suite on the same commit before changing gameplay. In [the Pages run](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/49533636679/attempts/1), even unrelated browser tests took nearly twice as long as in CI. Allow extra total time for multi-step journeys on slow runners while retaining individual state checks.
+
 ### 2026-12-15 — Cavern village
 
 - **Art feedback.** Leave mist between small groups of homes. Use existing ledges around one waterfall to place warm windows and path lights. Check the ridge with the guide visible and hidden. In [0-2](TUTORIAL_LAB.md#room-0-2-blockout), the bookcase joins three steps visually while keeping the original landing heights.

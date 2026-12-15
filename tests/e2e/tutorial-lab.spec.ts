@@ -172,6 +172,7 @@ test('two pads split diagonally, pause and regroup', async ({ page }) => {
 test('two pads switch only to free characters and support drop-out and rejoin', async ({
   page,
 }) => {
+  if (test.info().config.metadata.ci) test.setTimeout(60_000);
   const toggle = await startTwoPlayerTutorial(page);
   await page.evaluate(() => {
     window.secondPad.buttons[5]!.pressed = true;
@@ -368,7 +369,7 @@ test('loads the 0-3 handoff scene and lands the crew on its deck', async ({
 test('a running arrival at the hatch lip releases the whole crew together', async ({
   page,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(test.info().config.metadata.ci ? 90_000 : 60_000);
   await page.goto('/?level=tutorial-lab&startRoom=0-2.1&guide=off');
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,

@@ -16,6 +16,10 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-15 — Pages smoke tests
+
+On codex/tutorial-ci-timeouts from #70, raised CI time limits for controller rejoin and the running hatch approach to 60 and 90 seconds respectively. Both passed on main in CI but timed out during deployment. Local limits and gameplay are unchanged. Check the next Pages run against [the timing notes](LEVEL_DESIGN_RULEBOOK.md#2026-12-15--browser-test-timing).
+
 ### 2026-12-15 — Cavern Village
 
 On feature/room-03-c3, applied the [0-2 village and bookcase](TUTORIAL_LAB.md#room-0-2-blockout) with sparse homes around the falls. Kept camera zoom, collision and the later rooms unchanged. The [playtest shortcut](http://127.0.0.1:5174/?level=tutorial-lab&startRoom=0-2&guide=off) opens at the workshop with the guide hidden.
