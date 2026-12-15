@@ -15,6 +15,9 @@ as they happen, without waiting for a reminder. Add reusable lessons to
 the rulebook and record what evidence supports them.
 
 ## Latest entries
+### 2026-12-15 — Pages smoke tests
+
+On codex/tutorial-ci-timeouts from #70, raised CI time limits for controller rejoin and the running hatch approach to 60 and 90 seconds respectively. Both passed on main in CI but timed out during deployment. Local limits and gameplay are unchanged. Check the next Pages run against [the timing notes](LEVEL_DESIGN_RULEBOOK.md#2026-12-15--browser-test-timing).
 
 ### 2026-12-15 — Cavern Village
 
