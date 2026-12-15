@@ -16,6 +16,34 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-15 — Basement prop cleanup
+
+Removed the far-left tool tote and the loose three-book stack beside the stepped shelves. Verified both removals in Room 0-2 and confirmed the six remaining basement sprites and the three shelf steps still load.
+
+### 2026-12-15 — Room 0-2 art integration check
+
+Verified the workshop backplate, all five worker and machinery layers, and eight basement props in the live room. The workshop showed all 120 frames during a sampled loop, with stable sprite anchors and synchronized playback. On this local Edge run, 95 percent of browser frame intervals were 7.2 ms or shorter. The workshop clock stopped on pause and resumed. Brute walked from the workshop and broke through the hatch. Staged positions then verified both crate landings and jumps and the weight opening the gate. All 17 browser tests passed.
+
+### 2026-12-15 — Room 0-2 basement art
+
+Redesigned the [basement storage](TUTORIAL_LAB.md#room-0-2-blockout) using the workshop's wood, brass and empty glass. The tool tote replaces the stone bins. The forge bench, apron, worn books and vial rack form uneven groups around quiet stretches of floor. Replaced both crate faces and kept the existing landing bounds. Used the [basement shortcut](http://127.0.0.1:5174/?level=tutorial-lab&startRoom=0-2&startAt=basement&guide=off) to verify Brute lands on and clears both crates and that the weight still opens the gate. Build and 66 unit tests passed.
+
+### 2026-12-15 — Approved workshop poses in play
+
+On `codex/workshop-worker-poses`, installed three sprite sheets based on the approved key poses. The valve worker makes a small turn, the fitter taps while kneeling, and the carrier bends and lifts in place. Each sprite uses anchored ground contact and a single pose drawing per frame. The living figures render on the cleaned workshop plate. The original workshop image remains the source reference.
+
+Checked representative frames at the workshop, recorded a complete six-second loop in the running game, and verified that all three sheets advance and freeze on pause. TypeScript, lint, the production build and 66 unit tests passed. Review the hand contacts and weight of the lift in normal play.
+
+### 2026-12-15 — Workshop animation review
+
+Player feedback rejected the prior pose pass for duplicated limbs, flat shading, awkward knees and a flattened turn. Room 0-2 uses the original painted workers while furnace and tube effects play. The next workshop poses use the original designs as reference and separate character art. Plan a planted valve turn, a kneeling hammer tap and a stationary bend and lift. Review each loop before adding it to the hut.
+
+### 2026-12-15 — Full-body workshop animation study (superseded)
+
+On `codex/workshop-worker-poses` from `de873b6`, followed the sprite-frame approach used for the [0-3 rescue](TUTORIAL_LAB.md#room-0-3-visual-studies) in `c3f4754`. The three workers now use independent full-body sprite sheets over a clean hut plate. The valve worker braces and turns, the fitter lowers into a crouch and taps, and the carrier walks, lifts the canister, turns and returns. The original hut image supplies costume and prop details for the frame generator.
+
+Verified all three sheets advance in the live room and freeze on pause. TypeScript, lint, the production build and 66 unit tests passed. Review hand contact and foot placement during the loop at the workshop entrance.
+
 ### 2026-12-15 — Room 0-2 workshop loop
 
 From PR #75, integrated the approved [workshop study](TUTORIAL_LAB.md#room-0-2-blockout)

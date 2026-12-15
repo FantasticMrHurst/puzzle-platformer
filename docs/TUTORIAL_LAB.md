@@ -176,9 +176,9 @@ cracked floor. Switch with `1`/`2` or `Q`/`E`.
    and pushes it onto the target. A small optional three-step rise sits around
    the midpoint between the plate and right pit wall, giving Brute a short
    jumping challenge without obstructing the push route. Each step rises 32 px. The bookcase uses three 96 × 32 tops and a decorative base with no added collision.
-   The [basement storage](../src/rendering/BasementStorage.ts) adds offcut bins,
-   a stoneworking bench and a cartridge rack behind the crew. Two fixed
-   crates with brass top edges sit on either side of the bookcase. The first
+   The [basement storage](../src/rendering/BasementStorage.ts) groups blacksmith tools and empty glassware into work areas. A forge bench
+   and apron sit by the low trunk, and a vial rack and tray share the far end. Two fixed crates with
+   brass top edges sit on either side of the bookcase. The first
    is 44 px high and starts 328 px past the plate. The second is 58 px high
    and starts 328 px past the last bookcase step, with a clear run to the
    rope. The crates' artwork and collision use the same bounds.
