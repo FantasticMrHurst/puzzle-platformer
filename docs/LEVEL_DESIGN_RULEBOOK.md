@@ -539,6 +539,7 @@ them. See [Tutorial Lab](./TUTORIAL_LAB.md) for the authored geometry and
 current open playtest questions.
 
 ## Learning log
+
 ### 2026-12-15 — Browser test timing
 
 Compare timings across the suite on the same commit before changing gameplay. In [the Pages run](https://github.com/FantasticMrHurst/puzzle-platformer/actions/runs/49533636679/attempts/1), even unrelated browser tests took nearly twice as long as in CI. Allow extra total time for multi-step journeys on slow runners while retaining individual state checks.
