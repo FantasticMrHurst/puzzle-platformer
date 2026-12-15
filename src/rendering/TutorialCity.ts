@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import placement from '../assets/tutorial/city/placement.json';
 import { addBasementStorage } from './BasementStorage';
 import { addAmbientMotes } from './AmbientMotes';
+import {
+  addWorkshopAnimation,
+  preloadWorkshopAnimation,
+} from './WorkshopAnimation';
 import { TUTORIAL_ROOM_HEIGHT, TUTORIAL_ROOMS } from '../levels/tutorialLab';
 
 const room = TUTORIAL_ROOMS[1];
@@ -25,8 +29,10 @@ export class TutorialCity {
   private readonly animate: ((d: number) => void)[] = [];
   private readonly sync: ((state: CityState) => void)[] = [];
   private seconds = 0;
+  private updateWorkshop?: ReturnType<typeof addWorkshopAnimation>;
 
   public static preload(scene: Phaser.Scene): void {
+    preloadWorkshopAnimation(scene);
     for (const [path, url] of Object.entries(urls)) {
       const texture = key(path.slice('../assets/tutorial/city/'.length, -4));
       if (!scene.textures.exists(texture)) scene.load.image(texture, url);
@@ -74,6 +80,8 @@ export class TutorialCity {
           clipHeight ?? image.height,
         );
       }
+      if (file === 'works/workshop')
+        this.updateWorkshop = addWorkshopAnimation(scene, image.x, image.y);
       if (motion === 'turn') {
         image
           .setOrigin(0.5)
@@ -144,6 +152,7 @@ export class TutorialCity {
 
   public update(deltaMs: number, state: CityState): void {
     this.seconds += deltaMs / 1000;
+    this.updateWorkshop?.(this.seconds);
     const d = Math.round(166 - 212 * Math.cos(this.seconds / 2.35));
     for (const move of this.animate) move(d);
     for (const apply of this.sync) apply(state);
