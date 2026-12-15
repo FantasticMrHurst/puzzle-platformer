@@ -16,6 +16,10 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-15 — Split-screen timing
+
+On codex/slow-split-screen from #71, allowed 150 seconds in CI for split, pause and regroup and matched the quality job to the 15-minute Pages limit. Both tests adjusted in #71 passed in the cancelled job. Pages passed all 16 browser tests on the same commit. Check the next slow runner against the [timing notes](LEVEL_DESIGN_RULEBOOK.md#2026-12-15--split-screen-timing).
+
 ### 2026-12-15 — Pages smoke tests
 
 On codex/tutorial-ci-timeouts from #70, raised CI time limits for controller rejoin and the running hatch approach to 60 and 90 seconds respectively. Both passed on main in CI but timed out during deployment. Local limits and gameplay are unchanged. Check the next Pages run against [the timing notes](LEVEL_DESIGN_RULEBOOK.md#2026-12-15--browser-test-timing).

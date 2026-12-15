@@ -86,7 +86,7 @@ async function startTwoPlayerTutorial(page: Page) {
 
 test('two pads split diagonally, pause and regroup', async ({ page }) => {
   // CI renders two full-height cameras in software during the return trip.
-  test.setTimeout(90_000);
+  test.setTimeout(test.info().config.metadata.ci ? 150_000 : 90_000);
   const toggle = await startTwoPlayerTutorial(page);
   const start = await readTutorialProbe(page);
   await page.evaluate(() => {
