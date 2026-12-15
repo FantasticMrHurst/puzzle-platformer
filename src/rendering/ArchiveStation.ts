@@ -1,3 +1,4 @@
+import { archiveDeckBands } from '../levels/archiveDeckEdge';
 import { CREW_ABILITIES_LAYOUT } from '../levels/crewAbilitiesLab';
 import { addVaultView, DISTANT_SCROLL } from './StationDepth';
 import { preloadCavern } from './UpperCavern';
@@ -307,33 +308,37 @@ export function addArchiveSurface(
     face('deckLeaves', vineWidth, 82);
     face('deck', vineWidth + 82, split - vineWidth - 82);
     const end = face('overhang', split, g.width - split);
-    const right = g.x + g.width;
-    const bevel = scene.make.graphics({}, false);
+    const bevel = scene.make.graphics({}, false).fillStyle(0xffffff);
     scene.events.once('shutdown', () => bevel.destroy());
-    const edgeProfile = [
-      { x: right, y: g.y + 15 },
-      { x: right - 12, y: g.y + 32 },
-      { x: right - 32, y: g.y + 55 },
-      { x: right - 62, y: g.y + g.height },
-    ];
-    bevel.fillPoints(
-      [
-        { x: g.x + split, y: g.y },
-        { x: right, y: g.y },
-        ...edgeProfile,
-        { x: g.x + split, y: g.y + g.height },
-      ],
-      true,
-    );
-    end.setMask(bevel.createGeometryMask());
-    // Mark the dressed edge with a bolted steel cap flush to the beam.
-    const cap = scene.add.graphics().setMask(bevel.createGeometryMask());
-    const trim = edgeProfile.map(({ x, y }) => ({ x: x - 6, y }));
-    cap.lineStyle(12, 0x302631).strokePoints(trim);
-    cap.lineStyle(3, 0x957051).strokePoints(trim);
-    for (const { x, y } of trim.slice(1, -1)) {
-      cap.fillStyle(0xc9a174).fillCircle(x - 3, y, 2);
+    const bands = archiveDeckBands(g);
+    for (const { x, y, width, height } of bands) {
+      bevel.fillRect(x + split, y, width - split, height);
     }
+    const mask = bevel.createGeometryMask();
+    end.setMask(mask);
+
+    // Wrap the cap around the three exposed courses and back into the beam.
+    const cap = scene.add.graphics().setMask(mask);
+    const trim: Position[] = [];
+    const inset = 6;
+    for (const { x, y, width, height } of bands.slice(0, -1)) {
+      const right = x + width - inset;
+      trim.push(
+        { x: right, y: Math.max(g.y + 8, y - inset) },
+        { x: right, y: y + height - inset },
+      );
+    }
+    const foot = trim[trim.length - 1]!;
+    const beamJoint = { x: bands[3]!.x + bands[3]!.width - 18, y: foot.y };
+    trim.push(beamJoint);
+    cap.lineStyle(11, 0x302631).strokePoints(trim);
+    cap.lineStyle(3, 0x957051).strokePoints(trim);
+    cap
+      .fillStyle(0x302631)
+      .fillRect(beamJoint.x - 9, beamJoint.y - 7, 18, 14)
+      .fillStyle(0xc9a174)
+      .fillCircle(beamJoint.x - 4, beamJoint.y, 2)
+      .fillCircle(beamJoint.x + 4, beamJoint.y, 2);
     return true;
   }
   if (g.id === 'exit-deck') {

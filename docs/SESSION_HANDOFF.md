@@ -16,6 +16,16 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-15 — Room 0-3 deck collision
+
+From PR #73, the deck beside the elevator had a visibly recessed corner
+with a rectangular collision body. The [main deck edge](TUTORIAL_LAB.md#room-0-3-station-art-c3)
+now uses the same stepped profile for the rendered edge and collision.
+The steel trim returns into a bolted plate on the beam. The browser
+regression checks that Tinkerer can steer into the former wall space
+while falling and land on the lower floor. Review the corner during
+normal play at the 1× camera scale.
+
 ### 2026-12-15 — Room 0-3 plug and deck edges
 
 On `codex/room-03-plug-and-platforms` from `d3d6df5`, moved the

@@ -342,9 +342,10 @@ Studies A–D compress the encounter and power puzzle into one view. Michael acc
 - E, `Room-03-E/review/Preview.mp4`. The train and glass rooms replace repeating landings. The staged film cuts from plug carry to side boarding, then cycles all three stops. Corrected a preview anchor error that put boots below the deck. Verified the PNG sizes and glass alpha, reviewed stills and checked the ZIP. No layout change or playtest. See `Room-03-E/placement.json` for proposed offsets. Review the truss fade at Service, wall port alignment and two-controller boarding before adopting the art.
 
 The hanging clock is about 14% smaller at its lower chain link. A beveled
-steel end cap and knee plate mark the main deck drop beside the lift, and
-the exit gallery has a beveled lift-side corner below its walking surface.
-The walking surfaces end at the same positions as their collision bounds.
+steel end cap marks the main deck drop beside the lift. Each step in the
+end profile shares its dimensions with the corresponding solid body.
+The trim turns back into a bolted plate on the beam. The exit gallery
+has a beveled lift-side corner below its walking surface.
 
 ### Room 0-3 lift console
 

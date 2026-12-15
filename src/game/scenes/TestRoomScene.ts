@@ -49,6 +49,7 @@ import { StandardGamepadInput } from '../../input/StandardGamepadInput';
 import { TutorialCoop, playerControls } from '../TutorialCoop';
 import { TutorialView } from '../TutorialView';
 import { PauseMenu } from '../../ui/PauseMenu';
+import { archiveDeckBands } from '../../levels/archiveDeckEdge';
 import { getLevelSource } from '../../levels/LevelCatalog';
 import {
   TUTORIAL_ROOM_03_DOOR_HEIGHT,
@@ -547,6 +548,22 @@ export class TestRoomScene extends Phaser.Scene {
         .find((actor) => actor.hasAbility('route-power'))
         ?.placeFeetAt(plugStart.x - 48, plugStart.y);
     }
+    if (
+      import.meta.env.MODE === 'test' &&
+      this.tutorialRoom03 &&
+      params.get('testDeckDrop') === '1'
+    ) {
+      const deck = this.level.staticGeometry.find(
+        ({ id }) => id === 'main-deck',
+      )!;
+      const slot = this.roster
+        .getMembers()
+        .findIndex((actor) => actor.hasAbility('route-power'));
+      this.roster.selectSlot(slot);
+      this.roster
+        .getActive()
+        .placeFeetAt(deck.x + deck.width + 30, deck.y + 144);
+    }
     const hideLabGuide = this.tutorialRoom03 && params.get('guide') === 'off';
     if (!this.isHub && !hideLabGuide) this.createHud(this.level);
     if (this.tutorialRoom021Start) {
@@ -992,6 +1009,20 @@ export class TestRoomScene extends Phaser.Scene {
   private createStaticGeometry(
     geometry: StaticGeometryData,
   ): Phaser.GameObjects.Rectangle {
+    if (this.tutorialRoom03 && geometry.id === 'main-deck') {
+      addArchiveSurface(this, geometry);
+      const bands = archiveDeckBands(geometry).map(
+        ({ x, y, width, height }) => {
+          const band = this.add
+            .rectangle(x + width / 2, y + height / 2, width, height)
+            .setVisible(false);
+          band.setData('levelEntityId', geometry.id);
+          this.staticGeometry.add(band);
+          return band;
+        },
+      );
+      return bands[0]!;
+    }
     const partOfAlcoveShell =
       this.level.id === CREW_ABILITIES_LAB_ID &&
       CREW_ABILITIES_LAYOUT.secretAlcove.shellIds.includes(geometry.id);
