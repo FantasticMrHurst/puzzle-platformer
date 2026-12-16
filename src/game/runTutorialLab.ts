@@ -8,7 +8,7 @@ import { TutorialLabScene } from './scenes/TutorialLabScene';
 
 export function runTutorialLab(
   twoPlayers = false,
-  onReady?: () => void,
+  onReady?: (showIntro: () => void) => void,
 ): () => void {
   const game = new Phaser.Game({
     ...gameConfig,

@@ -97,3 +97,12 @@ body.showing-tutorial-title {
 .tutorial-title.is-handing-off canvas {
   width: min(100vw, 177.78dvh);
 }
+
+.tutorial-title[data-phase='loading'] .tutorial-title-status {
+  position: static;
+  transform: none;
+}
+
+.tutorial-title canvas[hidden] {
+  display: none;
+}

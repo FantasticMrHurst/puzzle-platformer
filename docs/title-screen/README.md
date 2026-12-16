@@ -17,17 +17,17 @@ origin. Composite the far wing, upper wing, hull, then near wing. Coordinates
 are measured from the top left of the individual layer canvas before transforms.
 The detached panel is a 75 × 53 crop with an offset relative to the hull.
 On selection, swap to the open hull, rotate the panel away, and emit the burst and
-smoke at the opening. The wreck shot shows the same damage.
+smoke at the opening. The wreck shot shows the same damage. Room 0-1 loads during the flight and the wreck shot.
 
 | Preview time | Beat |
 | --- | --- |
 | 0.00 s | Stars and planet. Input is locked. |
 | 0.78–2.83 s | Ship enters and settles. |
 | 2.88–4.33 s | Title sweeps in. Reveal the menu and enable input. |
-| Until selection | Wing pivots and stars continue. |
+| Until selection | The whole ship rocks gently, and the stars keep twinkling. |
 | On mode selection (7.65 s in the preview) | Close the menu, eject the side panel, and start the burst and smoke. |
 | 0.45 s after selection | Bank toward the planet. |
-| 3.65 s after selection | Cut to the wreck and hand off into Room 0-1. |
+| 3.65 s after selection | Cut to the wreck for two seconds, then show Pilot’s Room 0-1 dialogue. |
 
 - **1 Player** starts solo with pause-menu drop-in/drop-out available.
 - **2 Player** starts with co-op selected. Assign Player 2 when Brute becomes playable in Room 0-2 and the second controller is available.

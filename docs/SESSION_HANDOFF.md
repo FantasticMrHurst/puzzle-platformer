@@ -16,6 +16,14 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-16 — Moonbottom title motion and wreck timing
+
+Followed up on PR #78 with a single rocking motion for the assembled
+ship, a fiery panel burst with sparks, and a thicker smoke trail. Room
+0-1 begins loading at selection so the wreck has a two-second hold.
+A loading message covers any remaining load time before Pilot’s dialogue.
+Review the flame and smoke at the title’s normal scale.
+
 ### 2026-12-16 — Moonbottom title screen in the tutorial
 
 On `codex/moonbottom-tutorial-title`, integrated the [approved layers and
