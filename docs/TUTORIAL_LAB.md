@@ -13,6 +13,19 @@ character 64 px below center in normal movement and looks down during fast
 falls. The two horizontal pans ease into the destination framing, and the
 camera follows the crew through the drop from 0-2.1 into the basement.
 
+## Moonbottom title screen
+
+Choose the tutorial from the lab list to see the [Moonbottom opening](title-screen/README.md).
+When the title settles, use Up and Down or the controller stick or D-pad to
+choose a mode. Press Enter, Space, or Cross/A to confirm. The ship loses its
+access panel and banks toward the planet. The wreck stays on screen until
+Room 0-1 is ready for Pilot's opening dialogue.
+
+Choose **1 Player** to begin solo or **2 Player** to queue co-op until Brute
+and a second controller are available. **Quit** closes a script-opened
+window or shows a message in a regular browser tab. Reduced-motion mode
+uses a still menu and a short wreck shot. Room shortcuts open directly.
+
 ## Brute V2 hammer
 
 In 0-2, select Brute with 2 or a bumper. Tap F or Square while grounded in open space for a floor strike or beside a wall for a sideways strike. Hold the same control next to the weight to grip it. The hatch, pulley barrel and concealed wall break on [hammer contact](ART_ASSET_PIPELINE.md#brute-v2-playback). Stay in place through the windup. Brute finishes the swing while falling through the opened hatch. Staged Chromium tests covered the hatch fall, block grip, rope climb and pulley release. Review the swing timing with a physical pad.
@@ -38,12 +51,13 @@ first movement or action retracts the ladder. Press again after it packs.
 
 ## Local co-op
 
-Start solo. Once Brute joins in 0-2, connect two standard controllers and
-press a button on each. Pause and check **Two Players**. Resume to assign
-purple **2P** to a free character. White **1P** keeps their character and
+Choose **2 Player** on the title screen to assign purple **2P** once Brute
+joins and a second standard controller is available. In a solo start, pause
+after Brute joins, connect two controllers and check **Two Players**. Resume
+to assign 2P to a free character. White **1P** keeps their character and
 can also use the keyboard. Uncheck to drop out without resetting the room.
 From 0-2.1, either player can use the bumpers to take the idle character.
-The labels follow the players. Disconnecting clears the co-op selection.
+The labels follow the players. Disconnecting after 2P joins clears the co-op selection.
 
 Either controller can pause. Use the stick, D-pad or arrows to move,
 Cross/A or Enter to select, and Circle/B or Esc to resume. Mouse clicks

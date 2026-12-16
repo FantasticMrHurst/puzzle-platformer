@@ -214,7 +214,7 @@ test('two pads switch only to free characters and support drop-out and rejoin', 
 test('pause freezes an airborne player, resumes and quits to the labs', async ({
   page,
 }) => {
-  await page.goto('/?level=tutorial-lab');
+  await page.goto('/?level=tutorial-lab&skipTitle=1');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
@@ -253,7 +253,7 @@ test('accepts controller input in 0-1 and keyboard after disconnect', async ({
       value: () => [{ ...window.tutorialPad, mapping: 'standard' }],
     });
   });
-  await page.goto('/?level=tutorial-lab');
+  await page.goto('/?level=tutorial-lab&skipTitle=1');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
@@ -331,8 +331,14 @@ test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
   });
   await expect(tutorialLink).toHaveAttribute('href', '?level=tutorial-lab');
   await tutorialLink.click();
+  const solo = page.getByRole('button', { name: '1 Player' });
+  await expect(solo).toBeVisible({ timeout: 20_000 });
+  await expect(solo).toBeFocused();
+  await page.keyboard.press('Enter');
   const intro = page.getByRole('dialog', { name: 'Pilot' });
-  await expect(intro).toContainText("I can't believe I survived that...");
+  await expect(intro).toContainText("I can't believe I survived that...", {
+    timeout: 20_000,
+  });
   await expect(intro.locator('em')).toHaveText('Where am I?');
   await page.keyboard.press('Enter');
   await expect(intro).toBeHidden();
@@ -513,7 +519,7 @@ test('frames Pilot low and takes him from the starter rope to the shaft', async 
 }) => {
   // The full traversal and rope checks can take over 40 seconds on hosted Chromium.
   test.setTimeout(90_000);
-  await page.goto('/?level=tutorial-lab');
+  await page.goto('/?level=tutorial-lab&skipTitle=1');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab',

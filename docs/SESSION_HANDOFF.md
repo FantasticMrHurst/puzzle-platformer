@@ -16,6 +16,17 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-16 — Moonbottom title screen in the tutorial
+
+On `codex/moonbottom-tutorial-title`, integrated the [approved layers and
+timing](title-screen/README.md) from `codex/title-screen-assets`. The
+normal tutorial route opens the title and holds the wreck shot while Room
+0-1 loads. The 2 Player choice stays pending until Brute and the second
+pad are available. Direct room shortcuts still open immediately.
+Checked the keyboard start, a simulated controller selection, the
+wreck handoff, and portrait layout in Chromium. Verify co-op activation
+with two physical pads during a complete run to Room 0-2.
+
 ### 2026-12-16 — Title-screen art and animation handoff
 
 Added the [title-screen handoff](title-screen/README.md) with the approved concept, storyboard, revised animation and layered ship art. The side panel breaks away, and the burst and smoke originate at its opening. The wreck shot carries the same damage. Verified the 1280 × 720, 316-frame preview and checked layer sizes and attachment points. Next wire the title screen and player choices into the tutorial.

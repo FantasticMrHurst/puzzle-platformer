@@ -96,7 +96,7 @@ test('responds to movement input', async ({ page }) => {
 test('keeps the full tutorial canvas visible when the window narrows', async ({
   page,
 }) => {
-  await page.goto('/?level=tutorial-lab');
+  await page.goto('/?level=tutorial-lab&skipTitle=1');
   const canvas = page.locator('#game canvas');
   await expect(canvas).toBeVisible();
   await expect
