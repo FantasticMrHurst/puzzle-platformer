@@ -16,6 +16,14 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-16 — Silent title preload
+
+Room 0-1 prepares behind the title animation. The player choices appear
+when the room is ready, and the title shows a message only if opening the
+tutorial fails or the player chooses Quit in a standard browser tab.
+The delayed-forest browser test checks the title remains visible and
+the player choices stay hidden until the preload finishes.
+
 ### 2026-12-16 — Direct wreck-to-tutorial cut
 
 The title now prepares Room 0-1 before showing the player choices. The
