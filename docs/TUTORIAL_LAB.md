@@ -18,8 +18,9 @@ camera follows the crew through the drop from 0-2.1 into the basement.
 Choose the tutorial from the lab list to see the [Moonbottom opening](title-screen/README.md).
 When the title settles, use Up and Down or the controller stick or D-pad to
 choose a mode. Press Enter, Space, or Cross/A to confirm. The ship loses its
-access panel and banks toward the planet. The wreck appears for two seconds while Room 0-1 finishes loading. Pilot’s
-opening dialogue begins when the room is ready.
+access panel and banks toward the planet. Room 0-1 prepares behind the title screen before the choices appear.
+The wreck appears for two seconds and cuts directly to Pilot’s opening
+dialogue. Cavern artwork loads in the background during Room 0-1 gameplay.
 
 Choose **1 Player** to begin solo or **2 Player** to queue co-op until Brute
 and a second controller are available. **Quit** closes a script-opened

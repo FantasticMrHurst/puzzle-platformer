@@ -1,19 +1,18 @@
-body.showing-tutorial-title {
+.tutorial-title {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
   display: grid;
-  min-height: 100dvh;
   place-items: center;
   background: #080617;
-}
-
-.showing-tutorial-title #game {
-  width: min(100vw, 177.78dvh);
-}
-
-.tutorial-title {
-  position: relative;
-  container-type: inline-size;
   color: #fff1db;
   font-family: Georgia, 'Times New Roman', serif;
+}
+
+.tutorial-title-stage {
+  position: relative;
+  width: min(100vw, 177.78dvh);
+  container-type: inline-size;
 }
 
 .tutorial-title canvas {
@@ -83,26 +82,4 @@ body.showing-tutorial-title {
     min-height: 44px;
     padding-inline: 1.2rem;
   }
-}
-
-.tutorial-title.is-handing-off {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  background: #080617;
-}
-
-.tutorial-title.is-handing-off canvas {
-  width: min(100vw, 177.78dvh);
-}
-
-.tutorial-title[data-phase='loading'] .tutorial-title-status {
-  position: static;
-  transform: none;
-}
-
-.tutorial-title canvas[hidden] {
-  display: none;
 }

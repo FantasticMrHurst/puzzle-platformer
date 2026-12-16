@@ -17,7 +17,7 @@ origin. Composite the far wing, upper wing, hull, then near wing. Coordinates
 are measured from the top left of the individual layer canvas before transforms.
 The detached panel is a 75 × 53 crop with an offset relative to the hull.
 On selection, swap to the open hull, rotate the panel away, and emit the burst and
-smoke at the opening. The wreck shot shows the same damage. Room 0-1 loads during the flight and the wreck shot.
+smoke at the opening. The wreck shot shows the same damage. Room 0-1 loads while the title settles. The player choices appear when the room is ready.
 
 | Preview time | Beat |
 | --- | --- |

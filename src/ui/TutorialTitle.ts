@@ -16,7 +16,9 @@ import './tutorialTitle.css';
 
 export function showTutorialTitle(
   container: HTMLElement,
-  start: (twoPlayers: boolean, ready: (showIntro: () => void) => void) => void,
+  prepare: (
+    ready: (start: (twoPlayers: boolean) => void) => void,
+  ) => Promise<void>,
 ): () => void {
   const screen = document.createElement('section');
   screen.className = 'tutorial-title';
@@ -25,15 +27,16 @@ export function showTutorialTitle(
     'The Magnificent Miscalculations of Dr. Moonbottom',
   );
   screen.innerHTML = `
+    <div class="tutorial-title-stage">
     <canvas width="${titleSize.width}" height="${titleSize.height}" aria-hidden="true"></canvas>
     <div class="tutorial-title-menu" aria-label="Player selection" role="group" hidden>
       <button type="button">1 Player</button>
       <button type="button">2 Player</button>
       <button type="button">Quit</button>
     </div>
-    <p role="status" class="tutorial-title-status" hidden>You can close this tab.</p>`;
+    <p role="status" class="tutorial-title-status" hidden>Preparing Room 0-1…</p>
+    </div>`;
   container.append(screen);
-  document.body.classList.add('showing-tutorial-title');
 
   const canvas = screen.querySelector('canvas')!;
   const context = canvas.getContext('2d');
@@ -46,9 +49,9 @@ export function showTutorialTitle(
   let layers: Awaited<ReturnType<typeof loadTitleArt>> | undefined;
   let begin: number | undefined;
   let selectedAt: number | undefined;
-  let showIntro: (() => void) | undefined;
+  let startTutorial: ((twoPlayers: boolean) => void) | undefined;
+  let twoPlayers = false;
   let wreckTimer: number | undefined;
-  let finishedWreck = false;
   let focused = 0;
   let quit = false;
   let previous = new Set<string>();
@@ -60,15 +63,7 @@ export function showTutorialTitle(
     cancelAnimationFrame(frame);
     window.clearTimeout(wreckTimer);
     screen.remove();
-    document.body.classList.remove('showing-tutorial-title');
   };
-
-  function revealTutorial(): void {
-    if (!finishedWreck || !showIntro || abort.signal.aborted) return;
-    suppressMenuConfirm();
-    dispose();
-    showIntro();
-  }
 
   function focus(index: number): void {
     focused = (index + buttons.length) % buttons.length;
@@ -79,21 +74,18 @@ export function showTutorialTitle(
   }
 
   function select(index: number): void {
-    if (menu.hidden || selectedAt !== undefined || quit) return;
+    if (menu.hidden || !startTutorial || selectedAt !== undefined || quit)
+      return;
     menu.hidden = true;
     if (index === 2) {
       quit = true;
+      status.textContent = 'You can close this tab.';
       status.hidden = false;
       window.close();
       return;
     }
+    twoPlayers = index === 1;
     selectedAt = performance.now();
-    screen.classList.add('is-handing-off');
-    document.body.classList.remove('showing-tutorial-title');
-    start(index === 1, (intro) => {
-      showIntro = intro;
-      revealTutorial();
-    });
   }
 
   buttons.forEach((button, index) => {
@@ -155,8 +147,11 @@ export function showTutorialTitle(
       selectedAt === undefined &&
       !quit
     ) {
-      menu.hidden = false;
-      focus(0);
+      status.hidden = startTutorial !== undefined;
+      if (startTutorial) {
+        menu.hidden = false;
+        focus(0);
+      }
     }
     const launch =
       selectedAt === undefined
@@ -168,14 +163,9 @@ export function showTutorialTitle(
       else canvas.style.backgroundImage = `url("${wreckPoster}")`;
       wreckTimer = window.setTimeout(
         () => {
-          finishedWreck = true;
-          if (!showIntro) {
-            screen.dataset.phase = 'loading';
-            canvas.hidden = true;
-            status.textContent = 'Loading Room 0-1…';
-            status.hidden = false;
-          }
-          revealTutorial();
+          suppressMenuConfirm();
+          dispose();
+          startTutorial?.(twoPlayers);
         },
         (reducedMotion ? 0.6 : wreckHoldSeconds) * 1000,
       );
@@ -193,6 +183,11 @@ export function showTutorialTitle(
     .catch(() => {
       begin = performance.now() - menuRevealSeconds * 1000;
     });
+  void prepare((start) => {
+    startTutorial = start;
+  }).catch(() => {
+    status.textContent = 'The tutorial could not load. Reload to try again.';
+  });
   frame = requestAnimationFrame(animate);
   return dispose;
 }

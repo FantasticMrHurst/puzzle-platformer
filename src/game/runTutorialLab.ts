@@ -7,15 +7,12 @@ import { TestRoomScene } from './scenes/TestRoomScene';
 import { TutorialLabScene } from './scenes/TutorialLabScene';
 
 export function runTutorialLab(
-  twoPlayers = false,
-  onReady?: (showIntro: () => void) => void,
+  onReady?: (start: (twoPlayers: boolean) => void) => void,
 ): () => void {
   const game = new Phaser.Game({
     ...gameConfig,
     callbacks: {
       preBoot: (game) => {
-        game.registry.set('twoPlayers', twoPlayers);
-        game.registry.set('awaitingSecondPlayer', twoPlayers);
         if (onReady) game.events.once('tutorial-ready', onReady);
       },
     },

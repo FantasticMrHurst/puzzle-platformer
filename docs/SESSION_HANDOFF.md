@@ -16,6 +16,14 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-16 — Direct wreck-to-tutorial cut
+
+The title now prepares Room 0-1 before showing the player choices. The
+two-second wreck shot cuts to Pilot’s dialogue without a loading screen.
+Room 0-2 art loads during gameplay and is ready before the camera pan.
+The browser regression holds the forest and waterfall requests separately
+to exercise both loading boundaries. See the [opening flow](TUTORIAL_LAB.md#moonbottom-title-screen).
+
 ### 2026-12-16 — Moonbottom title motion and wreck timing
 
 Followed up on PR #78 with a single rocking motion for the assembled
