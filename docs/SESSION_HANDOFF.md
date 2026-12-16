@@ -16,6 +16,10 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-16 — Title-screen art and animation handoff
+
+Added the [title-screen handoff](title-screen/README.md) with the approved concept, storyboard, revised animation and layered ship art. The side panel breaks away, and the burst and smoke originate at its opening. The wreck shot carries the same damage. Verified the 1280 × 720, 316-frame preview and checked layer sizes and attachment points. Next wire the title screen and player choices into the tutorial.
+
 ### 2026-12-15 — Basement prop cleanup
 
 Removed the far-left tool tote and the loose three-book stack beside the stepped shelves. Verified both removals in Room 0-2 and confirmed the six remaining basement sprites and the three shelf steps still load.
