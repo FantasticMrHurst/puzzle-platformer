@@ -34,7 +34,7 @@ export function showTutorialTitle(
       <button type="button">2 Player</button>
       <button type="button">Quit</button>
     </div>
-    <p role="status" class="tutorial-title-status" hidden>Preparing Room 0-1…</p>
+    <p role="status" class="tutorial-title-status" hidden></p>
     </div>`;
   container.append(screen);
 
@@ -145,13 +145,11 @@ export function showTutorialTitle(
       time >= menuRevealSeconds &&
       menu.hidden &&
       selectedAt === undefined &&
-      !quit
+      !quit &&
+      startTutorial
     ) {
-      status.hidden = startTutorial !== undefined;
-      if (startTutorial) {
-        menu.hidden = false;
-        focus(0);
-      }
+      menu.hidden = false;
+      focus(0);
     }
     const launch =
       selectedAt === undefined
@@ -187,6 +185,7 @@ export function showTutorialTitle(
     startTutorial = start;
   }).catch(() => {
     status.textContent = 'The tutorial could not load. Reload to try again.';
+    status.hidden = false;
   });
   frame = requestAnimationFrame(animate);
   return dispose;

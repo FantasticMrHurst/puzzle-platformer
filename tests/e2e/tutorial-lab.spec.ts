@@ -356,9 +356,16 @@ test('prepares room 0-1 before selection and cuts directly to the intro', async 
   await tutorialLink.click();
   const solo = page.getByRole('button', { name: '1 Player' });
   try {
-    await expect(page.getByText('Preparing Room 0-1…')).toBeVisible({
-      timeout: 20_000,
+    const title = page.getByRole('region', {
+      name: 'The Magnificent Miscalculations of Dr. Moonbottom',
     });
+    await expect(title.locator('canvas')).toBeVisible();
+    await expect(
+      title.getByRole('status', { includeHidden: true }),
+    ).toBeEmpty();
+    await expect(
+      title.getByRole('status', { includeHidden: true }),
+    ).toBeHidden();
     await expect(solo).toBeHidden();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Pilot' })).toBeHidden();
