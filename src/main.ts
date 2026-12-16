@@ -50,17 +50,19 @@ async function startApplication(): Promise<void> {
   if (showTitle) {
     const { showTutorialTitle } = await import('./ui/TutorialTitle');
     if (cancelled) return;
-    const tutorial = import('./game/runTutorialLab');
-    disposeTitle = showTutorialTitle(
-      gameContainer,
-      (twoPlayers, onRoomReady) => {
-        void tutorial.then(({ runTutorialLab }) => {
-          if (cancelled) return;
-          showLabNavigation();
-          disposeGame = runTutorialLab(twoPlayers, onRoomReady);
+    const navigation = document.querySelector<HTMLElement>('#lab-nav')!;
+    showLabNavigation();
+    navigation.inert = true;
+    disposeTitle = showTutorialTitle(gameContainer, async (onRoomReady) => {
+      const { runTutorialLab } = await import('./game/runTutorialLab');
+      if (cancelled) return;
+      disposeGame = runTutorialLab((start) => {
+        onRoomReady((twoPlayers) => {
+          navigation.inert = false;
+          start(twoPlayers);
         });
-      },
-    );
+      });
+    });
     return;
   }
 

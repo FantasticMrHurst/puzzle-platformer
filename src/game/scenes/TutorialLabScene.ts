@@ -175,7 +175,8 @@ export class TutorialLabScene extends Phaser.Scene {
   private room02BreakableFloor!: BreakableBarrier;
   private room02PressurePlate!: PressurePlate;
   private room02Weight!: PushableBlock;
-  private city!: TutorialCity;
+  private city?: TutorialCity;
+  private loadingCity = false;
   private room02Gate!: Gate;
   private room01Geometry = TUTORIAL_ROOM_01_TERRAIN;
   private pendingIntent: PlayerIntent = { ...NEUTRAL_PLAYER_INTENT };
@@ -202,8 +203,15 @@ export class TutorialLabScene extends Phaser.Scene {
     super('tutorial-lab');
   }
 
+  private startsInCavern(): boolean {
+    return (
+      import.meta.env.MODE !== 'production' &&
+      new URLSearchParams(location.search).get('startRoom') === '0-2'
+    );
+  }
+
   public preload(): void {
-    TutorialCity.preload(this);
+    if (this.startsInCavern()) TutorialCity.preload(this);
     for (const [key, url] of [
       [FOREST_FAR_TEXTURE, forestFarUrl],
       [FOREST_MID_TEXTURE, forestMidgroundUrl],
@@ -225,6 +233,8 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   public create(): void {
+    this.loadingCity = false;
+    this.city = this.startsInCavern() ? new TutorialCity(this) : undefined;
     this.fixedStepClock.reset();
     this.totalSimulationSteps = 0;
     this.totalRenderedFrames = 0;
@@ -332,10 +342,7 @@ export class TutorialLabScene extends Phaser.Scene {
       this.speechBubble.destroy(),
     );
     const params = new URLSearchParams(location.search);
-    if (
-      import.meta.env.MODE !== 'production' &&
-      params.get('startRoom') === '0-2'
-    ) {
+    if (this.startsInCavern()) {
       if (params.get('guide') === 'off') {
         this.roomHud.setVisible(false);
         this.statusHud.setVisible(false);
@@ -359,17 +366,34 @@ export class TutorialLabScene extends Phaser.Scene {
     }
     this.setCameraToRoom(0);
     this.events.once(Phaser.Scenes.Events.CREATE, () => {
-      const showIntro = () => showPilotIntro(this);
+      const start = (twoPlayers: boolean) => {
+        this.registry.set('twoPlayers', twoPlayers);
+        this.registry.set('awaitingSecondPlayer', twoPlayers);
+        this.sys.setVisible(true);
+        showPilotIntro(this);
+      };
       if (this.game.events.listenerCount('tutorial-ready')) {
+        this.sys.setVisible(false);
         this.sys.pause();
-        this.game.events.emit('tutorial-ready', showIntro);
+        this.game.events.emit('tutorial-ready', start);
         return;
       }
-      showIntro();
+      start(false);
     });
   }
 
+  private loadCavernInBackground(): void {
+    if (this.city || this.loadingCity) return;
+    this.loadingCity = true;
+    TutorialCity.preload(this);
+    this.load.once(Phaser.Loader.Events.COMPLETE, () => {
+      this.city = new TutorialCity(this);
+    });
+    this.load.start();
+  }
+
   public override update(_time: number, delta: number): void {
+    this.loadCavernInBackground();
     const gamepad = this.gamepadInput.sample();
     this.coop.sample(
       this.roster,
@@ -478,7 +502,7 @@ export class TutorialLabScene extends Phaser.Scene {
     const room = TUTORIAL_ROOMS[this.roomIndex]!;
     this.exitArrivedCount = this.getExitArrivedCount();
     if (this.roomIndex === 1 || this.transitioning) {
-      this.city.update(delta, {
+      this.city?.update(delta, {
         broken: this.room02BreakableFloor.isBroken(),
         pressed: this.room02PressurePlate.isPressed(),
         open: this.room02Gate.isOpen(),
@@ -892,7 +916,6 @@ export class TutorialLabScene extends Phaser.Scene {
   private createRooms(): void {
     for (const [index, room] of TUTORIAL_ROOMS.entries()) {
       if (index === 1) {
-        this.city = new TutorialCity(this);
         for (const geometry of this.getRoom02WorldGeometry()) {
           this.createStaticGeometry(geometry, false);
         }
@@ -1414,6 +1437,10 @@ export class TutorialLabScene extends Phaser.Scene {
         return;
       }
       if (!this.pilot.getDebugState().contacts.grounded) return;
+      if (!this.city) {
+        this.statusHud.setText('PREPARING ROOM 0-2…');
+        return;
+      }
       if (!this.exitPassageActive) {
         this.exitPassageActive = true;
         this.speechBubble.clear();
@@ -1491,7 +1518,7 @@ export class TutorialLabScene extends Phaser.Scene {
       duration: TUTORIAL_CAMERA_PAN_MS,
       ease: 'Sine.easeInOut',
       onUpdate: (tween) => {
-        this.city.clipBackdrop(camera.scrollX);
+        this.city?.clipBackdrop(camera.scrollX);
         if (nextRoomIndex === 1) {
           this.forestBackdrop.forEach((layer) =>
             layer.setAlpha(1 - tween.progress),
@@ -1523,7 +1550,7 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private setCameraToRoom(roomIndex: number): void {
     const room = TUTORIAL_ROOMS[roomIndex]!;
-    this.city.clipBackdrop(room.x);
+    this.city?.clipBackdrop(room.x);
     this.forestBackdrop.forEach((layer) =>
       layer.setVisible(roomIndex === 0).setAlpha(1),
     );

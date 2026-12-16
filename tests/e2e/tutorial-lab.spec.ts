@@ -323,7 +323,7 @@ test('the cavern shortcut starts Pilot and Brute in room 0-2', async ({
     .toBe('brute');
 });
 
-test('lists Tutorial Lab and opens at room 0-1 after a slow load', async ({
+test('prepares room 0-1 before selection and cuts directly to the intro', async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -336,6 +336,17 @@ test('lists Tutorial Lab and opens at room 0-1 after a slow load', async ({
     await forestLoad;
     await route.continue();
   });
+  let releaseCavern!: () => void;
+  const cavernLoad = new Promise<void>((resolve) => {
+    releaseCavern = resolve;
+  });
+  page.once('close', releaseCavern);
+  let cavernRequested = false;
+  await page.route('**/assets/waterfall-village-*.png', async (route) => {
+    cavernRequested = true;
+    await cavernLoad;
+    await route.continue();
+  });
   await page.goto('/');
 
   const tutorialLink = page.getByRole('link', {
@@ -344,30 +355,42 @@ test('lists Tutorial Lab and opens at room 0-1 after a slow load', async ({
   await expect(tutorialLink).toHaveAttribute('href', '?level=tutorial-lab');
   await tutorialLink.click();
   const solo = page.getByRole('button', { name: '1 Player' });
-  await expect(solo).toBeVisible({ timeout: 20_000 });
-  await expect(solo).toBeFocused();
-  await page.keyboard.press('Enter');
-  const titleCanvas = page.locator('.tutorial-title canvas');
   try {
-    await expect(page.locator('[data-phase="wreck"] canvas')).toBeVisible();
-    await expect(page.getByText('Loading Room 0-1…')).toBeVisible();
-    await expect(titleCanvas).toBeHidden();
+    await expect(page.getByText('Preparing Room 0-1…')).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(solo).toBeHidden();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Pilot' })).toBeHidden();
   } finally {
     releaseForest();
   }
+
+  await expect(solo).toBeFocused({ timeout: 20_000 });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-phase="wreck"] canvas')).toBeVisible({
+    timeout: 12_000,
+  });
   const intro = page.getByRole('dialog', { name: 'Pilot' });
   await expect(intro).toContainText("I can't believe I survived that...", {
-    timeout: 20_000,
+    timeout: 10_000,
   });
   await expect(intro.locator('em')).toHaveText('Where am I?');
+  await expect(page.locator('.tutorial-title')).toBeHidden();
+  expect(cavernRequested).toBe(false);
   await page.keyboard.press('Enter');
-  await expect(intro).toBeHidden();
-  await page.waitForFunction(
-    () =>
-      window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab' &&
-      window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-1',
-  );
-  await expect(page.locator('canvas')).toBeVisible();
+  try {
+    await expect(intro).toBeHidden();
+    await page.waitForFunction(
+      () =>
+        window.__PUZZLE_PLATFORMER_TEST__?.scene === 'tutorial-lab' &&
+        window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-1',
+    );
+    await expect(page.locator('canvas')).toBeVisible();
+    await expect.poll(() => cavernRequested).toBe(true);
+  } finally {
+    releaseCavern();
+  }
 });
 
 test('loads the 0-3 handoff scene and lands the crew on its deck', async ({
