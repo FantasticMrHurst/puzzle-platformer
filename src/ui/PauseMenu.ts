@@ -90,6 +90,7 @@ export class PauseMenu {
   private select(index: number): void {
     if (index === 2) {
       this.scene.registry.set('twoPlayers', !this.twoPlayers);
+      this.scene.registry.set('awaitingSecondPlayer', false);
       this.refresh();
       return;
     }
@@ -136,7 +137,11 @@ export class PauseMenu {
 
   private readonly poll = (): void => {
     const pads = standardPads().slice(0, 2);
-    if (pads.length < 2 && this.twoPlayers)
+    if (
+      pads.length < 2 &&
+      this.twoPlayers &&
+      !this.scene.registry.get('awaitingSecondPlayer')
+    )
       this.scene.registry.set('twoPlayers', false);
     const held = new Set<string>();
     for (const pad of pads) {

@@ -358,7 +358,10 @@ export class TutorialLabScene extends Phaser.Scene {
       return;
     }
     this.setCameraToRoom(0);
-    this.events.once(Phaser.Scenes.Events.CREATE, () => showPilotIntro(this));
+    this.events.once(Phaser.Scenes.Events.CREATE, () => {
+      this.game.events.emit('tutorial-ready');
+      showPilotIntro(this);
+    });
   }
 
   public override update(_time: number, delta: number): void {
@@ -367,6 +370,8 @@ export class TutorialLabScene extends Phaser.Scene {
       this.roster,
       !this.pauseMenu.twoPlayers || this.transitioning || this.complete,
     );
+    if (this.coop.partner && this.registry.get('awaitingSecondPlayer'))
+      this.registry.set('awaitingSecondPlayer', false);
     this.controllerHud.setVisible(gamepad.connected);
     const reset =
       this.pauseMenu.takeReset() || this.roomInput.readIntent().resetPressed;

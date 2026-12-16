@@ -56,7 +56,8 @@ Use the shared ability button for contextual interactions such as plugs and lift
 
 ### Local co-op in the tutorial
 
-- Start solo even with two controllers. Either pad's Options/Menu button
+- Honor the explicit solo or co-op title choice. Assign a pending 2P when
+  a second controller and playable character are available. Either pad's Options/Menu button
   or Esc pauses the whole simulation with one overlay across both views.
   Keep menu confirmation from triggering an in-game jump on resume.
 - Enable Two Players only with two pads and a free character. Preserve
@@ -270,6 +271,8 @@ Judge scale with the crew in the running game. Keep the standard **1× player ca
 - **Show cause and effect.** Keep interactive art separate from the background. Align a subtle secret clue with the actual break point and remove it when opened. Show the difference between a seated plug and a powered circuit. Give motion a physical driver, such as a wheel turning with cable travel. Check character silhouettes, foot planting, hand contact and moving joints at sprite scale. Align visible feet and wood with the floor, ignoring transparent padding or trailing leaves. Check grip and pull poses together. Keep a plate’s signal visible under its load.
 
 ### Before accepting art
+
+- Keep a cinematic's final shot visible until the next scene can present its opening frame. Confirm that menu input activates at the intended beat and releases before gameplay.
 
 - Compare the proposal with the approved baseline. Keep studies separate from live assets until the direction is approved. Preserve unrelated work when revising a single detail.
 - Walk the route in both directions. Inspect entry, jumps, the middle of a transition, landing and exit. Test camera limits and split views for gaps, sliding supports, duplicated scenery and occluded action. Check prompts with the guide visible and hidden.

@@ -14,6 +14,7 @@ const isPlaying =
   params.has('level') ||
   (params.get('pilotArt') ?? params.get('scoutArt')) === '1';
 
+let disposeTitle: (() => void) | undefined;
 let disposeGame: (() => void) | undefined;
 let cancelled = false;
 
@@ -40,10 +41,30 @@ async function startApplication(): Promise<void> {
     return;
   }
 
-  document.body.classList.add('playing-lab');
-  document.querySelector<HTMLElement>('#lab-nav')!.hidden = false;
-
   if (cancelled) return;
+  const showTitle =
+    levelId === TUTORIAL_LAB_ID &&
+    !params.has('startRoom') &&
+    !(import.meta.env.MODE === 'test' && params.has('testHandoff')) &&
+    !(import.meta.env.MODE !== 'production' && params.get('skipTitle') === '1');
+  if (showTitle) {
+    const { showTutorialTitle } = await import('./ui/TutorialTitle');
+    if (cancelled) return;
+    const tutorial = import('./game/runTutorialLab');
+    disposeTitle = showTutorialTitle(
+      gameContainer,
+      (twoPlayers, revealGame) => {
+        void tutorial.then(({ runTutorialLab }) => {
+          if (cancelled) return;
+          showLabNavigation();
+          disposeGame = runTutorialLab(twoPlayers, revealGame);
+        });
+      },
+    );
+    return;
+  }
+
+  showLabNavigation();
   if (levelId === VERDANT_RUINS_ID) {
     const { runVerdantRuins } = await import('./game/runVerdantRuins');
     if (!cancelled) disposeGame = runVerdantRuins(gameContainer);
@@ -59,9 +80,15 @@ async function startApplication(): Promise<void> {
   if (!cancelled) disposeGame = runTestRoom();
 }
 
+function showLabNavigation(): void {
+  document.body.classList.add('playing-lab');
+  document.querySelector<HTMLElement>('#lab-nav')!.hidden = false;
+}
+
 void startApplication();
 
 import.meta.hot?.dispose(() => {
   cancelled = true;
+  disposeTitle?.();
   disposeGame?.();
 });
