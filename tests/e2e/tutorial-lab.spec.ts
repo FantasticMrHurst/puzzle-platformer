@@ -323,7 +323,19 @@ test('the cavern shortcut starts Pilot and Brute in room 0-2', async ({
     .toBe('brute');
 });
 
-test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
+test('lists Tutorial Lab and opens at room 0-1 after a slow load', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  let releaseForest!: () => void;
+  const forestLoad = new Promise<void>((resolve) => {
+    releaseForest = resolve;
+  });
+  page.once('close', releaseForest);
+  await page.route('**/assets/forest-far-*.png', async (route) => {
+    await forestLoad;
+    await route.continue();
+  });
   await page.goto('/');
 
   const tutorialLink = page.getByRole('link', {
@@ -335,6 +347,14 @@ test('lists Tutorial Lab and opens at room 0-1', async ({ page }) => {
   await expect(solo).toBeVisible({ timeout: 20_000 });
   await expect(solo).toBeFocused();
   await page.keyboard.press('Enter');
+  const titleCanvas = page.locator('.tutorial-title canvas');
+  try {
+    await expect(page.locator('[data-phase="wreck"] canvas')).toBeVisible();
+    await expect(page.getByText('Loading Room 0-1…')).toBeVisible();
+    await expect(titleCanvas).toBeHidden();
+  } finally {
+    releaseForest();
+  }
   const intro = page.getByRole('dialog', { name: 'Pilot' });
   await expect(intro).toContainText("I can't believe I survived that...", {
     timeout: 20_000,

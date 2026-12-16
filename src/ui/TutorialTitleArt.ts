@@ -12,6 +12,7 @@ import nearWing from '../assets/title-screen/ship-wing-near.png';
 export const titleSize = anchors.canvas;
 export const menuRevealSeconds = 4.33;
 export const wreckCutSeconds = 3.65;
+export const wreckHoldSeconds = 2;
 export const wreckPoster = wreck;
 export const spacePoster = space;
 
@@ -49,11 +50,16 @@ function shipPose(time: number, launch?: number) {
   const { idle } = anchors.ship;
   const arrival = ease((time - 0.78) / 2.05);
   const bank = launch === undefined ? 0 : ease((launch - 0.45) / 3.2);
-  const hover = arrival * Math.sin(time * 2.4) * 4 * (1 - bank);
+  const sway = arrival * (1 - bank);
+  const roll = Math.sin(time * 2.1) * sway;
+  const hover = Math.sin(time * 2.1 + 0.6) * sway * 7;
   return {
-    x: -215 + (idle.x + 215) * arrival + bank * 720,
+    x: -215 + (idle.x + 215) * arrival + roll * 9 + bank * 720,
     y: idle.y + hover + bank * 156 - Math.sin(bank * Math.PI) * 28,
-    angle: (1 - arrival) * -0.1 + Math.sin(bank * Math.PI * 0.8) * 0.36,
+    angle:
+      (1 - arrival) * -0.1 +
+      roll * 0.07 +
+      Math.sin(bank * Math.PI * 0.8) * 0.36,
     scale: idle.scale * (1 - bank * 0.86),
   };
 }
@@ -66,10 +72,10 @@ function paintSmoke(
 ): void {
   const { origin, panelOpening } = anchors.ship;
   // Sample the same hull transform at each puff's emission time.
-  for (let i = 0; i < 64; i++) {
-    const emission = i * 0.057;
+  for (let i = 0; i < 104; i++) {
+    const emission = i * 0.035;
     const age = launch - emission;
-    if (age < 0 || age > 2.7 || age < 0.48 !== atOpening) continue;
+    if (age < 0 || age > 3.2 || age < 0.52 !== atOpening) continue;
     const at = shipPose(time - age, emission);
     const dx = (panelOpening.x - origin.x) * at.scale;
     const dy = (panelOpening.y - origin.y) * at.scale;
@@ -77,16 +83,63 @@ function paintSmoke(
     const y = at.y + dx * Math.sin(at.angle) + dy * Math.cos(at.angle);
     ctx.beginPath();
     ctx.ellipse(
-      x - age * 48,
-      y - age * 44 + Math.sin(i * 3.3) * age * 5,
-      5 + age * 9,
-      3 + age * 7,
+      x - age * 53 + Math.sin(i * 2.4) * age * 12,
+      y - age * 43 + Math.cos(i * 3.3) * age * 14,
+      6 + age * (11 + (i % 4)),
+      4 + age * (8 + (i % 3)),
       -0.25,
       0,
       Math.PI * 2,
     );
-    ctx.fillStyle = `rgba(108,96,123,${0.38 * (1 - age / 2.7)})`;
+    const opacity = 0.35 * clamp(age / 0.16) * (1 - age / 3.2);
+    const color = i % 3 === 0 ? '130,115,133' : '86,75,100';
+    ctx.fillStyle = `rgba(${color},${opacity})`;
     ctx.fill();
+  }
+}
+
+function paintPanelBlast(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  elapsed: number,
+): void {
+  // Expanding flame lobes leave the cavity first, followed by hot fragments.
+  for (let i = 0; i < 7; i++) {
+    const age = elapsed - i * 0.024;
+    const life = 0.35 + (i % 3) * 0.08;
+    if (age < 0 || age >= life) continue;
+    const fade = 1 - age / life;
+    const angle = Math.PI + (i - 3) * 0.42;
+    const travel = age * (99 + (i % 3) * 36);
+    const px = x + Math.cos(angle) * travel;
+    const py = y + Math.sin(angle) * travel - age * 28;
+    const radius = 20 + age * 94;
+    const flame = ctx.createRadialGradient(px, py, 0, px, py, radius);
+    flame.addColorStop(0, `rgba(255,249,195,${fade})`);
+    flame.addColorStop(0.34, `rgba(255,191,42,${fade})`);
+    flame.addColorStop(0.66, `rgba(245,87,19,${fade * 0.9})`);
+    flame.addColorStop(1, 'rgba(193,37,9,0)');
+    ctx.fillStyle = flame;
+    ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2);
+  }
+  for (let i = 0; i < 26; i++) {
+    const age = elapsed - (i % 5) * 0.014;
+    const life = 0.29 + (i % 7) * 0.072;
+    if (age < 0 || age >= life) continue;
+    const angle = Math.PI + Math.sin(i * 2.37) * 1.49;
+    const speed = 84 + ((i * 31) % 167);
+    const vx = Math.cos(angle) * speed;
+    const vy = Math.sin(angle) * speed;
+    const px = x + vx * age;
+    const py = y + vy * age + 112 * age * age;
+    const alpha = 1 - age / life;
+    ctx.beginPath();
+    ctx.moveTo(px - vx * 0.027, py - vy * 0.027);
+    ctx.lineTo(px, py);
+    ctx.lineWidth = i % 4 === 0 ? 2.4 : 1.4;
+    ctx.strokeStyle = `rgba(255,${age < 0.2 ? 210 : 112},52,${alpha})`;
+    ctx.stroke();
   }
 }
 
@@ -99,11 +152,6 @@ export function paintTitle(
   const { width, height } = titleSize;
   if (launch !== undefined && launch >= wreckCutSeconds) {
     ctx.drawImage(layers.wreck, 0, 0, width, height);
-    const flash = 0.35 * (1 - clamp((launch - wreckCutSeconds) / 0.25));
-    if (flash) {
-      ctx.fillStyle = `rgba(255,235,195,${flash})`;
-      ctx.fillRect(0, 0, width, height);
-    }
     return;
   }
 
@@ -121,8 +169,7 @@ export function paintTitle(
     );
   }
 
-  const { origin, wingPivots, panelOpening, detachedPanelOffset } =
-    anchors.ship;
+  const { origin, panelOpening, detachedPanelOffset } = anchors.ship;
   if (launch !== undefined) paintSmoke(ctx, time, launch, false);
 
   if (time >= 0.78) {
@@ -132,22 +179,10 @@ export function paintTitle(
     ctx.rotate(pose.angle);
     ctx.scale(pose.scale, pose.scale);
     ctx.translate(-origin.x, -origin.y);
-    const wing = (
-      image: HTMLImageElement,
-      pivot: { x: number; y: number },
-      amount: number,
-    ) => {
-      ctx.save();
-      ctx.translate(pivot.x, pivot.y);
-      ctx.rotate(amount);
-      ctx.drawImage(image, -pivot.x, -pivot.y);
-      ctx.restore();
-    };
-    const flutter = Math.sin(time * 4.2);
-    wing(layers.farWing, wingPivots.far, flutter * 0.046);
-    wing(layers.upperWing, wingPivots.upper, -flutter * 0.031);
+    ctx.drawImage(layers.farWing, 0, 0);
+    ctx.drawImage(layers.upperWing, 0, 0);
     ctx.drawImage(launch === undefined ? layers.hull : layers.openHull, 0, 0);
-    wing(layers.nearWing, wingPivots.near, flutter * 0.057);
+    ctx.drawImage(layers.nearWing, 0, 0);
     if (launch !== undefined && launch < 0.89) {
       ctx.save();
       ctx.globalAlpha = 1 - ease((launch - 0.43) / 0.46);
@@ -166,33 +201,13 @@ export function paintTitle(
       );
       ctx.restore();
 
-      const burst = 1 - clamp(launch / 0.26);
-      if (burst) {
-        const radius = 11 + launch * 90;
-        const flash = ctx.createRadialGradient(
-          panelOpening.x,
-          panelOpening.y,
-          0,
-          panelOpening.x,
-          panelOpening.y,
-          radius,
-        );
-        flash.addColorStop(0, `rgba(255,244,194,${burst})`);
-        flash.addColorStop(0.42, `rgba(255,130,42,${burst})`);
-        flash.addColorStop(1, 'rgba(255,75,22,0)');
-        ctx.fillStyle = flash;
-        ctx.fillRect(
-          panelOpening.x - radius,
-          panelOpening.y - radius,
-          radius * 2,
-          radius * 2,
-        );
-      }
+      paintPanelBlast(ctx, panelOpening.x, panelOpening.y, launch);
     }
     ctx.restore();
   }
 
-  if (launch !== undefined) paintSmoke(ctx, time, launch, true);
+  if (launch !== undefined && launch >= 0.23)
+    paintSmoke(ctx, time, launch, true);
 
   if (time >= 2.88) {
     const reveal = ease((time - 2.88) / 1.45);

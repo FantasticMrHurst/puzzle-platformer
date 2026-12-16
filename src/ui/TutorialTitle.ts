@@ -9,13 +9,14 @@ import {
   spacePoster,
   titleSize,
   wreckCutSeconds,
+  wreckHoldSeconds,
   wreckPoster,
 } from './TutorialTitleArt';
 import './tutorialTitle.css';
 
 export function showTutorialTitle(
   container: HTMLElement,
-  start: (twoPlayers: boolean, revealGame: () => void) => void,
+  start: (twoPlayers: boolean, ready: (showIntro: () => void) => void) => void,
 ): () => void {
   const screen = document.createElement('section');
   screen.className = 'tutorial-title';
@@ -44,7 +45,10 @@ export function showTutorialTitle(
   let frame = 0;
   let layers: Awaited<ReturnType<typeof loadTitleArt>> | undefined;
   let begin: number | undefined;
-  let selection: { at: number; twoPlayers: boolean } | undefined;
+  let selectedAt: number | undefined;
+  let showIntro: (() => void) | undefined;
+  let wreckTimer: number | undefined;
+  let finishedWreck = false;
   let focused = 0;
   let quit = false;
   let previous = new Set<string>();
@@ -54,9 +58,17 @@ export function showTutorialTitle(
   const dispose = (): void => {
     abort.abort();
     cancelAnimationFrame(frame);
+    window.clearTimeout(wreckTimer);
     screen.remove();
     document.body.classList.remove('showing-tutorial-title');
   };
+
+  function revealTutorial(): void {
+    if (!finishedWreck || !showIntro || abort.signal.aborted) return;
+    suppressMenuConfirm();
+    dispose();
+    showIntro();
+  }
 
   function focus(index: number): void {
     focused = (index + buttons.length) % buttons.length;
@@ -67,7 +79,7 @@ export function showTutorialTitle(
   }
 
   function select(index: number): void {
-    if (menu.hidden || selection || quit) return;
+    if (menu.hidden || selectedAt !== undefined || quit) return;
     menu.hidden = true;
     if (index === 2) {
       quit = true;
@@ -75,10 +87,13 @@ export function showTutorialTitle(
       window.close();
       return;
     }
-    selection = { at: performance.now(), twoPlayers: index === 1 };
-    if ((!context || !layers) && !reducedMotion) {
-      canvas.style.backgroundImage = `url("${wreckPoster}")`;
-    }
+    selectedAt = performance.now();
+    screen.classList.add('is-handing-off');
+    document.body.classList.remove('showing-tutorial-title');
+    start(index === 1, (intro) => {
+      showIntro = intro;
+      revealTutorial();
+    });
   }
 
   buttons.forEach((button, index) => {
@@ -134,30 +149,39 @@ export function showTutorialTitle(
     const elapsed = begin === undefined ? 0 : (now - begin) / 1000;
     const time = reducedMotion ? menuRevealSeconds : elapsed;
     pollController();
-    if (time >= menuRevealSeconds && menu.hidden && !selection && !quit) {
+    if (
+      time >= menuRevealSeconds &&
+      menu.hidden &&
+      selectedAt === undefined &&
+      !quit
+    ) {
       menu.hidden = false;
       focus(0);
     }
-    const launch = selection && Math.max(0, (now - selection.at) / 1000);
-    if (context && layers) {
-      paintTitle(
-        context,
-        layers,
-        time,
-        reducedMotion && selection ? wreckCutSeconds + 0.3 : launch,
+    const launch =
+      selectedAt === undefined
+        ? undefined
+        : Math.max(0, (now - selectedAt) / 1000);
+    if (launch !== undefined && (reducedMotion || launch >= wreckCutSeconds)) {
+      screen.dataset.phase = 'wreck';
+      if (context && layers) paintTitle(context, layers, time, wreckCutSeconds);
+      else canvas.style.backgroundImage = `url("${wreckPoster}")`;
+      wreckTimer = window.setTimeout(
+        () => {
+          finishedWreck = true;
+          if (!showIntro) {
+            screen.dataset.phase = 'loading';
+            canvas.hidden = true;
+            status.textContent = 'Loading Room 0-1…';
+            status.hidden = false;
+          }
+          revealTutorial();
+        },
+        (reducedMotion ? 0.6 : wreckHoldSeconds) * 1000,
       );
-    }
-    if (
-      selection &&
-      launch !== undefined &&
-      launch >= (reducedMotion ? 0.6 : 5.35)
-    ) {
-      suppressMenuConfirm();
-      screen.classList.add('is-handing-off');
-      document.body.classList.remove('showing-tutorial-title');
-      start(selection.twoPlayers, dispose);
       return;
     }
+    if (context && layers) paintTitle(context, layers, time, launch);
     if (!quit) frame = requestAnimationFrame(animate);
   }
 

@@ -359,8 +359,13 @@ export class TutorialLabScene extends Phaser.Scene {
     }
     this.setCameraToRoom(0);
     this.events.once(Phaser.Scenes.Events.CREATE, () => {
-      this.game.events.emit('tutorial-ready');
-      showPilotIntro(this);
+      const showIntro = () => showPilotIntro(this);
+      if (this.game.events.listenerCount('tutorial-ready')) {
+        this.sys.pause();
+        this.game.events.emit('tutorial-ready', showIntro);
+        return;
+      }
+      showIntro();
     });
   }
 

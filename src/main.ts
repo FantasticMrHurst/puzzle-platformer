@@ -53,11 +53,11 @@ async function startApplication(): Promise<void> {
     const tutorial = import('./game/runTutorialLab');
     disposeTitle = showTutorialTitle(
       gameContainer,
-      (twoPlayers, revealGame) => {
+      (twoPlayers, onRoomReady) => {
         void tutorial.then(({ runTutorialLab }) => {
           if (cancelled) return;
           showLabNavigation();
-          disposeGame = runTutorialLab(twoPlayers, revealGame);
+          disposeGame = runTutorialLab(twoPlayers, onRoomReady);
         });
       },
     );
