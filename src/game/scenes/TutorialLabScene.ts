@@ -1,5 +1,9 @@
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { TutorialCity } from '../../rendering/TutorialCity';
+import { Room02Audio } from '../../audio/Room02Audio';
+import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
+import jungleAmbience from '../../assets/audio/tutorial/jungle-birds.mp3';
+import jungleMusic from '../../assets/audio/tutorial/soft-reset.mp3';
 import Phaser from 'phaser';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
 
@@ -165,6 +169,9 @@ export class TutorialLabScene extends Phaser.Scene {
     Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite
   )[] = [];
   private pauseMenu!: PauseMenu;
+  private cavernAudio!: Room02Audio;
+  private jungleAudio!: SceneAudioLoop;
+  private jungleMusic!: SceneAudioLoop;
   private controllerHud!: Phaser.GameObjects.Text;
   private abilityInput!: KeyboardAbilityInput;
   private selectionInput!: KeyboardCharacterSelectionInput;
@@ -212,6 +219,8 @@ export class TutorialLabScene extends Phaser.Scene {
 
   public preload(): void {
     if (this.startsInCavern()) TutorialCity.preload(this);
+    else if (!this.cache.audio.exists('room01-music'))
+      this.load.audio('room01-music', jungleMusic);
     for (const [key, url] of [
       [FOREST_FAR_TEXTURE, forestFarUrl],
       [FOREST_MID_TEXTURE, forestMidgroundUrl],
@@ -234,6 +243,14 @@ export class TutorialLabScene extends Phaser.Scene {
 
   public create(): void {
     this.loadingCity = false;
+    this.cavernAudio = new Room02Audio(this);
+    this.jungleAudio = new SceneAudioLoop(
+      this,
+      'room01-jungle',
+      'effects',
+      0.075,
+    );
+    this.jungleMusic = new SceneAudioLoop(this, 'room01-music', 'music', 0.15);
     this.city = this.startsInCavern() ? new TutorialCity(this) : undefined;
     this.fixedStepClock.reset();
     this.totalSimulationSteps = 0;
@@ -375,7 +392,9 @@ export class TutorialLabScene extends Phaser.Scene {
       if (this.game.events.listenerCount('tutorial-ready')) {
         this.sys.setVisible(false);
         this.sys.pause();
-        this.game.events.emit('tutorial-ready', start);
+        this.game.events.emit('tutorial-ready', start, () => {
+          this.jungleMusic.update(true);
+        });
         return;
       }
       start(false);
@@ -385,6 +404,8 @@ export class TutorialLabScene extends Phaser.Scene {
   private loadCavernInBackground(): void {
     if (this.city || this.loadingCity) return;
     this.loadingCity = true;
+    if (!this.cache.audio.exists('room01-jungle'))
+      this.load.audio('room01-jungle', jungleAmbience);
     TutorialCity.preload(this);
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
       this.city = new TutorialCity(this);
@@ -501,11 +522,18 @@ export class TutorialLabScene extends Phaser.Scene {
     const debugState = activeCharacter.getDebugState();
     const room = TUTORIAL_ROOMS[this.roomIndex]!;
     this.exitArrivedCount = this.getExitArrivedCount();
+    const inJungle = this.roomIndex === 0 && !this.transitioning;
+    this.jungleAudio.update(inJungle);
+    this.jungleMusic.update(inJungle);
+    const inCavern = this.roomIndex === 1 && !this.transitioning;
+    this.cavernAudio.updateMusic(inCavern);
     if (this.roomIndex === 1 || this.transitioning) {
-      this.city?.update(delta, {
+      const pressed = this.room02PressurePlate.isPressed();
+      const open = this.room02Gate.isOpen();
+      const hammerContact = this.city?.update(delta, {
         broken: this.room02BreakableFloor.isBroken(),
-        pressed: this.room02PressurePlate.isPressed(),
-        open: this.room02Gate.isOpen(),
+        pressed,
+        open,
         // The crew is moved to the corridor as soon as the pan begins.
         arrivals:
           this.roomIndex !== 1
@@ -515,6 +543,23 @@ export class TutorialLabScene extends Phaser.Scene {
               : this.exitArrivedCount,
         weight: this.room02Weight.physicsObject,
       });
+      if (inCavern) {
+        const distanceToWorkshop = (actor: PlayerCharacter) =>
+          Math.hypot(
+            actor.physicsObject.x - TUTORIAL_ROOMS[1].x - 370,
+            (actor.physicsObject.y - TUTORIAL_ROOM_02_START_Y) * 2,
+          );
+        const distance = Math.min(
+          distanceToWorkshop(activeCharacter),
+          this.coop.partner ? distanceToWorkshop(this.coop.partner) : Infinity,
+        );
+        const proximity = Phaser.Math.Clamp(1 - (distance - 130) / 320, 0, 1);
+        this.cavernAudio.updateCues(
+          pressed,
+          open,
+          hammerContact ? proximity : 0,
+        );
+      }
     }
     if (
       !this.transitioning &&

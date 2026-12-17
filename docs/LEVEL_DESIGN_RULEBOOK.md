@@ -273,6 +273,7 @@ Judge scale with the crew in the running game. Keep the standard **1× player ca
 ### Before accepting art
 
 - Keep a cinematic's final shot visible until the next scene can present its opening frame. Confirm that menu input activates at the intended beat and releases before gameplay.
+- When the opening room's music starts on a cinematic cut, load it before the cut and keep the same playback through dialogue and into gameplay. Check for a silent gap, a restart, or overlapping music at the handoff.
 
 - Compare the proposal with the approved baseline. Keep studies separate from live assets until the direction is approved. Preserve unrelated work when revising a single detail.
 - Walk the route in both directions. Inspect entry, jumps, the middle of a transition, landing and exit. Test camera limits and split views for gaps, sliding supports, duplicated scenery and occluded action. Check prompts with the guide visible and hidden.

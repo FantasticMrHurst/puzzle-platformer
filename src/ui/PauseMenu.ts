@@ -1,5 +1,10 @@
 import Phaser from 'phaser';
 import {
+  getAudioVolume,
+  setAudioVolume,
+  type AudioChannel,
+} from '../audio/AudioSettings';
+import {
   standardPads,
   suppressMenuConfirm,
 } from '../input/StandardGamepadInput';
@@ -9,6 +14,7 @@ import './pause.css';
 export class PauseMenu {
   private readonly dialog = document.createElement('dialog');
   private readonly buttons: HTMLButtonElement[];
+  private readonly volumes: HTMLInputElement[];
   private readonly hint: HTMLElement;
   private previous = new Set<string>();
   private reset = false;
@@ -25,9 +31,22 @@ export class PauseMenu {
       <button>Reset Room</button>
       <button role="checkbox" aria-checked="false" aria-describedby="join-hint">Two Players<span aria-hidden="true"></span></button>
       <button>Quit Game</button>
-      <p id="join-hint"></p>`;
+      <p id="join-hint"></p>
+      <div class="pause-audio">
+        <label>Music volume<input type="range" min="0" max="100" step="5" data-channel="music"></label>
+        <label>Effects volume<input type="range" min="0" max="100" step="5" data-channel="effects"></label>
+      </div>`;
     this.buttons = Array.from(this.dialog.querySelectorAll('button'));
     this.hint = this.dialog.querySelector('p')!;
+    this.volumes = Array.from(
+      this.dialog.querySelectorAll('input[type="range"]'),
+    );
+    for (const volume of this.volumes) {
+      const channel = volume.dataset.channel as AudioChannel;
+      volume.valueAsNumber = getAudioVolume(channel) * 100;
+      volume.oninput = () =>
+        setAudioVolume(channel, volume.valueAsNumber / 100);
+    }
     this.buttons.forEach((button, index) => {
       button.onclick = () => this.select(index);
       button.onpointermove = () => button.focus();
@@ -69,7 +88,7 @@ export class PauseMenu {
           ? 'Two players enabled. Uncheck to play solo.'
           : 'Check Two Players to bring in 2P.';
     if (this.hint.textContent !== message) this.hint.textContent = message;
-    if (!this.buttons.includes(document.activeElement as HTMLButtonElement))
+    if (!this.focusable().some((item) => item === document.activeElement))
       this.buttons[0]!.focus();
   }
 
@@ -103,9 +122,16 @@ export class PauseMenu {
     this.close();
   }
 
+  private focusable(): (HTMLButtonElement | HTMLInputElement)[] {
+    return [
+      ...this.buttons.filter((button) => !button.disabled),
+      ...this.volumes,
+    ];
+  }
+
   private move(direction: number): void {
-    const items = this.buttons.filter((button) => !button.disabled);
-    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    const items = this.focusable();
+    const current = items.findIndex((item) => item === document.activeElement);
     items[(current + direction + items.length) % items.length]!.focus();
   }
 
@@ -114,6 +140,16 @@ export class PauseMenu {
     if (!this.dialog.open && event.key !== 'Escape') return;
     event.stopImmediatePropagation();
     if (event.key === 'Tab') return;
+    const rangeFocused = this.volumes.some(
+      (range) => range === document.activeElement,
+    );
+    if (
+      rangeFocused &&
+      ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(
+        event.key,
+      )
+    )
+      return;
     event.preventDefault();
     if (event.repeat) return;
     switch (event.key) {
@@ -152,6 +188,10 @@ export class PauseMenu {
         held.add('up');
       if (pad.buttons[13]?.pressed || (pad.axes[1] ?? 0) > 0.55)
         held.add('down');
+      if (pad.buttons[14]?.pressed || (pad.axes[0] ?? 0) < -0.55)
+        held.add('left');
+      if (pad.buttons[15]?.pressed || (pad.axes[0] ?? 0) > 0.55)
+        held.add('right');
     }
     const previous = this.previous;
     this.previous = held;
@@ -163,7 +203,16 @@ export class PauseMenu {
     if (pressed('back')) this.close();
     else if (pressed('up')) this.move(-1);
     else if (pressed('down')) this.move(1);
-    else if (pressed('confirm'))
+    else if (pressed('left') || pressed('right')) {
+      const range = this.volumes.find(
+        (item) => item === document.activeElement,
+      );
+      if (range) {
+        if (pressed('right')) range.stepUp();
+        else range.stepDown();
+        range.dispatchEvent(new Event('input'));
+      }
+    } else if (pressed('confirm'))
       this.buttons.find((b) => b === document.activeElement)?.click();
   };
 }

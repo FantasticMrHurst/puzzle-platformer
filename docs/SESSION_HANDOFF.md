@@ -16,6 +16,50 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-16 — Tutorial audio pull request checks
+
+GitHub PR #82 stopped at the repository-wide Prettier check. Formatted the three flagged audio files and verified formatting, type checking, lint, the production build, and all 66 unit tests locally.
+
+### 2026-12-16 — Quiet music across the tutorial
+
+On `codex/room-02-audio`, reduced Music playback gain by 65% across the title and rooms 0-1, 0-2, and 0-3. The shared multiplier applies to existing saved Music settings and preserves the relative balance between tracks. Effects retain their earlier levels.
+
+Verified the title and each room’s playback levels in Edge, including independent music mute in 0-1. Type checking, lint, the production build, and 66 unit tests passed.
+
+### 2026-12-16 — Softer 0-1 wildlife
+
+On `codex/room-02-audio`, lowered the 0-1 bird and insect ambience gain from 0.10 to 0.075 in response to playtest feedback. Verified the new gain in Edge and confirmed that Soft Reset continues from the wreck into gameplay at the approved level. Type checking passed.
+
+### 2026-12-16 — Wreck-to-forest audio
+
+On `codex/room-02-audio`, lowered the 0-1 jungle ambience gain from 0.46 to 0.10 and raised the Soft Reset music gain from 0.065 to 0.15. Preloaded the room’s track with the opening so the wreck image can start it at the title-music cut. The room keeps playing the same track through the Pilot intro and gameplay.
+
+Verified in Edge that the title track stops at the wreck, Soft Reset starts on that shot and continues without restarting, and the jungle ambience enters at the lower level. Type checking, lint, the production build, and all 66 unit tests passed.
+
+### 2026-12-16 — Quieter tutorial room music
+
+On `codex/room-02-audio`, added HoliznaCC0’s Soft Reset as a quiet Music-channel layer under the approved 0-1 jungle recording. Reduced the 0-2 and 0-3 music gains by about 37% and 50%, respectively. The title, ambience, and puzzle cue gains retain their prior values. See [tutorial audio sources](../src/assets/audio/tutorial/SOURCES.md).
+
+Verified in Edge that both 0-1 loops pause together and muting Music leaves the jungle recording audible. Checked playback and gain in 0-2 and 0-3. Type checking, lint, the production build, and 66 unit tests passed. The new balance is ready for playtest feedback.
+
+### 2026-12-16 — Tutorial audio revisions
+
+Reviewed the rulebook and the Moonbottom audio baseline on `codex/room-02-audio`. The title now uses Michael’s selection, Zane Little Music’s It Takes A Hero. Room 0-1 uses a bird-and-insect field recording. Room 0-3 uses the slower Cathedral in the Forest pad-and-bell loop. The title and archive use Music volume. The jungle and launch pop use Effects volume. See [tutorial audio sources](../src/assets/audio/tutorial/SOURCES.md).
+
+Verified the title, launch pop, forest, and archive played in Edge. Room 0-3’s track choice and the relative levels are ready for playtest feedback.
+
+### 2026-12-16 — Moonbottom, jungle and archive audio
+
+On `codex/room-02-audio`, added HydroGene’s CC0 I Am Not Clumsy! for the title, an original panel pop at the start of the launch, 0-1 jungle ambience and Zane Little Music’s CC0 Void Estate in 0-3. The title and archive use Music volume. The panel pop and jungle use Effects volume. See [tutorial audio sources](../src/assets/audio/tutorial/SOURCES.md).
+
+Checked title playback, a single pop on launch, title silence at the wreck, jungle pause and resume, and archive muting with the existing controls in Edge. Type checking, lint, the production build and 66 unit tests passed. The title candidates for a more heroic or classic sound are It Takes A Hero and 8Bit Title Screen.
+
+### 2026-12-16 — Cavern audio playtest
+
+On `codex/room-02-audio` from `8bcb37f`, added the CC0 Curious Theme loop plus original workshop, plate and gate sounds. See [audio sources](../src/assets/audio/room02/SOURCES.md). In the [local 0-2 playtest](http://127.0.0.1:5174/?level=tutorial-lab&startRoom=0-2&guide=off), click or press a key to enable playback, then open Pause for separate music and effects settings. The music defaults to 25 percent with a quiet room mix. Effects default to 100 percent of their authored levels. Settings persist on the same browser.
+
+Verified the workshop tap, weight opening the gate, pause, room exit, keyboard volume adjustment and saved independent settings in Edge. Review the starting mix in headphones or on speakers.
+
 ### 2026-12-16 — Silent title preload
 
 Room 0-1 prepares behind the title animation. The player choices appear

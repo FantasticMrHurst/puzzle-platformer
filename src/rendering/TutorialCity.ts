@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Room02Audio } from '../audio/Room02Audio';
 import placement from '../assets/tutorial/city/placement.json';
 import { addBasementStorage } from './BasementStorage';
 import { addAmbientMotes } from './AmbientMotes';
@@ -33,6 +34,7 @@ export class TutorialCity {
 
   public static preload(scene: Phaser.Scene): void {
     preloadWorkshopAnimation(scene);
+    Room02Audio.preload(scene);
     for (const [path, url] of Object.entries(urls)) {
       const texture = key(path.slice('../assets/tutorial/city/'.length, -4));
       if (!scene.textures.exists(texture)) scene.load.image(texture, url);
@@ -150,11 +152,12 @@ export class TutorialCity {
     }
   }
 
-  public update(deltaMs: number, state: CityState): void {
+  public update(deltaMs: number, state: CityState): boolean {
     this.seconds += deltaMs / 1000;
-    this.updateWorkshop?.(this.seconds);
+    const hammerContact = this.updateWorkshop?.(this.seconds) ?? false;
     const d = Math.round(166 - 212 * Math.cos(this.seconds / 2.35));
     for (const move of this.animate) move(d);
     for (const apply of this.sync) apply(state);
+    return hammerContact;
   }
 }
