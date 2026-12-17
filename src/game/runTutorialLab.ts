@@ -7,7 +7,10 @@ import { TestRoomScene } from './scenes/TestRoomScene';
 import { TutorialLabScene } from './scenes/TutorialLabScene';
 
 export function runTutorialLab(
-  onReady?: (start: (twoPlayers: boolean) => void) => void,
+  onReady?: (
+    start: (twoPlayers: boolean) => void,
+    playWreckMusic: () => void,
+  ) => void,
 ): () => void {
   const game = new Phaser.Game({
     ...gameConfig,

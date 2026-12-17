@@ -56,11 +56,11 @@ async function startApplication(): Promise<void> {
     disposeTitle = showTutorialTitle(gameContainer, async (onRoomReady) => {
       const { runTutorialLab } = await import('./game/runTutorialLab');
       if (cancelled) return;
-      disposeGame = runTutorialLab((start) => {
+      disposeGame = runTutorialLab((start, playWreckMusic) => {
         onRoomReady((twoPlayers) => {
           navigation.inert = false;
           start(twoPlayers);
-        });
+        }, playWreckMusic);
       });
     });
     return;

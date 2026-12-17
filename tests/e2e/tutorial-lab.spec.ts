@@ -759,3 +759,29 @@ async function readTutorialProbe(page: Page): Promise<TutorialProbe> {
     return probe;
   });
 }
+
+test('saves independent music and effects levels from the pause menu', async ({
+  page,
+}) => {
+  await page.goto('/?level=tutorial-lab&startRoom=0-2');
+  const waitForCavern = () =>
+    page.waitForFunction(
+      () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-2',
+    );
+  await waitForCavern();
+  await page.keyboard.press('Escape');
+  const music = page.getByRole('slider', { name: 'Music volume' });
+  const effects = page.getByRole('slider', { name: 'Effects volume' });
+  await expect(music).toHaveValue('25');
+  await expect(effects).toHaveValue('100');
+  await music.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(music).toHaveValue('20');
+  await effects.fill('55');
+  await expect(music).toHaveValue('20');
+  await page.reload();
+  await waitForCavern();
+  await page.keyboard.press('Escape');
+  await expect(music).toHaveValue('20');
+  await expect(effects).toHaveValue('55');
+});

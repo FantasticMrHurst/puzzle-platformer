@@ -1,3 +1,6 @@
+import { getAudioPlaybackVolume } from '../audio/AudioSettings';
+import titleMusicUrl from '../assets/audio/tutorial/it-takes-a-hero.mp3';
+import panelPopUrl from '../assets/audio/tutorial/ship-panel-pop.wav';
 import {
   standardPads,
   suppressMenuConfirm,
@@ -17,7 +20,10 @@ import './tutorialTitle.css';
 export function showTutorialTitle(
   container: HTMLElement,
   prepare: (
-    ready: (start: (twoPlayers: boolean) => void) => void,
+    ready: (
+      start: (twoPlayers: boolean) => void,
+      playWreckMusic: () => void,
+    ) => void,
   ) => Promise<void>,
 ): () => void {
   const screen = document.createElement('section');
@@ -45,11 +51,22 @@ export function showTutorialTitle(
   const buttons = [...menu.querySelectorAll('button')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const abort = new AbortController();
+  const titleMusic = new Audio(titleMusicUrl);
+  const panelPop = new Audio(panelPopUrl);
+  titleMusic.loop = true;
+
+  const startTitleMusic = (): void => {
+    if (selectedAt !== undefined || quit || !titleMusic.paused) return;
+    titleMusic.volume = getAudioPlaybackVolume('music', 0.3);
+    // A gesture retries playback when the browser blocks autoplay.
+    if (titleMusic.volume > 0) void titleMusic.play().catch(() => {});
+  };
   let frame = 0;
   let layers: Awaited<ReturnType<typeof loadTitleArt>> | undefined;
   let begin: number | undefined;
   let selectedAt: number | undefined;
   let startTutorial: ((twoPlayers: boolean) => void) | undefined;
+  let playWreckMusic: (() => void) | undefined;
   let twoPlayers = false;
   let wreckTimer: number | undefined;
   let focused = 0;
@@ -60,6 +77,8 @@ export function showTutorialTitle(
 
   const dispose = (): void => {
     abort.abort();
+    titleMusic.pause();
+    panelPop.pause();
     cancelAnimationFrame(frame);
     window.clearTimeout(wreckTimer);
     screen.remove();
@@ -79,6 +98,7 @@ export function showTutorialTitle(
     menu.hidden = true;
     if (index === 2) {
       quit = true;
+      titleMusic.pause();
       status.textContent = 'You can close this tab.';
       status.hidden = false;
       window.close();
@@ -86,6 +106,10 @@ export function showTutorialTitle(
     }
     twoPlayers = index === 1;
     selectedAt = performance.now();
+    // Selection starts the panel blast in the next animation frame.
+    panelPop.volume = getAudioPlaybackVolume('effects', 0.35);
+    if (!reducedMotion && panelPop.volume > 0)
+      void panelPop.play().catch(() => {});
   }
 
   buttons.forEach((button, index) => {
@@ -97,6 +121,13 @@ export function showTutorialTitle(
     });
     button.addEventListener('pointerenter', () => focus(index));
     button.addEventListener('click', () => select(index));
+  });
+
+  window.addEventListener('pointerdown', startTitleMusic, {
+    signal: abort.signal,
+  });
+  window.addEventListener('keydown', startTitleMusic, {
+    signal: abort.signal,
   });
 
   window.addEventListener(
@@ -157,6 +188,8 @@ export function showTutorialTitle(
         : Math.max(0, (now - selectedAt) / 1000);
     if (launch !== undefined && (reducedMotion || launch >= wreckCutSeconds)) {
       screen.dataset.phase = 'wreck';
+      titleMusic.pause();
+      playWreckMusic?.();
       if (context && layers) paintTitle(context, layers, time, wreckCutSeconds);
       else canvas.style.backgroundImage = `url("${wreckPoster}")`;
       wreckTimer = window.setTimeout(
@@ -181,12 +214,14 @@ export function showTutorialTitle(
     .catch(() => {
       begin = performance.now() - menuRevealSeconds * 1000;
     });
-  void prepare((start) => {
+  void prepare((start, playMusic) => {
     startTutorial = start;
+    playWreckMusic = playMusic;
   }).catch(() => {
     status.textContent = 'The tutorial could not load. Reload to try again.';
     status.hidden = false;
   });
+  startTitleMusic();
   frame = requestAnimationFrame(animate);
   return dispose;
 }

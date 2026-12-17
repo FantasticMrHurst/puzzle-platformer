@@ -1,6 +1,8 @@
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { createArchiveInterior } from '../../rendering/ArchiveInterior';
 import Phaser from 'phaser';
+import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
+import archiveMusic from '../../assets/audio/tutorial/cathedral-in-the-forest.ogg';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
 
 import { drawPowerSign } from '../../rendering/PowerMarkings';
@@ -174,6 +176,7 @@ export class TestRoomScene extends Phaser.Scene {
   private primaryAbilityPressed = false;
   private aimIntent: AimIntent = NEUTRAL_AIM_INTENT;
   private tutorialRoom03 = false;
+  private archiveAudio?: SceneAudioLoop;
   private tutorialRoom03Handoff?: TutorialRoom03Handoff;
   private tutorialRoom021Start = false;
   private tutorialRoom021DropFloor?: Phaser.GameObjects.Rectangle;
@@ -230,9 +233,16 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   public preload(): void {
-    if (this.tutorialRoom03) preloadArchive(this);
+    if (this.tutorialRoom03) {
+      preloadArchive(this);
+      if (!this.cache.audio.exists('room03-cathedral'))
+        this.load.audio('room03-cathedral', archiveMusic);
+    }
   }
   public create(): void {
+    this.archiveAudio = this.tutorialRoom03
+      ? new SceneAudioLoop(this, 'room03-cathedral', 'music', 0.16)
+      : undefined;
     const params = new URLSearchParams(window.location.search);
     const selectedLevel = this.isHub
       ? { data: hubData, source: 'hub.json' }
@@ -670,6 +680,10 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   public override update(_time: number, delta: number): void {
+    this.archiveAudio?.update(
+      !this.roomComplete &&
+        (!this.tutorialRoom021Start || this.tutorialRoom021Landed),
+    );
     this.totalRenderedFrames += 1;
     const gamepad = this.gamepadInput?.sample();
     if (this.view) this.coop.sample(this.roster, !this.pauseMenu?.twoPlayers);

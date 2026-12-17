@@ -42,13 +42,21 @@ export function addWorkshopAnimation(
     return sprite;
   });
 
-  let frame = 0;
-  return (seconds: number): void => {
-    const next = Math.floor(seconds * clips.framesPerSecond) % clips.frameCount;
-    if (next === frame) return;
-    frame = next;
+  let absoluteFrame = 0;
+  return (seconds: number): boolean => {
+    const next = Math.floor(seconds * clips.framesPerSecond);
+    if (next === absoluteFrame) return false;
+    // These are the contact poses in the fitting worker's six-second loop.
+    const hammerContact = [43, 77].some(
+      (contact) =>
+        Math.floor((next - contact) / clips.frameCount) >
+        Math.floor((absoluteFrame - contact) / clips.frameCount),
+    );
+    absoluteFrame = next;
+    const frame = next % clips.frameCount;
     for (const part of parts) part.setFrame(frame);
     const time = frame / clips.framesPerSecond;
     glow.setAlpha(0.21 + 0.04 * Math.sin(time * Math.PI * 8));
+    return hammerContact;
   };
 }
