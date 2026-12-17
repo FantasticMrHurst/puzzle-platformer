@@ -250,12 +250,7 @@ export class TutorialLabScene extends Phaser.Scene {
       'effects',
       0.075,
     );
-    this.jungleMusic = new SceneAudioLoop(
-      this,
-      'room01-music',
-      'music',
-      0.15,
-    );
+    this.jungleMusic = new SceneAudioLoop(this, 'room01-music', 'music', 0.15);
     this.city = this.startsInCavern() ? new TutorialCity(this) : undefined;
     this.fixedStepClock.reset();
     this.totalSimulationSteps = 0;

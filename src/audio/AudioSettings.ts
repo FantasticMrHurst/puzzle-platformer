@@ -27,7 +27,9 @@ export function getAudioPlaybackVolume(
   channel: AudioChannel,
   gain: number,
 ): number {
-  return getAudioVolume(channel) * gain * (channel === 'music' ? musicMixGain : 1);
+  return (
+    getAudioVolume(channel) * gain * (channel === 'music' ? musicMixGain : 1)
+  );
 }
 
 export function setAudioVolume(channel: AudioChannel, volume: number): void {

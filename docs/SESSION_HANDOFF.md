@@ -16,6 +16,10 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-16 — Tutorial audio pull request checks
+
+GitHub PR #82 stopped at the repository-wide Prettier check. Formatted the three flagged audio files and verified formatting, type checking, lint, the production build, and all 66 unit tests locally.
+
 ### 2026-12-16 — Quiet music across the tutorial
 
 On `codex/room-02-audio`, reduced Music playback gain by 65% across the title and rooms 0-1, 0-2, and 0-3. The shared multiplier applies to existing saved Music settings and preserves the relative balance between tracks. Effects retain their earlier levels.
