@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { ArchiveRescue } from '../../src/environment/ArchiveRescue';
+import {
+  ArchiveRescue,
+  type ArchiveRescueCue,
+} from '../../src/environment/ArchiveRescue';
 
 describe('archive specimen', () => {
   it('waits outside a sealed wall and follows the leap when the bed is revealed', () => {
@@ -50,5 +53,36 @@ describe('archive specimen', () => {
     expect(rescue.advance(1, false)).toBeUndefined();
     rescue.released = true;
     expect(rescue.advance(1, false)).toMatchObject({ burst: 0, follow: true });
+  });
+
+  it('spaces out calls at the closed door and purrs once after landing in bed', () => {
+    const cues: ArchiveRescueCue[] = [];
+    const rescue = new ArchiveRescue((cue) => cues.push(cue));
+    rescue.released = true;
+    rescue.advance(4509, false);
+    expect(cues).toEqual([]);
+    rescue.advance(1, false);
+    rescue.advance(7999, false);
+    expect(cues).toEqual(['trill']);
+    rescue.advance(1, false);
+    expect(cues).toEqual(['trill', 'trill']);
+    rescue.advance(1, true);
+    rescue.advance(319, true);
+    expect(cues).toEqual(['trill', 'trill']);
+    rescue.advance(1, true);
+    rescue.advance(6000, true);
+    expect(cues).toEqual(['trill', 'trill', 'purr']);
+
+    rescue.reset();
+    rescue.released = true;
+    rescue.advance(4510, true);
+    expect(cues).toEqual(['trill', 'trill', 'purr']);
+    rescue.advance(320, true);
+    expect(cues).toEqual(['trill', 'trill', 'purr', 'purr']);
+
+    rescue.reset();
+    rescue.released = true;
+    rescue.advance(4510, false);
+    expect(cues.at(-1)).toBe('trill');
   });
 });

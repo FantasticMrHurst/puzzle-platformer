@@ -16,6 +16,48 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-17 — Approved tutorial audio update
+
+Michael approved Brute's replacement landing cue for GitHub. The feature branch includes the sparse 0-1 wildlife, the continuous 0-2 hallway track, and the archive's plug, rescue, landing, glass, and lift cues. The source notes credit the edited game assets. Formatting, lint, type checking, the production build, all 67 unit tests, and all 19 browser tests passed.
+
+### 2026-12-17 — Clearer Brute landing sound
+
+Replaced the cloth-damped book impact with a shoe contact recorded on concrete with clothing rustle. The edit keeps a low thud and retains more of the audible attack at the existing gain. Verified in Edge that a short tap and a held jump each play the new cue once when Brute lands. Type checking and the production build passed. See [audio sources](../src/assets/audio/tutorial/SOURCES.md).
+
+### 2026-12-17 — Brute landing level
+
+Raised only Brute's Room 0-3 landing gain from 0.027 to 0.04 after playtesting. His low, muffled thud needed more gain to sit alongside Pilot's boot scuff and Tinkerer's clink. Verified playback at the adjusted gain in Edge, and type checking and formatting passed.
+
+### 2026-12-17 — Character-specific landing sounds
+
+Replaced the two shared archive landing effects with three quiet Foley cues. Pilot's cushioned spacesuit boot lands with a soft scuff, Brute's cloth shoes make a muffled thud, and Tinkerer's heavy metal body makes a short damped clink. The quieter mix and separate sources let the materials distinguish the crew. See [audio sources](../src/assets/audio/tutorial/SOURCES.md).
+
+Added the [character autonomy review](LEVEL_DESIGN_RULEBOOK.md#character-autonomy-in-sound-and-movement) for every sound and movement pass. Verified each character emitted its own cue once at touchdown and used the lower gain in Edge. Formatting, lint, type checking, the production build and all 67 unit tests passed.
+
+### 2026-12-17 — Archive landings, lift and creature trill
+
+Added quiet light and heavy landing sounds, separate plug pickup and removal sounds, a glass crack on tank release, and a small clunk when the elevator reaches a floor. The closed-door hint now uses a soft cat trill at arrival and every eight seconds while the creature waits. The bed purr still plays once for 3.5 seconds. See [audio sources](../src/assets/audio/tutorial/SOURCES.md).
+
+Verified all new cues against the live scene in Edge, including both landing weights, a single elevator cue at its stop, and two trills 8.02 seconds apart. The trill stopped when the secret door opened. Formatting, lint, type checking, the production build and 67 unit tests passed.
+
+### 2026-12-17 — Archive puzzle and rescue cues
+
+Room 0-3 now plays a mechanical click for a powered socket and a short zap for a wrong one. The rescued creature calls once at the closed secret door and purrs for 3.5 seconds after landing in bed. These four cues use the Effects slider. See [licensed audio sources](../src/assets/audio/tutorial/SOURCES.md).
+
+Verified both plug outcomes, the door cue, the purr and pausing in Edge. Unit coverage checks the rescue timing, reset and already-open door. Formatting, lint, type checking, the production build and 67 unit tests passed.
+
+### 2026-12-17 — Music through the upper hallway and landing
+
+The 0-2 Curious Theme now plays through the pan into 0-2.1, the upper hallway and the drop without restarting. The 0-3 Cathedral in the Forest loop takes over when all three characters are grounded in the basement. The hallway shortcut also starts Curious Theme.
+
+Verified the normal scene handoff and the hallway shortcut in Edge, including the landing cue and pause and resume. Formatting, type checking, lint, the production build and all 66 unit tests passed.
+
+### 2026-12-17 — Sparse wildlife in Room 0-1
+
+On `codex/subtle-room-01-ambience`, replaced the busy wildlife recording with a 64-second loop of soft leaf rustle and one distant bird passage. The opening keeps Soft Reset and the existing Effects control. See [tutorial audio sources](../src/assets/audio/tutorial/SOURCES.md).
+
+Verified in Edge that the new loop plays under Soft Reset and pauses with the room. Formatting, type checking, lint, the production build and all 66 unit tests passed.
+
 ### 2026-12-16 — Tutorial audio pull request checks
 
 GitHub PR #82 stopped at the repository-wide Prettier check. Formatted the three flagged audio files and verified formatting, type checking, lint, the production build, and all 66 unit tests locally.

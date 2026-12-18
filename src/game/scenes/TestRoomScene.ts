@@ -1,6 +1,8 @@
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { createArchiveInterior } from '../../rendering/ArchiveInterior';
 import Phaser from 'phaser';
+import { ArchiveEffects } from '../../audio/ArchiveEffects';
+import { Room02Audio } from '../../audio/Room02Audio';
 import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
 import archiveMusic from '../../assets/audio/tutorial/cathedral-in-the-forest.ogg';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
@@ -101,6 +103,7 @@ const SURFACE_COLORS: Readonly<Record<SurfaceKind, number>> = {
   wall: 0x7c3aed,
 };
 const GAMEPLAY_STEP_HZ = Math.round(1 / GAMEPLAY_STEP_SECONDS);
+const AUDIBLE_LANDING_SPEED = 150;
 
 interface TutorialRoom03Handoff {
   readonly offsetX: number;
@@ -112,6 +115,7 @@ interface TutorialRoom03Handoff {
   readonly cameraScrollY: number;
   readonly cameraOverview?: boolean;
   readonly tutorialRoom021Start?: boolean;
+  readonly cavernMusic?: Phaser.Sound.BaseSound;
 }
 
 export class TestRoomScene extends Phaser.Scene {
@@ -177,6 +181,8 @@ export class TestRoomScene extends Phaser.Scene {
   private aimIntent: AimIntent = NEUTRAL_AIM_INTENT;
   private tutorialRoom03 = false;
   private archiveAudio?: SceneAudioLoop;
+  private archiveEffects?: ArchiveEffects;
+  private cavernAudio?: Room02Audio;
   private tutorialRoom03Handoff?: TutorialRoom03Handoff;
   private tutorialRoom021Start = false;
   private tutorialRoom021DropFloor?: Phaser.GameObjects.Rectangle;
@@ -233,13 +239,21 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    if (this.tutorialRoom021Start) Room02Audio.preloadMusic(this);
     if (this.tutorialRoom03) {
       preloadArchive(this);
+      ArchiveEffects.preload(this);
       if (!this.cache.audio.exists('room03-cathedral'))
         this.load.audio('room03-cathedral', archiveMusic);
     }
   }
   public create(): void {
+    this.archiveEffects = this.tutorialRoom03
+      ? new ArchiveEffects(this)
+      : undefined;
+    this.cavernAudio = this.tutorialRoom021Start
+      ? new Room02Audio(this, this.tutorialRoom03Handoff?.cavernMusic)
+      : undefined;
     this.archiveAudio = this.tutorialRoom03
       ? new SceneAudioLoop(this, 'room03-cathedral', 'music', 0.16)
       : undefined;
@@ -475,7 +489,9 @@ export class TestRoomScene extends Phaser.Scene {
       const offset = this.getTutorialRoom03Offset();
       const offsetX = offset.x + TUTORIAL_ROOM_03_HORIZONTAL_EXTENSION;
       if (this.tutorialRoom03)
-        return new TinkererPlugPuzzle(this, plug, floorY, 'archive');
+        return new TinkererPlugPuzzle(this, plug, floorY, 'archive', (cue) =>
+          this.archiveEffects?.play(cue),
+        );
       return new TinkererPlugPuzzle(this, plug, floorY, {
         ...power.outlets,
         decoys: power.outlets.decoys.map((outlet) => ({
@@ -500,6 +516,7 @@ export class TestRoomScene extends Phaser.Scene {
           this.level.pressurePlates.find(
             (plate) => plate.id === 'weight-plate',
           )!,
+          (cue) => this.archiveEffects?.play(cue),
         );
         // Backdrop target only. Never register the tank with terrain or ladder collisions.
         this.tank = new BreakableBarrier(this, {
@@ -680,10 +697,6 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   public override update(_time: number, delta: number): void {
-    this.archiveAudio?.update(
-      !this.roomComplete &&
-        (!this.tutorialRoom021Start || this.tutorialRoom021Landed),
-    );
     this.totalRenderedFrames += 1;
     const gamepad = this.gamepadInput?.sample();
     if (this.view) this.coop.sample(this.roster, !this.pauseMenu?.twoPlayers);
@@ -846,8 +859,25 @@ export class TestRoomScene extends Phaser.Scene {
           this.tinkererPlugPuzzles.some((plug) => plug.isPowered()),
           GAMEPLAY_STEP_SECONDS,
         );
+        const falling =
+          this.archiveEffects &&
+          (!this.tutorialRoom021Start || this.tutorialRoom021FallStarted)
+            ? characters.filter((character) => {
+                const body = character.physicsObject.body;
+                return (
+                  body instanceof Phaser.Physics.Arcade.Body &&
+                  !character.getContacts().grounded &&
+                  body.velocity.y >= AUDIBLE_LANDING_SPEED
+                );
+              })
+            : [];
         this.physics.world.singleStep();
-        this.serviceLift?.complete();
+        if (this.serviceLift?.complete()) this.archiveEffects?.play('lift');
+        const landed =
+          brute && falling.includes(brute) && brute.getContacts().grounded
+            ? brute
+            : falling.find((character) => character.getContacts().grounded);
+        if (landed) this.archiveEffects?.playLanding(landed.getArchetype());
         this.pushableBlocks.forEach((block) => block.completeStep());
         if (
           this.smashablePulley !== undefined &&
@@ -908,6 +938,11 @@ export class TestRoomScene extends Phaser.Scene {
           this.advanceArchive(GAMEPLAY_STEP_SECONDS * 1000);
         }
       },
+    );
+    this.cavernAudio?.updateMusic(!this.tutorialRoom021Landed);
+    this.archiveAudio?.update(
+      !this.roomComplete &&
+        (!this.tutorialRoom021Start || this.tutorialRoom021Landed),
     );
     const interpolationAlpha = this.fixedStepClock.getInterpolationAlpha();
     this.roster
@@ -1764,6 +1799,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.secretWall?.reset();
     this.exitMs = 0;
     this.tank?.reset();
+    this.archiveEffects?.reset();
     this.archive?.reset();
     this.rescueFocus = undefined;
     this.ropeLadder?.reset();
@@ -1842,11 +1878,16 @@ export class TestRoomScene extends Phaser.Scene {
     this.tinkererPlugPuzzles.forEach((puzzle) =>
       puzzle.showPlugPrompt(!breakPrompt),
     );
+    const wallOpen = this.secretWall?.isBroken() ?? false;
+    if (wallOpen) this.archiveEffects?.stop('trill');
+    const tankBroken = this.tank?.isBroken() ?? false;
+    if (tankBroken && !this.archive.rescue.released)
+      this.archiveEffects?.play('glass');
     this.rescueFocus = this.archive.advance(ms, {
       breakPrompt,
       weight: this.counterweight.physicsObject,
-      wallOpen: this.secretWall?.isBroken() ?? false,
-      tankBroken: this.tank?.isBroken() ?? false,
+      wallOpen,
+      tankBroken,
       crateBroken: this.smashablePulley?.isBroken() ?? false,
       gateOpen: this.gates[0]?.isOpen() ?? false,
       pressed: this.pressurePlates[0]?.isPressed() ?? false,
@@ -1939,6 +1980,10 @@ function readTutorialRoom03Handoff(
     cameraScrollY: record.cameraScrollY as number,
     cameraOverview: record.cameraOverview === true,
     tutorialRoom021Start,
+    cavernMusic:
+      record.cavernMusic instanceof Phaser.Sound.BaseSound
+        ? record.cavernMusic
+        : undefined,
   };
 }
 

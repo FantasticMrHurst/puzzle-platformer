@@ -5,9 +5,9 @@ import plate from '../assets/audio/room02/plate-click.wav';
 import gate from '../assets/audio/room02/gate-open.wav';
 import { applySoundVolume, getAudioPlaybackVolume } from './AudioSettings';
 
-const assets = { music, tap, plate, gate };
-type Cue = 'tap' | 'plate' | 'gate';
-const soundKey = (name: keyof typeof assets) => 'room02-' + name;
+const cues = { tap, plate, gate };
+type Cue = keyof typeof cues;
+const soundKey = (name: 'music' | Cue) => 'room02-' + name;
 const musicGain = 0.24;
 const gains = { tap: 0.24, plate: 0.42, gate: 0.4 };
 
@@ -17,14 +17,24 @@ export class Room02Audio {
   private music?: Phaser.Sound.BaseSound;
   private readonly effects = new Map<Cue, Phaser.Sound.BaseSound>();
 
+  public static preloadMusic(scene: Phaser.Scene): void {
+    const key = soundKey('music');
+    if (!scene.cache.audio.exists(key)) scene.load.audio(key, music);
+  }
+
   public static preload(scene: Phaser.Scene): void {
-    for (const [name, url] of Object.entries(assets)) {
+    Room02Audio.preloadMusic(scene);
+    for (const [name, url] of Object.entries(cues)) {
       const key = 'room02-' + name;
       if (!scene.cache.audio.exists(key)) scene.load.audio(key, url);
     }
   }
 
-  public constructor(private readonly scene: Phaser.Scene) {
+  public constructor(
+    private readonly scene: Phaser.Scene,
+    music?: Phaser.Sound.BaseSound,
+  ) {
+    this.music = music;
     const events = Phaser.Scenes.Events;
     scene.events.on(events.PAUSE, this.pause, this);
     scene.events.once(events.SHUTDOWN, () => {
@@ -37,10 +47,7 @@ export class Room02Audio {
 
   public updateMusic(active: boolean): void {
     if (!active) {
-      this.pressed = false;
-      this.open = false;
       if (this.music?.isPlaying || this.music?.isPaused) this.music.stop();
-      this.stopEffects();
       return;
     }
     const { sound, cache } = this.scene;
@@ -50,6 +57,18 @@ export class Room02Audio {
     applySoundVolume(this.music, volume);
     if (this.music.isPaused) this.music.resume();
     else if (!this.music.isPlaying) this.music.play({ volume, loop: true });
+  }
+
+  public takeMusic(): Phaser.Sound.BaseSound | undefined {
+    const music = this.music;
+    this.music = undefined;
+    return music;
+  }
+
+  public stopCues(): void {
+    this.pressed = false;
+    this.open = false;
+    this.stopEffects();
   }
 
   public updateCues(
