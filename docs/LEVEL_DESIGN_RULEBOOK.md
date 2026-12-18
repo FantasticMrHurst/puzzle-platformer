@@ -24,6 +24,8 @@ to both project owners and coding agents.
 
 Immediately before creating or revising art, reopen the [game art review](#game-art-review), even if the session began with code. Use the copy on the working branch. Repeat the review when changing art tasks or starting a revision after feedback.
 
+Before tuning sound or movement, review [character autonomy](#character-autonomy-in-sound-and-movement) for each affected character.
+
 Before sketching or editing a level:
 
 1. Read this rulebook, the level's current notes, and relevant playtest notes.
@@ -112,6 +114,29 @@ this” at the top of the ladder. That line lasts four seconds. The crash dialog
 
 For implementation details, see [Movement Controller](./MOVEMENT_CONTROLLER.md)
 and [Physics Integration](./PHYSICS_INTEGRATION.md).
+
+### Character autonomy in sound and movement
+
+At the start of any sound or movement change, assess the character on their
+own terms. Review their anatomy, mass, equipment, footwear, abilities, and
+current movement profile. Identify which part of the character makes contact,
+what surface it touches, and how much force the action carries. Use that
+assessment for timing, animation, movement feel, and sound selection.
+
+- **Pilot** is a human in a spacesuit. A cushioned suit boot gives the landing a
+  soft sole contact with a little scuff. Account for suit weight and mobility
+  when tuning starts, stops, and air control.
+- **Brute** is a large alien in cloth shoes. His mass gives the landing a low,
+  muffled thud. Use his ground contact and weight transfer to sell that mass
+  during jumps, stops, and pushes.
+- **Tinkerer** has a heavy metal body. A damped metal clink with a short decay
+  marks his landing. Account for his weight and mechanical construction when
+  tuning balance, contact, and recovery.
+
+Compare the crew on the same surface with the same action, then verify each
+character in the actual room mix and traversal route. Keep frequent sounds
+subtle and easy to tell apart by material. Check that movement timing still
+fits the character's role and the room's required jumps.
 
 ### Current crew reference
 
@@ -294,6 +319,10 @@ See [Room 0-3 C.3](TUTORIAL_LAB.md#room-0-3-station-art-c3) for the station exam
 - Treat movement, geometry, pacing, and feedback as part of the game's
   communication. A mechanic should have a visible result that confirms what
   the player accomplished.
+- Give meaningfully different puzzle outcomes distinct, short sound cues. Trigger
+  them on the actual outcome. Time creature hints to the moment the player can
+  act on them, and pair them with a visible cue such as the creature waiting by
+  the object.
 - Keep challenge areas physically coherent. A contained pit needs a clear
   floor and boundaries; unrelated platforms or jump obstacles should not
   visually or physically bleed into a reserved puzzle area.

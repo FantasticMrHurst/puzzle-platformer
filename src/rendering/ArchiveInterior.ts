@@ -1,7 +1,10 @@
 import type Phaser from 'phaser';
 import { ARCHIVE_WEIGHT_HEIGHT } from '../levels/crewAbilitiesLab';
 import tanks from '../assets/tutorial/archive/tanks.json';
-import { ArchiveRescue } from '../environment/ArchiveRescue';
+import {
+  ArchiveRescue,
+  type ArchiveRescueCue,
+} from '../environment/ArchiveRescue';
 import type { Position } from './interpolatePosition';
 
 interface InteriorState {
@@ -111,6 +114,7 @@ export function createArchiveInterior(
   scene: Phaser.Scene,
   origin: Position,
   plateBounds: Position & { width: number; height: number },
+  playRescueCue: (cue: ArchiveRescueCue) => void,
 ) {
   const image = (key: string, x: number, y: number, depth = 2) =>
     scene.add
@@ -231,7 +235,7 @@ export function createArchiveInterior(
   const burst = image('burst', 2810, 740, 3);
   const actor = image('ember', 2906, 980, 3.5).setOrigin(48 / 96, 72 / 80);
   const rim = image('bed-rim', 1596, 924, 3.6);
-  const rescue = new ArchiveRescue();
+  const rescue = new ArchiveRescue(playRescueCue);
   let time = 0,
     gateMs = 0,
     woodMs = 0,

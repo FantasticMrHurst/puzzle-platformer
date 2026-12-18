@@ -2,7 +2,7 @@ import { addUpperCavern } from '../../rendering/UpperCavern';
 import { TutorialCity } from '../../rendering/TutorialCity';
 import { Room02Audio } from '../../audio/Room02Audio';
 import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
-import jungleAmbience from '../../assets/audio/tutorial/jungle-birds.mp3';
+import jungleAmbience from '../../assets/audio/tutorial/jungle-quiet.wav';
 import jungleMusic from '../../assets/audio/tutorial/soft-reset.mp3';
 import Phaser from 'phaser';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
@@ -526,7 +526,8 @@ export class TutorialLabScene extends Phaser.Scene {
     this.jungleAudio.update(inJungle);
     this.jungleMusic.update(inJungle);
     const inCavern = this.roomIndex === 1 && !this.transitioning;
-    this.cavernAudio.updateMusic(inCavern);
+    this.cavernAudio.updateMusic(this.roomIndex === 1);
+    if (!inCavern) this.cavernAudio.stopCues();
     if (this.roomIndex === 1 || this.transitioning) {
       const pressed = this.room02PressurePlate.isPressed();
       const open = this.room02Gate.isOpen();
@@ -1577,6 +1578,7 @@ export class TutorialLabScene extends Phaser.Scene {
           this.scene.start('test-room', {
             tutorialRoom03: true,
             tutorialRoom021Start: true,
+            cavernMusic: this.cavernAudio.takeMusic(),
             offsetX: TUTORIAL_ROOM_03_LAB_OFFSET_X,
             worldOffsetX: nextRoom.x,
             offsetY: TUTORIAL_ROOM_03_LAB_OFFSET_Y,

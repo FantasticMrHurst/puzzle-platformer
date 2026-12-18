@@ -134,6 +134,9 @@ export class TinkererPlugPuzzle {
     public readonly data: TinkererPlugData,
     private readonly floorY: number,
     outlets?: PlugOutletOptions | 'archive',
+    private readonly playCue?: (
+      cue: 'click' | 'zap' | 'pickup' | 'unplug',
+    ) => void,
   ) {
     this.plugPosition = { ...data.plugStart };
     this.coloredOutlets = outlets === 'archive';
@@ -217,6 +220,7 @@ export class TinkererPlugPuzzle {
       if (this.canUnplug(activeCharacter) && grabPressed) {
         this.disconnect();
         this.grab(activeCharacter, this.plugOrientation);
+        this.playCue?.('unplug');
         consumed = true;
       }
     } else if (this.holder !== null) {
@@ -248,6 +252,7 @@ export class TinkererPlugPuzzle {
         const side = this.findGrabSide(activeCharacter);
         if (side !== null) {
           this.grab(activeCharacter, side);
+          this.playCue?.('pickup');
           consumed = true;
         }
       }
@@ -388,6 +393,7 @@ export class TinkererPlugPuzzle {
       y: outlet.position.y,
     };
     paintOutlet(outlet, true);
+    this.playCue?.(outlet === this.targetOutlet ? 'click' : 'zap');
   }
 
   private canUnplug(character: PlayerCharacter): boolean {

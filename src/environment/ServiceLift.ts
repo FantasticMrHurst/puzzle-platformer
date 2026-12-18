@@ -11,6 +11,7 @@ interface LiftLayout {
 }
 
 const PLATFORM_DEPTH = 20;
+const STOP_TOLERANCE = 0.01;
 const STATION_REACH = 48;
 export const DEFAULT_LIFT_SPEED = 115;
 const STOP_NAMES = ['GROUND', 'SERVICE', 'EXIT'] as const;
@@ -22,6 +23,7 @@ export class ServiceLift {
   private readonly status: Phaser.GameObjects.Text;
   private readonly station?: LiftControlStation;
   private powered = false;
+  private movingThisStep = false;
   private selection: 0 | 1 | 2 = 0;
 
   public constructor(
@@ -124,6 +126,7 @@ export class ServiceLift {
     if (this.powered !== powered) this.station?.setPowered(powered);
     this.powered = powered;
     const distance = this.layout.stops[this.selection] - this.body.top;
+    this.movingThisStep = powered && Math.abs(distance) > STOP_TOLERANCE;
     this.body.setVelocityY(
       powered
         ? Phaser.Math.Clamp(
@@ -135,11 +138,18 @@ export class ServiceLift {
     );
   }
 
-  public complete(): void {
+  public complete(): boolean {
     this.updateStatus();
+    const arrived =
+      this.movingThisStep &&
+      Math.abs(this.layout.stops[this.selection] - this.body.top) <=
+        STOP_TOLERANCE;
+    this.movingThisStep = false;
+    return arrived;
   }
 
   public reset(): void {
+    this.movingThisStep = false;
     this.powered = false;
     this.station?.setPowered(false);
     this.selection = 0;
