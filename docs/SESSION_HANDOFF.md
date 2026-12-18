@@ -16,6 +16,72 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-18 — Pilot E whole-pose run
+
+On codex/frame-rate-camera-follow, Git blocked branch creation. Preserved the area music and dialogue changes. Created a [separate run review](../Pilot-Redraw/README.md) with eight complete figures. Verified dimensions and floor rows and inspected enlarged poses. Review arm crossover and ground travel before adoption. No gameplay changes.
+
+### 2026-12-18 — Area music
+
+On codex/frame-rate-camera-follow, Git denied branch creation. Added [area music](TUTORIAL_LAB.md#music) over the dialogue baseline. Typecheck, production build, 67 unit tests and src/tests lint passed. Checked three joins offline. Full lint fails in movement study scripts. Localhost bind denied, so check autoplay and room handoffs in a browser.
+
+### 2026-12-18 — Lineup 1 dialogue integration
+
+On codex/frame-rate-camera-follow at b9e237c, branch creation was blocked. Added [two crew meetings](TUTORIAL_LAB.md#crew-meetings) using Lineup 1. Build, typecheck, 66 unit tests and src/tests lint passed. Simulated all seven lines in both motion modes. Existing motion studies fail full lint. Playwright could not bind localhost. Verify the new browser tests and controller handoff in play.
+
+### 2026-12-18 — Pilot E run pass 1
+
+At b9e237c Git blocked branch creation. Michael rejected the group run's movement quality. Compared both original eight-frame runs and made a separate [Pilot run](../Pilot-Run/README.md). Checked native frame dimensions, contact rows and enlarged silhouettes. Await Pilot review before further clips. No runtime change.
+
+### 2026-12-18 — Cast idle v1.1 movement revision
+
+At b9e237c, Git blocked feature branch creation. [Cast-Motion](../Cast-Motion/README.md) uses Michael's supplied idle PNGs for Pilot E, Brute M and Tinkerer F. Verified all three starting poses byte for byte after decoding and checked 270 cells for bounds. Reviewed sheets and sampled movement. Next, playtest grip, climb and transitions before adopting. Game unchanged.
+
+### 2026-12-18 — Lineup 1 movement study
+
+At b9e237c Git blocked branch creation. The saved pixel ZIP was unreachable. Created a separate [movement study](../Lineup-Motion/README.md) from dialogue art. Reviewed sheet poses and checked bounds and silhouette transitions on 270 cells. No runtime changes. Match originals and verify motion in play before adoption.
+
+### 2026-12-18 — Flower sidekick wake-up
+
+On b9e237c, Git blocked creation of codex/sidekick-wake. Updated both [lineup previews](../Lineup-Dialogue/README.md) and companion stills. The glass dome encloses the daisy. The sidekick sleeps on Tinkerer's head, pushes off and retracts his legs to hover. Reviewed rendered frames and tested timing, back, replay, lineup switching and companion visibility in a simulated DOM. Live browser review remains open. Game unchanged.
+
+### 2026-12-18 — Two lineup dialogue comparisons
+
+On b9e237c, Git denied creation of codex/lineup-dialogue. Used Michael's lineup-1 and trio-2 images for [two cast studies](../Lineup-Dialogue/README.md). Preserved the original preview and game. Reviewed composite stills, raised the beacon gesture, and checked switching, replay and asset selection in a simulated DOM. Live browser review and cast selection remain open.
+
+### 2026-12-18 — Crew dialogue for 0-2 and 0-3
+
+Baseline b9e237c on codex/frame-rate-camera-follow. Git blocked creation of the dedicated branch in this checkout. Added standalone Crew-Dialogue.html and [editable dialogue assets](../Crew-Dialogue/README.md) with seven beats and four sidekick alternates. A2 Pilot, earlier Brute and H1 shell are provisional. No game code changed.
+
+Reviewed staged frames and verified text, navigation, replay and portrait selection in both HTML files with a simulated DOM. Browser launch failed here. Next, review the cast and opening wording in a live browser before game integration.
+
+### 2026-12-15 — Tinkerer hover shell study
+
+On codex/frame-rate-camera-follow at b9e237c, compared four B1/B4 shell constructions in generated_images/exec-4f20befd-fabd-4346-9a35-c39294a4e695.png. Visually checked the single lens, bare shoulders, articulated hands and hover ring across H1–H4. Await shell choice. No runtime changes.
+
+### 2026-12-15 — Tinkerer B variations
+
+On codex/frame-rate-camera-follow at b9e237c, reviewed the mechanical lineup and portrait. Michael approved B’s proportions and requested one lens and bare shoulders. Checked B1–B4 in generated_images/exec-5053bb06-0b5d-442c-ae59-0ab50d1b4f8a.png for those features and distinct heads, arms and locomotion. Art only. Await a choice before testing plug poses.
+
+### 2026-12-15 — Mechanical Tinkerer variations
+
+On codex/frame-rate-camera-follow at b9e237c, reviewed the original Brute-Dialogue pair. Michael found the androids too humanoid. Checked the mechanical lineup (generated_images/exec-e66027cb-94a0-46b3-94d8-e2cbbc43d656.png) and dialogue triptych (generated_images/exec-7325dc64-9a6c-4255-ae26-df4e10395d22.png). No runtime changes. Await selection. The weathered Brute remains undecided.
+
+### 2026-12-15 — Tinkerer crew comparison
+
+On codex/frame-rate-camera-follow at b9e237c, branch creation remained blocked. Michael rejected the first four studies as too close to the placeholder. Reviewed A2 Pilot and the updated Brute together. Checked new portraits (generated_images/exec-8a61a5a2-bfe5-474a-ad5e-33152cac01e7.png) and lineup (generated_images/exec-47b2b5c0-e9c6-4bfa-ad81-095d2a520b54.png) visually. Await direction before sprite work. No runtime change.
+
+### 2026-12-15 — Tinkerer silhouette study
+
+On codex/frame-rate-camera-follow at b9e237c, branch creation was blocked. Compared four full figures and matching dialogue portraits against A2 Pilot, revised Brute and the Tinkerer sprite in local sheet `generated_images/exec-0b573cc7-c0db-4e0c-a841-df1990f16e2c.png`. No runtime edits. Await selection before testing plug carry at sprite scale.
+
+### 2026-12-15 — Brute dialogue face revision
+
+On codex/frame-rate-camera-follow at b9e237c, preserved the original study and staged the broader, weathered face in Brute-Dialogue-V2. Checked the composition with Pilot and tested the ZIP. No runtime changes. Review expression and apparent age before adoption.
+
+### 2026-12-15 — Brute V2 dialogue study
+
+On codex/frame-rate-camera-follow at b9e237c, Git blocked the art branch. Kept Brute-Dialogue separate from the live intro. Paired A2 Pilot with the braided Master Craftsman and Michael’s “That mighty boom outside... that yer doin'?” Checked the static composition, ZIP and mocked speaker changes. Chromium exited on launch. Review the HTML in a browser and replace the temporary Pilot reply before integration.
+
 ### 2026-12-14 — Frame-rate independent tutorial camera
 
 On `codex/frame-rate-camera-follow` from d86c4c6, addressed the [0-2.1 crew fall](TUTORIAL_LAB.md#room-0-21-transition-blockout) failure in main CI and Pages after #67. Shared camera easing now uses elapsed time with the same catch-up cap as physics. Preserved the existing browser test and added unit coverage for smoothing. A clean Node 22 copy passed npm ci, type checking, lint, formatting, 66 unit tests, 13 Chromium tests and production builds. The unchanged fall test also passed three times with an additional 100 ms per animation frame and zero retries. Next verify hosted CI and the Pages deployment after merge. Related to #53.

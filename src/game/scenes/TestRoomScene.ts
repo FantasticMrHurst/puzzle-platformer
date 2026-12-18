@@ -1,3 +1,5 @@
+import { playMusic } from '../../audio/music';
+import { showCrewDialogue } from '../../ui/CrewDialogue';
 import { createArchiveInterior } from '../../rendering/ArchiveInterior';
 import Phaser from 'phaser';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
@@ -223,6 +225,8 @@ export class TestRoomScene extends Phaser.Scene {
     if (this.tutorialRoom03) preloadArchive(this);
   }
   public create(): void {
+    if (this.isHub) void playMusic('forest');
+    else if (this.tutorialRoom03) void playMusic('city');
     const params = new URLSearchParams(window.location.search);
     const selectedLevel = this.isHub
       ? { data: hubData, source: 'hub.json' }
@@ -251,6 +255,9 @@ export class TestRoomScene extends Phaser.Scene {
       : transformedLevel;
     if (this.tutorialRoom021Start) {
       this.tutorialBasementSpawns = transformedLevel.characters;
+      this.events.once(Phaser.Scenes.Events.CREATE, () =>
+        showCrewDialogue(this, '0-3'),
+      );
     }
     this.gamepadInput =
       this.isHub ||

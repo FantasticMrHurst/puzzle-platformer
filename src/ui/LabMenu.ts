@@ -1,3 +1,4 @@
+import { playMusic } from '../audio/music';
 import { CREW_ARCHETYPES } from '../entities/CharacterCatalog';
 import { getLabEntries } from '../levels/LevelCatalog';
 import hub from '../levels/data/hub.json';
@@ -46,6 +47,7 @@ export function showLabMenu(container: HTMLElement): void {
     }),
   );
 
+  void playMusic('title');
   container.replaceChildren(title, intro, list);
 }
 

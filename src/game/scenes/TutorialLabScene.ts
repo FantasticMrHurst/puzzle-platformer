@@ -1,3 +1,5 @@
+import { playMusic } from '../../audio/music';
+import { showCrewDialogue } from '../../ui/CrewDialogue';
 import { TutorialCity } from '../../rendering/TutorialCity';
 import Phaser from 'phaser';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
@@ -333,13 +335,18 @@ export class TutorialLabScene extends Phaser.Scene {
       new URLSearchParams(location.search).get('startRoom') === '0-2'
     ) {
       this.roomIndex = 1;
+      void playMusic('city');
       this.room01RopeLadder.reset();
       this.prepareRoom02Crew(TUTORIAL_ROOMS[1].x, pilotDefinition);
       this.ropeLadder = this.room02RopeLadder;
       this.setCameraToRoom(1);
+      this.events.once(Phaser.Scenes.Events.CREATE, () =>
+        showCrewDialogue(this, '0-2'),
+      );
       this.updateHud();
       return;
     }
+    void playMusic('forest');
     this.setCameraToRoom(0);
     this.events.once(Phaser.Scenes.Events.CREATE, () => showPilotIntro(this));
   }
@@ -1435,6 +1442,7 @@ export class TutorialLabScene extends Phaser.Scene {
     const nextRoom = TUTORIAL_ROOMS[nextRoomIndex]!;
     const pilotDefinition = getCharacterDefinition('pilot');
     if (nextRoomIndex === 1) {
+      void playMusic('city');
       this.prepareRoom02Crew(nextRoom.x, pilotDefinition);
       this.ropeLadder.reset();
       this.ropeLadder = this.room02RopeLadder;
@@ -1508,6 +1516,7 @@ export class TutorialLabScene extends Phaser.Scene {
           return;
         }
         this.setCameraToRoom(nextRoomIndex);
+        if (nextRoomIndex === 1) showCrewDialogue(this, '0-2');
         this.transitioning = false;
         this.updateHud();
       },
@@ -1677,6 +1686,7 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private resetTutorial(): void {
+    void playMusic('forest');
     this.speechBubble.clear();
     this.transitionTween?.stop();
     this.transitionTween = undefined;

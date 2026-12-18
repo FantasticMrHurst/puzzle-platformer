@@ -1,0 +1,169 @@
+[
+  {
+    "room": "0-2",
+    "speaker": "Brute",
+    "text": "That mighty boom outside... the yer doin'?",
+    "left": [
+      "pilot-listen",
+      102,
+      126,
+      650
+    ],
+    "right": [
+      "brute-question",
+      694,
+      55,
+      940
+    ]
+  },
+  {
+    "room": "0-2",
+    "speaker": "Pilot",
+    "text": "Err... yeah, ship troubles. I'm with the Space Exploration Brigade. We detected an S.O.S. alert coming from this planet.",
+    "left": [
+      "pilot-ship",
+      87,
+      126,
+      610
+    ],
+    "right": [
+      "brute-question",
+      694,
+      55,
+      940
+    ]
+  },
+  {
+    "room": "0-2",
+    "speaker": "Brute",
+    "text": "hrmm... could be them old ruins beneath us. You come. I lead.",
+    "left": [
+      "pilot-listen",
+      102,
+      126,
+      650
+    ],
+    "right": [
+      "brute-lead",
+      669,
+      55,
+      943
+    ]
+  },
+  {
+    "room": "0-3",
+    "speaker": "Brute",
+    "text": "Best we wake the metal man. He knows how to get the power runnin'.",
+    "left": [
+      "brute-wake",
+      -80,
+      58,
+      1032
+    ],
+    "right": [
+      "tinkerer-asleep",
+      1008,
+      255,
+      385
+    ],
+    "duo": [
+      "tinkerer-asleep-duo",
+      1008,
+      53,
+      385
+    ],
+    "companion": [
+      "sidekick-rest",
+      1064,
+      53,
+      148
+    ]
+  },
+  {
+    "room": "0-3",
+    "speaker": "Tinkerer",
+    "text": "Reinitializing.. oh. Consciousness. How unexpected. Greetings, humanoids.",
+    "left": [
+      "brute-wake",
+      -80,
+      58,
+      1032
+    ],
+    "right": [
+      "tinkerer-wave",
+      917,
+      184,
+      566
+    ],
+    "duo": [
+      "tinkerer-wave-duo",
+      742,
+      54,
+      741
+    ],
+    "companion": [
+      "sidekick-awake",
+      742,
+      54,
+      144
+    ]
+  },
+  {
+    "room": "0-3",
+    "speaker": "Pilot",
+    "text": "We need to trace the location of a beacon. Can you help us?",
+    "left": [
+      "pilot-beacon",
+      88,
+      39,
+      638
+    ],
+    "right": [
+      "tinkerer-think",
+      986,
+      194,
+      428
+    ],
+    "duo": [
+      "tinkerer-think-duo",
+      742,
+      54,
+      672
+    ],
+    "companion": [
+      "sidekick-awake",
+      742,
+      54,
+      144
+    ]
+  },
+  {
+    "room": "0-3",
+    "speaker": "Tinkerer",
+    "text": "Why, yes. My schedule appears to be remarkably vacant.",
+    "left": [
+      "pilot-listen",
+      102,
+      126,
+      650
+    ],
+    "right": [
+      "tinkerer-shrug",
+      894,
+      163,
+      613
+    ],
+    "duo": [
+      "tinkerer-shrug-duo",
+      742,
+      54,
+      765
+    ],
+    "companion": [
+      "sidekick-awake",
+      742,
+      54,
+      144
+    ]
+  }
+]

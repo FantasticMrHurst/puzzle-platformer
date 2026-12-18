@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First meeting • dialogue study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e0919;height:100dvh;display:grid;place-items:center}
+main{width:min(100vw,177.77778dvh);aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size;background:linear-gradient(#0e09197a,#0e09197a),url(city.png) center/cover}
+img{position:absolute;bottom:0;transition:opacity .22s;opacity:.69}
+.pilot{width:43.125%;left:3.25%;bottom:-2.6667%}.brute{width:53.75%;left:45%}
+[data-speaker=Brute] .brute,[data-speaker=Pilot] .pilot{opacity:1}
+button{position:absolute;inset:74.22% 9.0625% 4.33%;border:0;padding:0;cursor:pointer;color:#fff6e9;background:#100e1cef;border-top:.125cqw solid #f6ce83;border-bottom:.065cqw solid #997553;text-align:left}
+button:before,button:after{content:"";width:.625cqw;height:.625cqw;background:#f6ce83;position:absolute;top:0;transform:translate(-50%,-55%) rotate(45deg);left:0}
+button:after{left:100%}button:focus-visible{outline:2px solid #f6ce83;outline-offset:4px}
+strong{position:absolute;right:2.6%;top:-18%;width:15.65%;height:30%;clip-path:polygon(0 0,100% 0,93% 100%,7% 100%);background:#963d2d;border-bottom:.15cqw solid #f6ce83;font:700 2.5cqw/1 'DIN Condensed','Arial Narrow',sans-serif;color:#ffefcf;display:grid;place-items:center;text-transform:uppercase}
+[data-speaker=Pilot] strong{left:2.6%}
+span{position:absolute;top:27%;left:3.6%;right:4.5%;font:500 2.375cqw/1.35 'Avenir Next',sans-serif}
+i{position:absolute;bottom:20%;right:3.4%;border:.7cqw solid transparent;border-top-color:#f6ce83;border-bottom:0}
+</style>
+<main data-speaker="Brute"><img class="pilot" src="pilot.png" alt="Pilot"><img class="brute" src="brute.png" alt="Brute">
+<button type="button" title="Switch speaker" aria-live="polite"><strong>Brute</strong><span>That mighty boom outside... that yer doin'?</span><i aria-hidden="true"></i></button></main>
+<script>
+const scene=document.querySelector('main'),panel=document.querySelector('button')
+const lines={Brute:panel.querySelector('span').textContent,Pilot:"I... think so."} // Temporary reply for layout review.
+panel.onclick=()=>{
+ const speaker=scene.dataset.speaker==='Brute'?'Pilot':'Brute'
+ scene.dataset.speaker=speaker
+ panel.querySelector('strong').textContent=speaker
+ panel.querySelector('span').textContent=lines[speaker]
+}
+document.onkeydown=e=>{if(!e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();panel.click()}}
+</script></html>

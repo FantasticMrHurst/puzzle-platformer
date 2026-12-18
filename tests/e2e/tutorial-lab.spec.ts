@@ -69,6 +69,7 @@ async function startTwoPlayerTutorial(page: Page) {
     });
   });
   await page.goto('/?level=tutorial-lab&startRoom=0-2.1');
+  await advanceMeeting(page, ['Brute', 'Tinkerer', 'Pilot', 'Tinkerer']);
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
   );
@@ -369,6 +370,7 @@ test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
     requestAnimationFrame(sampleFallCamera);
   });
   await page.goto('/?level=tutorial-lab&startRoom=0-2.1&testDrop=1');
+  await advanceMeeting(page, ['Brute', 'Tinkerer', 'Pilot', 'Tinkerer']);
   await page.waitForFunction(
     () =>
       window.__PUZZLE_PLATFORMER_TEST__?.scene === 'test-room' &&
@@ -620,3 +622,32 @@ async function readTutorialProbe(page: Page): Promise<TutorialProbe> {
     return probe;
   });
 }
+
+async function advanceMeeting(page: Page, speakers: string[]) {
+  const modal = page.getByRole('dialog', { name: 'Crew dialogue' });
+  for (const speaker of speakers) {
+    await expect(modal.locator('#name')).toHaveText(speaker);
+    if (speaker === 'Tinkerer')
+      await expect(modal.locator('img').last()).toHaveAttribute(
+        'src',
+        /sidekick-awake/,
+      );
+    await expect
+      .poll(() =>
+        modal
+          .locator('img:visible')
+          .evaluateAll((images) =>
+            images.every(
+              (img) => img instanceof HTMLImageElement && img.naturalWidth > 0,
+            ),
+          ),
+      )
+      .toBe(true);
+    await page.keyboard.press('Enter');
+  }
+  await expect(modal).toBeHidden();
+}
+test('Brute meets Pilot on entering the city', async ({ page }) => {
+  await page.goto('/?level=tutorial-lab&startRoom=0-2');
+  await advanceMeeting(page, ['Brute', 'Pilot', 'Brute']);
+});

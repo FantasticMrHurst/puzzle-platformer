@@ -1,0 +1,85 @@
+{
+  "frameSize": [
+    96,
+    112
+  ],
+  "anchor": [
+    48,
+    96
+  ],
+  "cycleWorldPx": 160,
+  "frames": [
+    {
+      "name": "pilot_run_01",
+      "rect": [
+        0,
+        0,
+        96,
+        112
+      ]
+    },
+    {
+      "name": "pilot_run_02",
+      "rect": [
+        96,
+        0,
+        96,
+        112
+      ]
+    },
+    {
+      "name": "pilot_run_03",
+      "rect": [
+        192,
+        0,
+        96,
+        112
+      ]
+    },
+    {
+      "name": "pilot_run_04",
+      "rect": [
+        288,
+        0,
+        96,
+        112
+      ]
+    },
+    {
+      "name": "pilot_run_05",
+      "rect": [
+        384,
+        0,
+        96,
+        112
+      ]
+    },
+    {
+      "name": "pilot_run_06",
+      "rect": [
+        480,
+        0,
+        96,
+        112
+      ]
+    },
+    {
+      "name": "pilot_run_07",
+      "rect": [
+        576,
+        0,
+        96,
+        112
+      ]
+    },
+    {
+      "name": "pilot_run_08",
+      "rect": [
+        672,
+        0,
+        96,
+        112
+      ]
+    }
+  ]
+}

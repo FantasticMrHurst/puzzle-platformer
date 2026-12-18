@@ -80,6 +80,10 @@ Future stage chains should return to the hub after their last stage.
 
 ## Room 0-1 blockout
 
+### Music
+
+Title Screen plays on the menu. The forest track covers 0-1 and the hub. Underground music starts at the pan into 0-2 and continues through 0-2.1 and 0-3. Crossfade changes over 1.2 seconds. Check first user gesture and tab visibility in play.
+
 The A2 Pilot portrait pauses the tutorial on entry. Click or tap Continue, press Enter, release Space or press the bottom face button on a standard controller. Room resets skip the intro. The ladder bubble retains its own four-second timer.
 
 The Fallen Hand passage replaces the decorative threshold. With the rope stowed, entering the existing exit zone on foot starts a short rightward run at normal sprite scale. The foreground cliff hides Pilot before the camera pans to room 0-2. The deck and exit zone keep their authored footprints.
@@ -144,6 +148,10 @@ from 0-1 also eases into 0-2's vertical framing so the view stays smooth when
 follow resumes.
 
 ## Room 0-2 blockout
+
+### Crew meetings
+
+Lineup 1 plays after the city pan and at corridor recruitment before the fall. The second meeting uses the archive art labeled 0-3. Keep the crash intro and ladder bubble. Tested speaker order and image selection offline. Verify Continue with both pads and check the sidekick launch in a browser.
 
 Variant D is live in the tutorial. In development open `/?level=tutorial-lab&startRoom=0-2` to review it directly. Production still begins with Pilot in 0-1.
 

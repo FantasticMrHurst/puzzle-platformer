@@ -497,6 +497,54 @@ current open playtest questions.
 
 ## Learning log
 
+### 2026-12-18 — Whole-pose Pilot animation
+
+Michael rejected the separate-piece effect in the Pilot run. Use whole-figure illustrations with connected shoulder, torso and hip motion. Compare both steps at matched travel speed and slow down the arm crossover. See [redraw](../Pilot-Redraw/README.md).
+
+- **Music continuity, 2026-12-18.** Keep a shared track running across scene changes. For [these tracks](TUTORIAL_LAB.md#music), crop trailing silence, blend the opening into the tail and resume immediately after the blended samples.
+
+- **2026-12-18 — Dialogue timing.** Match the [meeting](TUTORIAL_LAB.md#crew-meetings) to roster availability. The archive art is labeled 0-3 while recruitment happens in 0-2.1. Keep the fall uninterrupted.
+
+### 2026-12-18 — Review one run at a time
+
+Michael found the group movement study amateurish. Exact idle pixels and clean bounds do not establish fluid motion. Compare each character with the original at matched travel speed, including compression, toe-off, flight, hand and boot separation, and the wrap to contact. See [Pilot pass 1](../Pilot-Run/README.md).
+
+### 2026-12-18 — Cast sprite origins
+
+The [v1.1 motion study](../Cast-Motion/README.md) preserves the 68/81/68 pixel idle heights. Offset the original art by (28,30) when converting the (48,96) foot anchor to (76,126). Check boots separately from rotated legs to avoid drawing the same foot twice.
+
+### 2026-12-18 — Lineup 1 motion
+
+Michael requested a ninja sprint and a companion that retracts its legs while following and extends them at rest. Check the [movement study](../Lineup-Motion/README.md) at sprite scale. Separating the trailing hands and raising the shell made the robot stride easier to read. Check ground contact separately from cell bounds.
+
+### 2026-12-18 — Sidekick movement
+
+Michael wants the flower under glass and all legs retracted in flight. Keep the [companion layer](../Lineup-Dialogue/README.md) independent of the speaker. The space between speakers keeps the jet clear of both Tinkerer shells.
+
+### 2026-12-18 — Comparing dialogue casts
+
+Hold the current line when changing casts. In the [lineup comparison](../Lineup-Dialogue/README.md), raising the Pilot's hands above the name tab clarified the request for help. Switch back to a listening pose on the response.
+
+### 2026-12-18 — Dialogue staging
+
+Review gestures with both portraits and the text panel visible. Check hands against the listener's face, reserve space for the longest reply and keep companion variants aligned to the same pose and placement. See [crew dialogue](../Crew-Dialogue/README.md).
+
+### 2026-12-15 — Tinkerer silhouettes
+
+Michael requested a [B1/B4 combination](SESSION_HANDOFF.md#2026-12-15--tinkerer-hover-shell-study) with alternatives to ceramic. Keep the brow, hands and hover ring consistent when comparing shell materials. Hovering is a visual study only.
+
+Michael selected B’s compact proportions for [the next study](SESSION_HANDOFF.md#2026-12-15--tinkerer-b-variations). Keep a single optical lens and exposed shoulders. Boots, jointed legs, tracks and hovering are visual options under review.
+
+Michael rejected the first four studies for following the placeholder and found the next androids too humanoid. Use the A2 Pilot and earlier smooth-faced braided Brute for comparisons while the weathered version is undecided. The [mechanical variations](SESSION_HANDOFF.md#2026-12-15--mechanical-tinkerer-variations) explore expression through optics and gestures.
+
+### 2026-12-15 — Brute facial features
+
+Michael found the first Master Craftsman portrait too polished for underground labor. The [second portrait](SESSION_HANDOFF.md#2026-12-15--brute-dialogue-face-revision) tests a heavier brow, broad nose, square jaw and stubble while retaining the braid and harness.
+
+### 2026-12-15 — Two-person dialogue study
+
+Michael requested a shared lower panel and “That mighty boom outside... that yer doin'?” for Brute, superseding the prior proposed greeting. In the [portrait study](SESSION_HANDOFF.md#2026-12-15--brute-v2-dialogue-study), the name tab follows the speaker and the listener dims. Check this treatment at gameplay scale before adoption.
+
 ### 2026-12-14 — Camera follow during slow frames
 
 During the [crew fall](TUTORIAL_LAB.md#room-0-21-transition-blockout), one render can contain several physics steps. Apply the follow fraction over the elapsed time the simulation can consume. In a Chromium replay with 100 ms added per frame, the lowest sampled player position improved from 993 px to 584 px on a 720 px viewport. Exercise the existing fall and landing assertions under slow rendering as well as at normal speed.

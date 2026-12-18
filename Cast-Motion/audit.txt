@@ -1,0 +1,41 @@
+pilot idle 8 57 125 3 0
+pilot run 12 56 125 22 17
+pilot brake 5 57 125 3 10
+pilot jump 11 56 125 16 10
+pilot fall 2 58 120 9 9
+pilot land 6 58 125 11 8
+pilot climb 8 57 123 16 16
+pilot wall-cling 2 58 124 0 0
+pilot wall-slide 4 57 124 2 2
+pilot wall-kick 4 57 120 9 11
+pilot ladder 8 57 125 6 3
+brute idle 8 44 125 2 0
+brute run 12 42 125 14 8
+brute brake 5 45 125 2 5
+brute jump 11 29 125 15 5
+brute fall 2 45 122 4 4
+brute land 6 45 125 6 4
+brute climb 8 44 123 13 13
+brute push 8 42 125 11 9
+brute pull 8 42 125 11 9
+brute brace 4 38 125 6 14
+brute slam-floor 14 41 125 27 0
+brute slam-wall 14 41 125 22 0
+tinkerer idle 8 57 125 2 0
+tinkerer run 12 60 125 11 12
+tinkerer brake 5 57 125 2 7
+tinkerer jump 11 55 125 11 7
+tinkerer fall 2 58 121 5 5
+tinkerer land 6 58 125 6 5
+tinkerer climb 8 57 123 10 10
+tinkerer carry-idle 4 57 125 2 2
+tinkerer carry-run 8 55 125 11 11
+tinkerer carry-air 4 57 121 4 7
+tinkerer shock 8 57 125 7 6
+sidekick idle 8 91 125 5 0
+sidekick launch 4 74 125 34 65
+sidekick hover 8 72 110 4 4
+sidekick settle 4 74 125 34 65
+pilot_E idle RGBA differences 0
+brute_M idle RGBA differences 0
+tinkerer_F idle RGBA differences 0

@@ -1,0 +1,9 @@
+[
+ {"room":"0-2","speaker":"Brute","text":"That mighty boom outside... the yer doin'?","left":["pilot-listen",52,174,690],"right":["brute-question",720,40,860]},
+ {"room":"0-2","speaker":"Pilot","text":"Err... yeah, ship troubles. I'm with the Space Exploration Brigade. We detected an S.O.S. alert coming from this planet.","left":["pilot-ship",56,150,697],"right":["brute-question",720,40,860]},
+ {"room":"0-2","speaker":"Brute","text":"hrmm... could be them old ruins beneath us. You come. I lead.","left":["pilot-listen",52,174,690],"right":["brute-lead",740,42,833]},
+ {"room":"0-3","speaker":"Brute","text":"Best we wake the metal man. He knows how to get the power runnin'.","left":["brute-wake",-22,20,1010],"right":["tinkerer-asleep",965,175,563]},
+ {"room":"0-3","speaker":"Tinkerer","text":"Reinitializing.. oh. Consciousness. How unexpected. Greetings, humanoids.","left":["brute-wake",-22,20,1010],"right":["tinkerer-wave",855,91,692]},
+ {"room":"0-3","speaker":"Pilot","text":"We need to trace the location of a beacon. Can you help us?","left":["pilot-beacon",89,140,624],"right":["tinkerer-think",858,111,628]},
+ {"room":"0-3","speaker":"Tinkerer","text":"Why, yes. My schedule appears to be remarkably vacant.","left":["pilot-beacon",89,140,624],"right":["tinkerer-shrug",771,148,795]}
+]

@@ -19,6 +19,14 @@ export function showPilotIntro(scene: Phaser.Scene): void {
  <button type="button" autofocus>Continue <span aria-hidden="true">❯❯</span></button>
  </div>
  <img src="${portrait}" alt="">`;
+  runDialogue(scene, dialog, () => false);
+}
+
+export function runDialogue(
+  scene: Phaser.Scene,
+  dialog: HTMLDialogElement,
+  next: () => boolean,
+): void {
   document.body.append(dialog);
   const held = () =>
     standardPads()
@@ -48,6 +56,7 @@ export function showPilotIntro(scene: Phaser.Scene): void {
     dialog.remove();
   }
   function finish() {
+    if (next()) return;
     suppressMenuConfirm();
     dialog.close();
     cleanup();

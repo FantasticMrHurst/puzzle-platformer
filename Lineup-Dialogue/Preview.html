@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crew dialogue • Lineup comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0b13;color:#fff8e9;display:grid;place-content:center;min-height:100dvh;font:15px system-ui}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;padding:0;touch-action:manipulation}
+main{width:min(100vw,calc((100dvh - 72px)*16/9));min-width:min(100vw,480px)}
+#stage{display:block;width:100%;aspect-ratio:16/9;container-type:inline-size;position:relative;overflow:hidden;text-align:left;isolation:isolate}
+img,#shade{position:absolute;pointer-events:none}#bg,#shade{inset:0;width:100%;height:100%;object-fit:cover}#shade{background:#0e091980}
+#panel{position:absolute;left:9.0625%;width:81.875%;top:74.22%;height:21.45%;background:#100e1cef;border-top:.125cqw solid #f6ce83;border-bottom:1px solid #504655}
+#panel:before,#panel:after{content:"";position:absolute;width:.65cqw;height:.65cqw;background:#f6ce83;transform:translate(-50%,-60%) rotate(45deg)}#panel:after{left:100%}
+#name{position:absolute;top:-18%;width:17%;height:30%;background:#963d2d;clip-path:polygon(0 0,100% 0,94% 100%,6% 100%);text-transform:uppercase;font:700 2.25cqw/1 'DIN Condensed','Arial Narrow',sans-serif;display:grid;place-items:center;border-bottom:.13cqw solid #f6ce83}
+#speech{position:absolute;top:18%;left:3.6%;right:4%;font:500 2.2cqw/1.28 'Avenir Next',Arial,sans-serif;white-space:pre-line}
+#hint{position:absolute;bottom:10%;right:3%;color:#f6ce83;font:bold 1.25cqw system-ui}
+nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 0}nav button{padding:8px 12px;border:1px solid #554858;border-radius:6px}nav button:hover,button[aria-pressed=true]{background:#65302c;color:#ffda95;border-color:#dbaa68}button:disabled{opacity:.4}#count{padding:0 8px;font-variant-numeric:tabular-nums}button:focus-visible{outline:2px solid gold;outline-offset:-3px}
+@media(max-width:560px){nav{font-size:12px;gap:4px}nav button{padding:7px}}
+#stage:after{content:"";position:absolute;inset:74.22% 0 0;background:linear-gradient(transparent,#0c0915 40%);z-index:2} nav{font-size:13px} main{width:min(100vw,calc((100dvh - 96px)*16/9))}</style>
+<main>
+<button id="stage" aria-label="Continue dialogue">
+<img id="bg" alt=""><span id="shade"></span><img id="left" alt=""><img id="right" alt=""><img id="drone" alt="" hidden>
+<span id="panel" aria-live="polite" aria-atomic="true"><span id="name"></span><span id="speech"></span><span id="hint"></span></span>
+</button>
+<nav aria-label="Dialogue controls"><button id="one">Lineup 1</button><button id="two">Lineup 2</button><button id="city">0-2</button><button id="archive">0-3</button><button id="back">← Back</button><span id="count"></span><button id="next">Next →</button><button id="pet"></button></nav>
+</main>
+<script>
+const sets=[[{"room":"0-2","speaker":"Brute","text":"That mighty boom outside... the yer doin'?","left":["pilot-listen",153,126,549],"right":["brute-question",755,55,819]},{"room":"0-2","speaker":"Pilot","text":"Err... yeah, ship troubles. I'm with the Space Exploration Brigade. We detected an S.O.S. alert coming from this planet.","left":["pilot-ship",74,126,636],"right":["brute-question",755,55,819]},{"room":"0-2","speaker":"Brute","text":"hrmm... could be them old ruins beneath us. You come. I lead.","left":["pilot-listen",153,126,549],"right":["brute-lead",698,55,885]},{"room":"0-3","speaker":"Brute","text":"Best we wake the metal man. He knows how to get the power runnin'.","left":["brute-wake",-36,58,944],"right":["tinkerer-asleep",922,255,556],"duo":["tinkerer-asleep-duo",922,53,556],"companion":["sidekick-rest",1125,53,148]},{"room":"0-3","speaker":"Tinkerer","text":"Reinitializing.. oh. Consciousness. How unexpected. Greetings, humanoids.","left":["brute-wake",-36,58,944],"right":["tinkerer-wave",853,184,694],"duo":["tinkerer-wave-duo",742,54,805],"companion":["sidekick-awake",742,54,144]},{"room":"0-3","speaker":"Pilot","text":"We need to trace the location of a beacon. Can you help us?","left":["pilot-beacon",97,39,620],"right":["tinkerer-think",925,194,550],"duo":["tinkerer-think-duo",742,54,733],"companion":["sidekick-awake",742,54,144]},{"room":"0-3","speaker":"Tinkerer","text":"Why, yes. My schedule appears to be remarkably vacant.","left":["pilot-listen",153,126,549],"right":["tinkerer-shrug",864,163,673],"duo":["tinkerer-shrug-duo",742,54,795],"companion":["sidekick-awake",742,54,144]}],[{"room":"0-2","speaker":"Brute","text":"That mighty boom outside... the yer doin'?","left":["pilot-listen",102,126,650],"right":["brute-question",694,55,940]},{"room":"0-2","speaker":"Pilot","text":"Err... yeah, ship troubles. I'm with the Space Exploration Brigade. We detected an S.O.S. alert coming from this planet.","left":["pilot-ship",87,126,610],"right":["brute-question",694,55,940]},{"room":"0-2","speaker":"Brute","text":"hrmm... could be them old ruins beneath us. You come. I lead.","left":["pilot-listen",102,126,650],"right":["brute-lead",669,55,943]},{"room":"0-3","speaker":"Brute","text":"Best we wake the metal man. He knows how to get the power runnin'.","left":["brute-wake",-80,58,1032],"right":["tinkerer-asleep",1008,255,385],"duo":["tinkerer-asleep-duo",1008,53,385],"companion":["sidekick-rest",1064,53,148]},{"room":"0-3","speaker":"Tinkerer","text":"Reinitializing.. oh. Consciousness. How unexpected. Greetings, humanoids.","left":["brute-wake",-80,58,1032],"right":["tinkerer-wave",917,184,566],"duo":["tinkerer-wave-duo",742,54,741],"companion":["sidekick-awake",742,54,144]},{"room":"0-3","speaker":"Pilot","text":"We need to trace the location of a beacon. Can you help us?","left":["pilot-beacon",88,39,638],"right":["tinkerer-think",986,194,428],"duo":["tinkerer-think-duo",742,54,672],"companion":["sidekick-awake",742,54,144]},{"room":"0-3","speaker":"Tinkerer","text":"Why, yes. My schedule appears to be remarkably vacant.","left":["pilot-listen",102,126,650],"right":["tinkerer-shrug",894,163,613],"duo":["tinkerer-shrug-duo",742,54,765],"companion":["sidekick-awake",742,54,144]}]]
+let team=0
+const assets={}
+const el=id=>document.getElementById(id)
+let i=3,duo=true
+function show(id,key){
+ const img=el(id)
+ if(img.dataset.key!==team+key){img.dataset.key=team+key;img.src=assets[team+'-'+key]||assets[key]||(team+1)+'/art/'+key+'.png'}
+}
+function flight(from,to,ms) {
+ const [,x,y]=from, [key,endX,endY,w]=to
+ if(ms<100) return ['sidekick-launch',x-10,y-32*ms/100,168]
+ const t=Math.min(1,(ms-100)/640)
+ const ease=t*t*(3-2*t)
+ const bob=ms>740?8*Math.sin((ms-740)*Math.PI/950):0
+ return [key,x+2+(endX-x-2)*ease,21+(endY-21)*ease-8*Math.sin(Math.PI*t)+bob,w]
+}
+let lastLine=-1, frame
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function companion(row) {
+ cancelAnimationFrame(frame)
+ const launch=lastLine===3 && i===4 && !reduced.matches
+ lastLine=i
+ const pet=el('drone')
+ pet.hidden=!duo||!row.companion
+ if(pet.hidden)return
+ const start=performance.now(), prior=sets[team][3]
+ function place(id,[key,x,y,w]){
+  show(id,key)
+  Object.assign(el(id).style,{left:x/16+'%',top:y/9+'%',width:w/16+'%'})
+ }
+ function animate(now){
+  const ms=now-start
+  const moving=i>3&&!reduced.matches
+  const takingOff=launch&&moving&&ms<420
+  place('right',takingOff?prior.right:row.right)
+  const pose=moving?flight(prior.companion,row.companion,ms+(launch?0:740)):row.companion
+  place('drone',pose)
+  if(moving)frame=requestAnimationFrame(animate)
+ }
+ Object.assign(pet.style,{opacity:row.speaker==='Tinkerer'?1:.69,zIndex:3})
+ animate(start)
+}
+
+function render(){
+ const lines=sets[team],row=lines[i],city=row.room==='0-2',last=i===lines.length-1
+ show('bg',city?'city':'archive')
+ for(const side of ['left','right']){
+  const [key,x,y,w]=row[side],active=key.startsWith(row.speaker.toLowerCase())
+  show(side,key)
+  Object.assign(el(side).style,{left:x/16+'%',top:y/9+'%',width:w/16+'%',opacity:active?1:.69,zIndex:active?2:1})
+  if(active) el('name').style.left=side==='left'?'2.4%':'80.6%'
+ }
+ companion(row)
+ el('panel').style.zIndex=4
+ el('name').textContent=row.speaker
+ el('speech').textContent=row.text.replace(' We detected','\nWe detected').replace(' Greetings,','\nGreetings,')
+ el('count').textContent=(i+1)+' / '+lines.length
+ el('back').disabled=i===0
+ el('next').textContent=last?'Replay ↻':'Next →'
+ el('hint').textContent=last?'REPLAY ↻':'▼'
+ el('stage').setAttribute('aria-label',row.speaker+' — '+row.text+' '+(last?'Replay':'Continue'))
+ for(const [id,value] of [['one',team===0],['two',team===1],['city',city],['archive',!city],['pet',duo]])el(id).setAttribute('aria-pressed',String(value))
+ el('pet').textContent=duo?'Sidekick on':'Sidekick off'
+}
+el('one').onclick=()=>{team=0;render()}
+el('two').onclick=()=>{team=1;render()}
+el('stage').onclick=el('next').onclick=()=>{i=(i+1)%sets[team].length;render()}
+el('back').onclick=()=>{i=Math.max(0,i-1);render()}
+el('city').onclick=()=>{i=0;render()}
+el('archive').onclick=()=>{i=3;render()}
+el('pet').onclick=()=>{duo=!duo;render()}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ const key=e.key
+ if(!['ArrowLeft','ArrowRight',' ','Enter'].includes(key))return
+ e.preventDefault()
+ if(e.repeat)return
+ if(key==='ArrowLeft')el('back').click()
+ else if(key==='ArrowRight'||e.target.tagName!=='BUTTON')el('stage').click()
+ else e.target.click()
+})
+for(const k of ['sidekick-launch','sidekick-awake','sidekick-rest']){
+ const preload=new Image()
+ preload.src=assets[k]||'1/art/'+k+'.png'
+}
+render()
+</script></html>

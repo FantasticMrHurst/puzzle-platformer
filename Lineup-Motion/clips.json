@@ -1,0 +1,209 @@
+{
+  "width": 160,
+  "height": 144,
+  "anchor": [
+    76,
+    126
+  ],
+  "columns": 8,
+  "all": {
+    "pilot": {
+      "idle": {
+        "start": 0,
+        "count": 8,
+        "ms": 165
+      },
+      "run": {
+        "start": 8,
+        "count": 12,
+        "ms": 50
+      },
+      "brake": {
+        "start": 20,
+        "count": 5,
+        "ms": 75
+      },
+      "jump": {
+        "start": 25,
+        "count": 11,
+        "ms": 42
+      },
+      "fall": {
+        "start": 36,
+        "count": 2,
+        "ms": 75
+      },
+      "land": {
+        "start": 38,
+        "count": 6,
+        "ms": 75
+      },
+      "climb": {
+        "start": 44,
+        "count": 8,
+        "ms": 75
+      },
+      "wall-cling": {
+        "start": 52,
+        "count": 2,
+        "ms": 75
+      },
+      "wall-slide": {
+        "start": 54,
+        "count": 4,
+        "ms": 75
+      },
+      "wall-kick": {
+        "start": 58,
+        "count": 4,
+        "ms": 75
+      },
+      "ladder": {
+        "start": 62,
+        "count": 8,
+        "ms": 75
+      }
+    },
+    "brute": {
+      "idle": {
+        "start": 0,
+        "count": 8,
+        "ms": 165
+      },
+      "run": {
+        "start": 8,
+        "count": 12,
+        "ms": 65
+      },
+      "brake": {
+        "start": 20,
+        "count": 5,
+        "ms": 75
+      },
+      "jump": {
+        "start": 25,
+        "count": 11,
+        "ms": 42
+      },
+      "fall": {
+        "start": 36,
+        "count": 2,
+        "ms": 75
+      },
+      "land": {
+        "start": 38,
+        "count": 6,
+        "ms": 75
+      },
+      "climb": {
+        "start": 44,
+        "count": 8,
+        "ms": 75
+      },
+      "push": {
+        "start": 52,
+        "count": 8,
+        "ms": 75
+      },
+      "pull": {
+        "start": 60,
+        "count": 8,
+        "ms": 75
+      },
+      "brace": {
+        "start": 68,
+        "count": 4,
+        "ms": 75
+      },
+      "slam-floor": {
+        "start": 72,
+        "count": 14,
+        "ms": 52
+      },
+      "slam-wall": {
+        "start": 86,
+        "count": 14,
+        "ms": 52
+      }
+    },
+    "tinkerer": {
+      "idle": {
+        "start": 0,
+        "count": 8,
+        "ms": 165
+      },
+      "run": {
+        "start": 8,
+        "count": 12,
+        "ms": 36
+      },
+      "brake": {
+        "start": 20,
+        "count": 5,
+        "ms": 75
+      },
+      "jump": {
+        "start": 25,
+        "count": 11,
+        "ms": 42
+      },
+      "fall": {
+        "start": 36,
+        "count": 2,
+        "ms": 75
+      },
+      "land": {
+        "start": 38,
+        "count": 6,
+        "ms": 75
+      },
+      "climb": {
+        "start": 44,
+        "count": 8,
+        "ms": 75
+      },
+      "carry-idle": {
+        "start": 52,
+        "count": 4,
+        "ms": 75
+      },
+      "carry-run": {
+        "start": 56,
+        "count": 8,
+        "ms": 75
+      },
+      "carry-air": {
+        "start": 64,
+        "count": 4,
+        "ms": 75
+      },
+      "shock": {
+        "start": 68,
+        "count": 8,
+        "ms": 75
+      }
+    },
+    "sidekick": {
+      "idle": {
+        "start": 0,
+        "count": 8,
+        "ms": 165
+      },
+      "launch": {
+        "start": 8,
+        "count": 4,
+        "ms": 75
+      },
+      "hover": {
+        "start": 12,
+        "count": 8,
+        "ms": 75
+      },
+      "settle": {
+        "start": 20,
+        "count": 4,
+        "ms": 75
+      }
+    }
+  }
+}
