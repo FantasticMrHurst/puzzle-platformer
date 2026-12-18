@@ -37,6 +37,8 @@ export interface LadderMotion {
   readonly velocityY: number;
 }
 
+const AUDIBLE_FALL_LANDING_SPEED = 150;
+
 export class PlayerCharacter {
   public readonly id: string;
   public readonly physicsObject: Phaser.GameObjects.Rectangle;
@@ -54,6 +56,9 @@ export class PlayerCharacter {
   private climbing = false;
   private shockSecondsRemaining = 0;
   private active = false;
+  private groundedBeforeStep = false;
+  private fallingBeforeStep = false;
+  private jumpedSinceLanding = false;
   private facingDirection: -1 | 1 = 1;
 
   public constructor(
@@ -62,6 +67,7 @@ export class PlayerCharacter {
     x: number,
     y: number,
     private readonly definition: CharacterDefinition,
+    private readonly playLanding?: (archetype: CharacterArchetype) => void,
   ) {
     this.id = id;
     this.physicsObject = scene.add
@@ -130,6 +136,11 @@ export class PlayerCharacter {
     castingRope = false,
   ): void {
     this.previousPosition = { ...this.currentPosition };
+    const contacts = this.bodyAdapter.readContacts();
+    const velocity = this.bodyAdapter.readVelocity();
+    this.groundedBeforeStep = contacts.grounded;
+    this.fallingBeforeStep =
+      !contacts.grounded && velocity.y >= AUDIBLE_FALL_LANDING_SPEED;
     if (this.isShocked()) return;
     if (intent.moveX !== 0) {
       this.facingDirection = intent.moveX < 0 ? -1 : 1;
@@ -162,7 +173,7 @@ export class PlayerCharacter {
     if (castingRope) {
       this.controller.reset();
       this.lastResult = {
-        velocity: { x: 0, y: this.bodyAdapter.readVelocity().y },
+        velocity: { x: 0, y: velocity.y },
         state: this.controller.getState(),
         jumped: false,
       };
@@ -172,9 +183,10 @@ export class PlayerCharacter {
     this.lastResult = this.controller.update({
       deltaSeconds,
       intent,
-      contacts: this.bodyAdapter.readContacts(),
-      velocity: this.bodyAdapter.readVelocity(),
+      contacts,
+      velocity,
     });
+    this.jumpedSinceLanding ||= this.lastResult.jumped;
     this.bodyAdapter.applyVelocity(this.lastResult.velocity);
   }
 
@@ -185,6 +197,11 @@ export class PlayerCharacter {
   ): void {
     this.currentPosition = this.bodyAdapter.readPosition();
     const contacts = this.bodyAdapter.readContacts();
+    if (contacts.grounded && !this.groundedBeforeStep) {
+      if (this.jumpedSinceLanding || this.fallingBeforeStep)
+        this.playLanding?.(this.definition.archetype);
+      this.jumpedSinceLanding = false;
+    }
     const travelX = this.currentPosition.x - this.previousPosition.x;
     const hammerPose = this.hammer.advance(
       deltaSeconds,
@@ -444,6 +461,7 @@ export class PlayerCharacter {
     this.bodyAdapter.setImmovable(false);
     this.bodyAdapter.setAllowGravity(true);
     this.controller.reset();
+    this.jumpedSinceLanding = false;
     this.bodyAdapter.reset(x, y);
     this.lastResult = {
       velocity: { x: 0, y: 0 },
@@ -464,6 +482,7 @@ export class PlayerCharacter {
   }
 
   public placeFeetAt(x: number, y: number): void {
+    this.jumpedSinceLanding = false;
     this.bodyAdapter.reset(x, y - this.definition.height / 2);
     this.currentPosition = this.bodyAdapter.readPosition();
   }

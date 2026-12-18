@@ -1,5 +1,6 @@
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { TutorialCity } from '../../rendering/TutorialCity';
+import { CrewLandingAudio } from '../../audio/CrewLandingAudio';
 import { Room02Audio } from '../../audio/Room02Audio';
 import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
 import jungleAmbience from '../../assets/audio/tutorial/jungle-quiet.wav';
@@ -31,6 +32,7 @@ import { StandardGamepadInput } from '../../input/StandardGamepadInput';
 import { TutorialCoop, playerControls } from '../TutorialCoop';
 import { TutorialView } from '../TutorialView';
 import { showPilotIntro } from '../../ui/PilotIntro';
+import { showTutorialControls } from '../../ui/TutorialControls';
 import { PauseMenu } from '../../ui/PauseMenu';
 import {
   NEUTRAL_PLAYER_INTENT,
@@ -170,6 +172,7 @@ export class TutorialLabScene extends Phaser.Scene {
   )[] = [];
   private pauseMenu!: PauseMenu;
   private cavernAudio!: Room02Audio;
+  private landingAudio!: CrewLandingAudio;
   private jungleAudio!: SceneAudioLoop;
   private jungleMusic!: SceneAudioLoop;
   private controllerHud!: Phaser.GameObjects.Text;
@@ -218,6 +221,7 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    CrewLandingAudio.preload(this);
     if (this.startsInCavern()) TutorialCity.preload(this);
     else if (!this.cache.audio.exists('room01-music'))
       this.load.audio('room01-music', jungleMusic);
@@ -244,6 +248,7 @@ export class TutorialLabScene extends Phaser.Scene {
   public create(): void {
     this.loadingCity = false;
     this.cavernAudio = new Room02Audio(this);
+    this.landingAudio = new CrewLandingAudio(this);
     this.jungleAudio = new SceneAudioLoop(
       this,
       'room01-jungle',
@@ -310,6 +315,7 @@ export class TutorialLabScene extends Phaser.Scene {
       TUTORIAL_ROOM_SPAWN_X,
       TUTORIAL_ROOM_FLOOR_Y - pilotDefinition.height / 2,
       pilotDefinition,
+      this.landingAudio.playLanding,
     );
     this.pilot.setActive(true);
     this.roster = new CharacterRoster([this.pilot]);
@@ -383,18 +389,22 @@ export class TutorialLabScene extends Phaser.Scene {
     }
     this.setCameraToRoom(0);
     this.events.once(Phaser.Scenes.Events.CREATE, () => {
-      const start = (twoPlayers: boolean) => {
+      const start = (twoPlayers: boolean, showControls = false) => {
         this.registry.set('twoPlayers', twoPlayers);
         this.registry.set('awaitingSecondPlayer', twoPlayers);
         this.sys.setVisible(true);
-        showPilotIntro(this);
+        if (showControls)
+          showTutorialControls(this, () => showPilotIntro(this));
+        else showPilotIntro(this);
       };
       if (this.game.events.listenerCount('tutorial-ready')) {
         this.sys.setVisible(false);
         this.sys.pause();
-        this.game.events.emit('tutorial-ready', start, () => {
-          this.jungleMusic.update(true);
-        });
+        this.game.events.emit(
+          'tutorial-ready',
+          (twoPlayers: boolean) => start(twoPlayers, true),
+          () => this.jungleMusic.update(true),
+        );
         return;
       }
       start(false);
@@ -901,6 +911,7 @@ export class TutorialLabScene extends Phaser.Scene {
         roomX + TUTORIAL_ROOM_02_BRUTE_SPAWN_X,
         TUTORIAL_ROOM_02_START_Y - bruteDefinition.height / 2,
         bruteDefinition,
+        this.landingAudio.playLanding,
       );
       this.physics.add.collider(this.brute.physicsObject, this.staticGeometry);
       this.addCharacterMechanicColliders(this.brute);
@@ -929,6 +940,7 @@ export class TutorialLabScene extends Phaser.Scene {
         roomX + 432,
         TUTORIAL_ROOM_021_START_Y - tinkererDefinition.height / 2,
         tinkererDefinition,
+        this.landingAudio.playLanding,
       );
       this.physics.add.collider(
         this.tinkerer.physicsObject,
@@ -1676,6 +1688,7 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private resetCurrentRoom(): void {
+    this.landingAudio.reset();
     this.speechBubble.clear();
     this.transitionTween?.stop();
     this.transitionTween = undefined;
@@ -1758,6 +1771,7 @@ export class TutorialLabScene extends Phaser.Scene {
   }
 
   private resetTutorial(): void {
+    this.landingAudio.reset();
     this.speechBubble.clear();
     this.transitionTween?.stop();
     this.transitionTween = undefined;

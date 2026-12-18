@@ -2,6 +2,7 @@ import { addUpperCavern } from '../../rendering/UpperCavern';
 import { createArchiveInterior } from '../../rendering/ArchiveInterior';
 import Phaser from 'phaser';
 import { ArchiveEffects } from '../../audio/ArchiveEffects';
+import { CrewLandingAudio } from '../../audio/CrewLandingAudio';
 import { Room02Audio } from '../../audio/Room02Audio';
 import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
 import archiveMusic from '../../assets/audio/tutorial/cathedral-in-the-forest.ogg';
@@ -103,7 +104,6 @@ const SURFACE_COLORS: Readonly<Record<SurfaceKind, number>> = {
   wall: 0x7c3aed,
 };
 const GAMEPLAY_STEP_HZ = Math.round(1 / GAMEPLAY_STEP_SECONDS);
-const AUDIBLE_LANDING_SPEED = 150;
 
 interface TutorialRoom03Handoff {
   readonly offsetX: number;
@@ -182,6 +182,7 @@ export class TestRoomScene extends Phaser.Scene {
   private tutorialRoom03 = false;
   private archiveAudio?: SceneAudioLoop;
   private archiveEffects?: ArchiveEffects;
+  private landingAudio!: CrewLandingAudio;
   private cavernAudio?: Room02Audio;
   private tutorialRoom03Handoff?: TutorialRoom03Handoff;
   private tutorialRoom021Start = false;
@@ -239,6 +240,7 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    CrewLandingAudio.preload(this);
     if (this.tutorialRoom021Start) Room02Audio.preloadMusic(this);
     if (this.tutorialRoom03) {
       preloadArchive(this);
@@ -248,6 +250,7 @@ export class TestRoomScene extends Phaser.Scene {
     }
   }
   public create(): void {
+    this.landingAudio = new CrewLandingAudio(this);
     this.archiveEffects = this.tutorialRoom03
       ? new ArchiveEffects(this)
       : undefined;
@@ -859,25 +862,8 @@ export class TestRoomScene extends Phaser.Scene {
           this.tinkererPlugPuzzles.some((plug) => plug.isPowered()),
           GAMEPLAY_STEP_SECONDS,
         );
-        const falling =
-          this.archiveEffects &&
-          (!this.tutorialRoom021Start || this.tutorialRoom021FallStarted)
-            ? characters.filter((character) => {
-                const body = character.physicsObject.body;
-                return (
-                  body instanceof Phaser.Physics.Arcade.Body &&
-                  !character.getContacts().grounded &&
-                  body.velocity.y >= AUDIBLE_LANDING_SPEED
-                );
-              })
-            : [];
         this.physics.world.singleStep();
         if (this.serviceLift?.complete()) this.archiveEffects?.play('lift');
-        const landed =
-          brute && falling.includes(brute) && brute.getContacts().grounded
-            ? brute
-            : falling.find((character) => character.getContacts().grounded);
-        if (landed) this.archiveEffects?.playLanding(landed.getArchetype());
         this.pushableBlocks.forEach((block) => block.completeStep());
         if (
           this.smashablePulley !== undefined &&
@@ -1260,6 +1246,7 @@ export class TestRoomScene extends Phaser.Scene {
         spawn.x,
         startY,
         getCharacterDefinition(archetype),
+        this.landingAudio.playLanding,
       );
       this.physics.add.collider(character.physicsObject, this.staticGeometry);
       if (this.secretWall !== undefined) {
@@ -1800,6 +1787,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.exitMs = 0;
     this.tank?.reset();
     this.archiveEffects?.reset();
+    this.landingAudio.reset();
     this.archive?.reset();
     this.rescueFocus = undefined;
     this.ropeLadder?.reset();

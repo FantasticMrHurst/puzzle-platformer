@@ -323,7 +323,7 @@ test('the cavern shortcut starts Pilot and Brute in room 0-2', async ({
     .toBe('brute');
 });
 
-test('prepares room 0-1 before selection and cuts directly to the intro', async ({
+test('prepares room 0-1 and shows the controls after the wreck', async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -378,7 +378,21 @@ test('prepares room 0-1 before selection and cuts directly to the intro', async 
   await expect(page.locator('[data-phase="wreck"] canvas')).toBeVisible({
     timeout: 12_000,
   });
+  const guide = page.getByRole('dialog', { name: 'Controls' });
   const intro = page.getByRole('dialog', { name: 'Pilot' });
+  await expect(guide).toBeVisible({ timeout: 10_000 });
+  await expect(
+    guide.getByRole('columnheader', { name: 'Keyboard' }),
+  ).toBeVisible();
+  await expect(
+    guide.getByRole('columnheader', { name: 'Xbox Controller' }),
+  ).toBeVisible();
+  await expect(intro).toBeHidden();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Space');
+  await expect(guide).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(guide).toBeHidden();
   await expect(intro).toContainText("I can't believe I survived that...", {
     timeout: 10_000,
   });

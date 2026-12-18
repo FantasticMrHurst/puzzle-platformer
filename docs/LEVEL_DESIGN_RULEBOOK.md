@@ -24,7 +24,7 @@ to both project owners and coding agents.
 
 Immediately before creating or revising art, reopen the [game art review](#game-art-review), even if the session began with code. Use the copy on the working branch. Repeat the review when changing art tasks or starting a revision after feedback.
 
-Before tuning sound or movement, review [character autonomy](#character-autonomy-in-sound-and-movement) for each affected character.
+Before changing a character, review the [shared character rule](#character-changes-apply-across-the-game). For sound or movement, also review [character autonomy](#character-autonomy-in-sound-and-movement) for each affected character.
 
 Before sketching or editing a level:
 
@@ -50,6 +50,9 @@ Every new room and gameplay mechanic must be playable from start to finish
 with keyboard alone and with a standard-mapped controller alone. Route both
 through the same gameplay actions. Provide prompts for both control schemes.
 Check taps, holds, releases, character switching, resets, and room transitions.
+Show keyboard bindings and Xbox button names in separate columns on the opening guide.
+Require a fresh confirmation at each screen, including when a player holds the
+controller confirm button through a cinematic cut.
 Verify a held ability cannot trigger the next character's action. Check
 keyboard fallback after disconnecting the controller. Record which checks
 used a simulated gamepad and which used physical hardware.
@@ -115,6 +118,15 @@ this” at the top of the ladder. That line lasts four seconds. The crash dialog
 For implementation details, see [Movement Controller](./MOVEMENT_CONTROLLER.md)
 and [Physics Integration](./PHYSICS_INTEGRATION.md).
 
+### Character changes apply across the game
+
+Implement major character changes in the shared character system so they
+follow the character through every room, checkpoint, shortcut, and play lab.
+This includes movement, abilities, animation, and action sounds. A room or
+instance may override that behavior when the design explicitly calls for
+one. Verify shared changes in more than one scene and include any affected
+alternate entry points.
+
 ### Character autonomy in sound and movement
 
 At the start of any sound or movement change, assess the character on their
@@ -134,8 +146,9 @@ assessment for timing, animation, movement feel, and sound selection.
   tuning balance, contact, and recovery.
 
 Compare the crew on the same surface with the same action, then verify each
-character in the actual room mix and traversal route. Keep frequent sounds
-subtle and easy to tell apart by material. Check that movement timing still
+character in the actual room mix and traversal route. Check that frequent
+cues stay audible under music at default settings, including on ordinary
+jumps. Keep them subtle and easy to tell apart by material. Check that movement timing still
 fits the character's role and the room's required jumps.
 
 ### Current crew reference

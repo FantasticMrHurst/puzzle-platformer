@@ -35,8 +35,18 @@ test('starts tutorial co-op from the title screen with a standard gamepad', asyn
   await expect(
     page.getByRole('group', { name: 'Player selection' }),
   ).toBeHidden();
+  const guide = page.getByRole('dialog', { name: 'Controls' });
   const intro = page.getByRole('dialog', { name: 'Pilot' });
-  await expect(intro).toBeVisible({ timeout: 20_000 });
+  await expect(guide).toBeVisible({ timeout: 20_000 });
+  await expect(intro).toBeHidden();
+  await press(0, false);
+  await page.waitForFunction(
+    () => navigator.getGamepads()[0]?.buttons[0]?.pressed === false,
+  );
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await press(0, true);
+  await expect(guide).toBeHidden();
+  await expect(intro).toBeVisible();
   await press(0, false);
   await page.keyboard.press('Enter');
   await expect(intro).toBeHidden();

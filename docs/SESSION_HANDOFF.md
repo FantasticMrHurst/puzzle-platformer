@@ -16,6 +16,26 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-17 — Xbox labels in the opening guide
+
+Michael chose separate Keyboard and Xbox Controller columns. Removed PlayStation button names and icons from the guide. The Continue button displays Enter or A. Verified the labels and keyboard acknowledgment in Edge and refreshed the local preview.
+
+### 2026-12-17 — Shared crew landings and character changes
+
+Moved Pilot, Brute, and Tinkerer landing playback to the shared character touchdown path. It plays their existing cues after jumps throughout the tutorial, hub, and crew labs. Reset clears the pending jump, and small floor contacts without a jump stay quiet. The revised levels and Effects control carry across scenes.
+
+Added the [shared character rule](LEVEL_DESIGN_RULEBOOK.md#character-changes-apply-across-the-game) to the kickoff checklist. Major character changes are global unless Michael explicitly scopes an exception. A browser regression exercises all three cues across rooms and shortcuts, including direct starts in 0-1, 0-2, 0-2.1, 0-3, and the hub. The regression, type checking, lint, formatting, production build, and 67 unit tests passed.
+
+### 2026-12-17 — Landing cues above the archive music
+
+Checked six normal Room 0-3 jumps with Effects at 100 percent. Each touchdown triggered the intended sound, but Pilot and Tinkerer peaked below the room music and Brute had little margin. Raised only the three landing gains by approximately 7–10 dB. In Edge, short and full jumps for all three crew members triggered exactly one cue at the revised level. Type checking, the production build, and 67 unit tests passed.
+
+### 2026-12-17 — Opening control guide
+
+On `codex/tutorial-control-guide` from `73b9e9f`, added a pause-style Controls panel immediately after the wreck shot and before Pilot's dialogue. It shows keyboard and controller bindings in separate columns. A fresh Enter press or the controller's south button acknowledges the guide. The existing Pilot dialogue continues before gameplay.
+
+Verified the keyboard and standard-gamepad flows in Chromium, including a held controller button across the wreck cut, and checked the guide at desktop and narrow widths in Edge. Formatting, lint, type checking, the production build, and all 67 unit tests passed.
+
 ### 2026-12-17 — Approved tutorial audio update
 
 Michael approved Brute's replacement landing cue for GitHub. The feature branch includes the sparse 0-1 wildlife, the continuous 0-2 hallway track, and the archive's plug, rescue, landing, glass, and lift cues. The source notes credit the edited game assets. Formatting, lint, type checking, the production build, all 67 unit tests, and all 19 browser tests passed.
