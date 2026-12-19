@@ -1,6 +1,7 @@
 import { showCrewDialogue } from '../../ui/CrewDialogue';
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { TutorialCity } from '../../rendering/TutorialCity';
+import { audioMix } from '../../audio/AudioMix';
 import { CrewLandingAudio } from '../../audio/CrewLandingAudio';
 import { Room02Audio } from '../../audio/Room02Audio';
 import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
@@ -254,9 +255,14 @@ export class TutorialLabScene extends Phaser.Scene {
       this,
       'room01-jungle',
       'effects',
-      0.075,
+      audioMix.ambience.jungle,
     );
-    this.jungleMusic = new SceneAudioLoop(this, 'room01-music', 'music', 0.15);
+    this.jungleMusic = new SceneAudioLoop(
+      this,
+      'room01-music',
+      'music',
+      audioMix.music.forest,
+    );
     this.city = this.startsInCavern() ? new TutorialCity(this) : undefined;
     this.fixedStepClock.reset();
     this.totalSimulationSteps = 0;

@@ -3,6 +3,7 @@ import { addUpperCavern } from '../../rendering/UpperCavern';
 import { createArchiveInterior } from '../../rendering/ArchiveInterior';
 import Phaser from 'phaser';
 import { ArchiveEffects } from '../../audio/ArchiveEffects';
+import { audioMix } from '../../audio/AudioMix';
 import { CrewLandingAudio } from '../../audio/CrewLandingAudio';
 import { Room02Audio } from '../../audio/Room02Audio';
 import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
@@ -259,7 +260,7 @@ export class TestRoomScene extends Phaser.Scene {
       ? new Room02Audio(this, this.tutorialRoom03Handoff?.cavernMusic)
       : undefined;
     this.hubMusic = this.isHub
-      ? new SceneAudioLoop(this, 'room01-music', 'music', 0.15)
+      ? new SceneAudioLoop(this, 'room01-music', 'music', audioMix.music.forest)
       : undefined;
     const params = new URLSearchParams(window.location.search);
     const selectedLevel = this.isHub

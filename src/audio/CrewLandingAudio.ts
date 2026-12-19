@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { audioMix } from './AudioMix';
 import pilot from '../assets/audio/tutorial/archive-land-pilot.wav';
 import brute from '../assets/audio/tutorial/archive-land-brute-shoe.wav';
 import tinkerer from '../assets/audio/tutorial/archive-land-tinkerer.wav';
@@ -6,9 +7,9 @@ import type { CharacterArchetype } from '../levels/LevelSchema';
 import { preloadSceneEffects, SceneEffects } from './SceneEffects';
 
 const cues = {
-  pilot: { url: pilot, gain: 0.08 },
-  brute: { url: brute, gain: 0.09 },
-  tinkerer: { url: tinkerer, gain: 0.07 },
+  pilot: { url: pilot, gain: audioMix.landing.pilot },
+  brute: { url: brute, gain: audioMix.landing.brute },
+  tinkerer: { url: tinkerer, gain: audioMix.landing.tinkerer },
 };
 const prefix = 'crew-landing-';
 

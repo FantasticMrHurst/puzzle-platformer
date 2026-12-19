@@ -16,6 +16,12 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-19 — Game audio normalization
+
+Based `codex/audio-normalization` on main 5657003 ([#86](https://github.com/FantasticMrHurst/puzzle-platformer/issues/86)). Michael approved balancing by category. Measured all 21 active recordings and calibrated a shared [audio mix](AUDIO_MIX.md). The three area themes match within 0.2 LU. Raised the quieter crew landings and plug cues, left headroom for strong impacts, and kept wildlife and workshop taps subtle. The original sources, timing, loop joins, and saved volume settings are preserved.
+
+A clean offline Node 22 install passed typecheck, lint, formatting, 67 unit tests, the production build and all 24 Chromium tests. Additional live Chromium probes confirmed title, forest, cavern, archive and HUB playback gains at default and full Music volume, mute in the scenes, panel pop at full Effects volume, and jungle ambience and all three landings at full, half and muted Effects volume. Conservative peak estimates for overlapping scenes remained below clipping at maximum settings. Next listen through the full tutorial and HUB with speakers or headphones to confirm the artistic balance.
+
 ### 2026-12-18 — Cavern shortcut and audio browser checks
 
 Based fix/cavern-shortcut-smoke on the #84 merge (fd7e5ac). CI #144 expected dialogue on a guide-off shortcut. Deployment #55 also timed out in two audio tests. Check direct entry without dialogue, isolate landing checks by room and allow 60 seconds for the volume reload test. Typecheck, lint, 67 unit tests and build passed. Playwright discovered 24 tests but local port 4173 was blocked. Verify browser execution in CI before merging and check Pages afterward.

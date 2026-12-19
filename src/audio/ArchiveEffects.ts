@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { audioMix } from './AudioMix';
 import zap from '../assets/audio/tutorial/archive-zap.wav';
 import click from '../assets/audio/tutorial/archive-click.wav';
 import trill from '../assets/audio/tutorial/archive-trill.wav';
@@ -10,14 +11,14 @@ import lift from '../assets/audio/tutorial/archive-lift.wav';
 import { preloadSceneEffects, SceneEffects } from './SceneEffects';
 
 const cues = {
-  zap: { url: zap, gain: 0.16 },
-  click: { url: click, gain: 0.145 },
-  trill: { url: trill, gain: 0.105 },
-  purr: { url: purr, gain: 0.11 },
-  pickup: { url: pickup, gain: 0.075 },
-  unplug: { url: unplug, gain: 0.085 },
-  glass: { url: glass, gain: 0.145 },
-  lift: { url: lift, gain: 0.092 },
+  zap: { url: zap, gain: audioMix.archive.zap },
+  click: { url: click, gain: audioMix.archive.click },
+  trill: { url: trill, gain: audioMix.archive.trill },
+  purr: { url: purr, gain: audioMix.archive.purr },
+  pickup: { url: pickup, gain: audioMix.archive.pickup },
+  unplug: { url: unplug, gain: audioMix.archive.unplug },
+  glass: { url: glass, gain: audioMix.archive.glass },
+  lift: { url: lift, gain: audioMix.archive.lift },
 };
 
 const prefix = 'archive-effect-';

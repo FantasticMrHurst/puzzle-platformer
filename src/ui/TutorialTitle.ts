@@ -1,3 +1,4 @@
+import { audioMix } from '../audio/AudioMix';
 import { getAudioPlaybackVolume } from '../audio/AudioSettings';
 import titleMusicUrl from '../assets/audio/areas/title.mp3';
 import panelPopUrl from '../assets/audio/tutorial/ship-panel-pop.wav';
@@ -57,7 +58,7 @@ export function showTutorialTitle(
 
   const startTitleMusic = (): void => {
     if (selectedAt !== undefined || quit || !titleMusic.paused) return;
-    titleMusic.volume = getAudioPlaybackVolume('music', 0.1);
+    titleMusic.volume = getAudioPlaybackVolume('music', audioMix.music.title);
     // A gesture retries playback when the browser blocks autoplay.
     if (titleMusic.volume > 0) void titleMusic.play().catch(() => {});
   };
@@ -107,7 +108,7 @@ export function showTutorialTitle(
     twoPlayers = index === 1;
     selectedAt = performance.now();
     // Selection starts the panel blast in the next animation frame.
-    panelPop.volume = getAudioPlaybackVolume('effects', 0.35);
+    panelPop.volume = getAudioPlaybackVolume('effects', audioMix.panelPop);
     if (!reducedMotion && panelPop.volume > 0)
       void panelPop.play().catch(() => {});
   }
