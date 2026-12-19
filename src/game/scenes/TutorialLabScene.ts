@@ -1,4 +1,7 @@
+import { LevelCard, CARD_DURATION_MS } from '../../ui/LevelCard';
+import { InteractionPrompt } from '../../rendering/InteractionPrompt';
 import { showCrewDialogue } from '../../ui/CrewDialogue';
+import { addExitLights } from '../../rendering/ExitLights';
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { TutorialCity } from '../../rendering/TutorialCity';
 import { audioMix } from '../../audio/AudioMix';
@@ -42,8 +45,6 @@ import {
 } from '../../input/PlayerIntent';
 import { RopeLadder } from '../../environment/RopeLadder';
 import {
-  TUTORIAL_CAMERA_PAN_MS,
-  TUTORIAL_LAB_NAME,
   TUTORIAL_ROOM_02_BRUTE_SPAWN_X,
   TUTORIAL_ROOM_02_EXIT,
   TUTORIAL_ROOM_01_EXIT,
@@ -177,13 +178,14 @@ export class TutorialLabScene extends Phaser.Scene {
   private landingAudio!: CrewLandingAudio;
   private jungleAudio!: SceneAudioLoop;
   private jungleMusic!: SceneAudioLoop;
-  private controllerHud!: Phaser.GameObjects.Text;
   private abilityInput!: KeyboardAbilityInput;
   private selectionInput!: KeyboardCharacterSelectionInput;
   private roomInput!: KeyboardRoomInput;
   private ropeLadder!: RopeLadder;
   private room01RopeLadder!: RopeLadder;
   private room02RopeLadder!: RopeLadder;
+  private routeHint!: InteractionPrompt;
+  private floorHint!: InteractionPrompt;
   private room02BreakableFloor!: BreakableBarrier;
   private room02PressurePlate!: PressurePlate;
   private room02Weight!: PushableBlock;
@@ -195,6 +197,8 @@ export class TutorialLabScene extends Phaser.Scene {
   private pendingClimbAxis: -1 | 0 | 1 = 0;
   private abilityPressed = false;
   private abilityHeld = false;
+  private passageLights!: ReturnType<typeof addExitLights>;
+  private cityLights!: ReturnType<typeof addExitLights>;
   private exitArrivedCount = 0;
   private roomIndex = 0;
   private transitioning = false;
@@ -203,8 +207,6 @@ export class TutorialLabScene extends Phaser.Scene {
   private fallSequenceActive = false;
   private room03TransitionStarted = false;
   private room021DropFloor?: Phaser.GameObjects.Rectangle;
-  private roomHud!: Phaser.GameObjects.Text;
-  private statusHud!: Phaser.GameObjects.Text;
   private speechBubble!: SpeechBubble;
   private transitionTween?: Phaser.Tweens.Tween;
   private totalSimulationSteps = 0;
@@ -360,7 +362,6 @@ export class TutorialLabScene extends Phaser.Scene {
     this.ropeLadder = this.room01RopeLadder;
     this.seedRopeLadder();
 
-    this.createHud();
     this.coop.reset();
     this.view = new TutorialView(this);
     this.pauseMenu = new PauseMenu(
@@ -373,11 +374,6 @@ export class TutorialLabScene extends Phaser.Scene {
     );
     const params = new URLSearchParams(location.search);
     if (this.startsInCavern()) {
-      if (params.get('guide') === 'off') {
-        this.roomHud.setVisible(false);
-        this.statusHud.setVisible(false);
-        this.controllerHud.setAlpha(0);
-      }
       this.roomIndex = 1;
       this.room01RopeLadder.reset();
       this.prepareRoom02Crew(TUTORIAL_ROOMS[1].x, pilotDefinition);
@@ -397,7 +393,6 @@ export class TutorialLabScene extends Phaser.Scene {
             this.cavernAudio.updateMusic(true),
           ),
         );
-      this.updateHud();
       return;
     }
     this.setCameraToRoom(0);
@@ -447,7 +442,6 @@ export class TutorialLabScene extends Phaser.Scene {
     );
     if (this.coop.partner && this.registry.get('awaitingSecondPlayer'))
       this.registry.set('awaitingSecondPlayer', false);
-    this.controllerHud.setVisible(gamepad.connected);
     const reset =
       this.pauseMenu.takeReset() || this.roomInput.readIntent().resetPressed;
     if (reset) {
@@ -512,6 +506,17 @@ export class TutorialLabScene extends Phaser.Scene {
         character.render(this.fixedStepClock.getInterpolationAlpha()),
       );
     this.speechBubble.update(delta);
+    this.updateRouteHint(activeCharacter);
+    if (
+      this.roomIndex === 1 &&
+      !this.transitioning &&
+      this.brute &&
+      (this.brute === activeCharacter || this.brute === this.coop.partner) &&
+      this.room02BreakableFloor.canBreak(this.brute)
+    ) {
+      const floor = this.room02BreakableFloor.physicsObject.getBounds();
+      this.floorHint.show(floor.centerX, floor.top - 132, 'hammer', 'SMASH');
+    } else this.floorHint.hide();
     this.ropeLadder.render(
       this.coop.partner === this.pilot ? this.pilot : activeCharacter,
     );
@@ -560,13 +565,6 @@ export class TutorialLabScene extends Phaser.Scene {
         broken: this.room02BreakableFloor.isBroken(),
         pressed,
         open,
-        // The crew is moved to the corridor as soon as the pan begins.
-        arrivals:
-          this.roomIndex !== 1
-            ? 0
-            : this.transitioning
-              ? 2
-              : this.exitArrivedCount,
         weight: this.room02Weight.physicsObject,
       });
       if (inCavern) {
@@ -586,15 +584,6 @@ export class TutorialLabScene extends Phaser.Scene {
           hammerContact ? proximity : 0,
         );
       }
-    }
-    if (
-      !this.transitioning &&
-      this.exitArrivedCount > 0 &&
-      this.exitArrivedCount < this.getExitRequiredCount()
-    ) {
-      this.statusHud.setText(
-        `EXIT · ${this.exitArrivedCount}/${this.getExitRequiredCount()} CREW · BRING THE REST`,
-      );
     }
     publishTestState({
       scene: this.scene.key,
@@ -776,8 +765,48 @@ export class TutorialLabScene extends Phaser.Scene {
     addArt('pod', 36, 1148, -0.5);
   }
 
+  private updateRouteHint(active: PlayerCharacter): void {
+    this.routeHint.hide();
+    if (this.transitioning || this.exitPassageActive) return;
+    const { x, y } = active.physicsObject;
+    if (this.roomIndex === 0) {
+      if (x > 925 && x < 1130 && y < 905)
+        this.routeHint.show(1168, 906, 'down', 'DROP', false);
+      else if (x > 2010 && x < 2450 && y > 1090)
+        this.routeHint.show(2360, 1070, 'jump', 'WALL JUMP', false);
+      else if (
+        x > TUTORIAL_ROOM_01_EXIT.x - 130 &&
+        this.ropeLadder.isDeployed()
+      )
+        this.routeHint.show(
+          TUTORIAL_ROOM_01_EXIT.x,
+          440,
+          'ladder',
+          'PACK ROPE FIRST',
+          false,
+        );
+    } else if (
+      this.roomIndex === 1 &&
+      active === this.pilot &&
+      !this.coop.partner &&
+      !this.room02BreakableFloor.isBroken()
+    ) {
+      const floor = this.room02BreakableFloor.physicsObject.getBounds();
+      if (Math.abs(x - floor.centerX) < 210 && Math.abs(y - floor.top) < 115)
+        this.routeHint.show(
+          floor.centerX,
+          floor.top - 132,
+          'hammer',
+          'SWITCH TO BRUTE',
+          false,
+        );
+    }
+  }
+
   private createRoom02Mechanics(): void {
     const roomX = TUTORIAL_ROOMS[1]!.x;
+    this.routeHint = new InteractionPrompt(this);
+    this.floorHint = new InteractionPrompt(this);
     this.room02BreakableFloor = new BreakableBarrier(this, {
       x: roomX + TUTORIAL_ROOM_02_BREAKABLE_FLOOR.x,
       y: TUTORIAL_ROOM_02_BREAKABLE_FLOOR.y,
@@ -835,7 +864,6 @@ export class TutorialLabScene extends Phaser.Scene {
     this.pendingClimbAxis = 0;
     this.abilityPressed = false;
     this.abilityHeld = false;
-    this.statusHud.setText('PILOT · RESET TO THE JUMP SECTION ENTRANCE');
   }
 
   private createRopeLadder(
@@ -1005,31 +1033,6 @@ export class TutorialLabScene extends Phaser.Scene {
         }
         continue;
       }
-      this.add
-        .text(room.x + 76, ROOM_TOP + 54, `ROOM ${room.id}`, {
-          color: '#e2e8f0',
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: '26px',
-          fontStyle: 'bold',
-          backgroundColor: '#080b16cc',
-          padding: { x: 12, y: 8 },
-        })
-        .setDepth(3);
-      this.add
-        .text(
-          room.x + room.width / 2,
-          ROOM_TOP + 44,
-          `TUTORIAL · ${index + 1} / ${TUTORIAL_ROOMS.length}`,
-          {
-            color: '#94a3b8',
-            fontFamily: 'ui-monospace, monospace',
-            fontSize: '14px',
-            letterSpacing: 2,
-          },
-        )
-        .setOrigin(0.5, 0)
-        .setDepth(3);
-
       if (index === 0) {
         for (const geometry of this.room01Geometry) {
           const isStartFloor = geometry.id === 'room-01-start-floor';
@@ -1063,6 +1066,22 @@ export class TutorialLabScene extends Phaser.Scene {
           }
         }
         this.createExitPassageArt();
+        this.passageLights = addExitLights(
+          this,
+          TUTORIAL_ROOM_01_EXIT.x + 44,
+          469,
+          1,
+          'right',
+        );
+        this.cityLights = addExitLights(
+          this,
+          TUTORIAL_ROOMS[1].x +
+            TUTORIAL_ROOM_02_EXIT.x +
+            TUTORIAL_ROOM_02_EXIT.width / 2,
+          443,
+          2,
+          'right',
+        );
       }
       if (index === 0) {
         this.createStaticRectangle(
@@ -1244,47 +1263,6 @@ export class TutorialLabScene extends Phaser.Scene {
     this.add.image(geometry.x, foundationY, extensionKey).setOrigin(0);
   }
 
-  private createHud(): void {
-    this.roomHud = this.add
-      .text(24, 24, '', {
-        backgroundColor: '#080b16dd',
-        color: '#f8fafc',
-        fontFamily: 'ui-monospace, monospace',
-        fontSize: '20px',
-        fontStyle: 'bold',
-        padding: { x: 12, y: 8 },
-      })
-      .setScrollFactor(0)
-      .setDepth(10);
-    this.statusHud = this.add
-      .text(24, 76, '', {
-        backgroundColor: '#080b16cc',
-        color: '#cbd5e1',
-        fontFamily: 'ui-monospace, monospace',
-        fontSize: '15px',
-        padding: { x: 10, y: 6 },
-      })
-      .setScrollFactor(0)
-      .setDepth(10);
-    this.controllerHud = this.add
-      .text(
-        24,
-        112,
-        'Controller · D-pad/stick move and climb · Cross jump · Square ability · L1/R1 switch · Options / Esc pause',
-        {
-          backgroundColor: '#080b16cc',
-          color: '#cbd5e1',
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: '15px',
-          padding: { x: 10, y: 6 },
-        },
-      )
-      .setScrollFactor(0)
-      .setDepth(10)
-      .setVisible(false);
-    this.updateHud();
-  }
-
   private captureSelectionInput(
     gamepadDirection: -1 | 0 | 1,
     primaryHeld: boolean,
@@ -1324,8 +1302,7 @@ export class TutorialLabScene extends Phaser.Scene {
           kind: 'floor',
           x: this.room02BreakableFloor.physicsObject.x,
           onContact: () => {
-            if (this.room02BreakableFloor.tryBreak(actor))
-              this.statusHud.setText('FLOOR SMASHED · THE PIT IS OPEN');
+            this.room02BreakableFloor.tryBreak(actor);
           },
         });
       } else if (actor === this.brute) {
@@ -1429,12 +1406,19 @@ export class TutorialLabScene extends Phaser.Scene {
 
   private getExitArrivedCount(): number {
     const exit = this.getExitRectangle();
-    return this.getExitCharacters().filter((character) =>
-      Phaser.Geom.Intersects.RectangleToRectangle(
-        character.physicsObject.getBounds(),
-        exit,
-      ),
-    ).length;
+    const arrivals = this.getExitCharacters()
+      .filter((character) =>
+        Phaser.Geom.Intersects.RectangleToRectangle(
+          character.physicsObject.getBounds(),
+          exit,
+        ),
+      )
+      .map((character) => character.id);
+    if (!this.transitioning) {
+      if (this.roomIndex === 0) this.passageLights(arrivals);
+      if (this.roomIndex === 1) this.cityLights(arrivals);
+    }
+    return arrivals.length;
   }
 
   private getExitCharacters(): readonly PlayerCharacter[] {
@@ -1476,7 +1460,6 @@ export class TutorialLabScene extends Phaser.Scene {
     ) {
       this.room021DropFloor.body.enable = false;
     }
-    this.statusHud.setText('THE FLOOR OPENS · CREW FALLING');
   }
 
   private beginRoom03Transition(): void {
@@ -1485,7 +1468,6 @@ export class TutorialLabScene extends Phaser.Scene {
     this.transitioning = true;
     this.pendingIntent = { ...NEUTRAL_PLAYER_INTENT };
     this.keyboardInput.reset();
-    this.statusHud.setText('FALLING INTO ROOM 0-3…');
     const room = TUTORIAL_ROOMS[2]!;
     this.scene.start('test-room', {
       tutorialRoom03: true,
@@ -1504,28 +1486,22 @@ export class TutorialLabScene extends Phaser.Scene {
   private advanceRoom(): void {
     if (this.roomIndex === 0) {
       if (this.ropeLadder.isDeployed()) {
-        this.statusHud.setText(
-          'F / Square · STOW THE ROPE LADDER BEFORE LEAVING',
-        );
         return;
       }
       if (!this.pilot.getDebugState().contacts.grounded) return;
       if (!this.city) {
-        this.statusHud.setText('PREPARING ROOM 0-2…');
         return;
       }
       if (!this.exitPassageActive) {
         this.exitPassageActive = true;
         this.speechBubble.clear();
         this.pilot.setPlayerMarker(undefined);
-        this.statusHud.setText('ENTERING THE RUINS…');
       }
       if (this.pilot.visualObject.x < PASSAGE_CONCEALMENT_X) return;
       this.exitPassageActive = false;
     }
     if (this.roomIndex === TUTORIAL_ROOMS.length - 1) {
       this.complete = true;
-      this.statusHud.setText('ALL TUTORIAL ROOMS REACHED · PRESS R TO RESTART');
       return;
     }
 
@@ -1575,7 +1551,6 @@ export class TutorialLabScene extends Phaser.Scene {
       TUTORIAL_WORLD_WIDTH,
       TUTORIAL_ROOM_HEIGHT,
     );
-    this.statusHud.setText(`TRANSITIONING TO ROOM ${nextRoom.id}…`);
     const camera = this.cameras.main;
     const destinationScrollY = camera.clampY(
       this.roster.getActive().visualObject.y -
@@ -1584,13 +1559,21 @@ export class TutorialLabScene extends Phaser.Scene {
     );
     const preview = nextRoomIndex === 2 ? addUpperCavern(this) : undefined;
     preview?.advance(0);
+    const card = new LevelCard(nextRoom.id);
+    const removeCard = () => {
+      this.events.off(Phaser.Scenes.Events.SHUTDOWN, removeCard);
+      card.remove();
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, removeCard);
     this.transitionTween = this.tweens.add({
       targets: camera,
       scrollX: nextRoom.x,
       scrollY: destinationScrollY,
-      duration: TUTORIAL_CAMERA_PAN_MS,
+      duration: CARD_DURATION_MS,
+      onStop: removeCard,
       ease: 'Sine.easeInOut',
       onUpdate: (tween) => {
+        card.draw(tween.progress * CARD_DURATION_MS);
         this.city?.clipBackdrop(camera.scrollX);
         if (nextRoomIndex === 1) {
           this.forestBackdrop.forEach((layer) =>
@@ -1599,9 +1582,9 @@ export class TutorialLabScene extends Phaser.Scene {
         }
       },
       onComplete: () => {
+        removeCard();
         this.roomIndex = nextRoomIndex;
         if (nextRoomIndex === 2) {
-          this.statusHud.setText('ROOM 0-2.1 · THE CREW GATHERS');
           this.scene.start('test-room', {
             tutorialRoom03: true,
             tutorialRoom021Start: true,
@@ -1621,7 +1604,6 @@ export class TutorialLabScene extends Phaser.Scene {
             this.cavernAudio.updateMusic(true),
           );
         this.transitioning = false;
-        this.updateHud();
       },
     });
   }
@@ -1692,18 +1674,6 @@ export class TutorialLabScene extends Phaser.Scene {
       Phaser.Math.Clamp((1_200 - y) / 200, 0, 1),
     );
     return getPlatformCameraOffsetY(fallSpeed, ledgePreview);
-  }
-
-  private updateHud(): void {
-    const room = TUTORIAL_ROOMS[this.roomIndex]!;
-    this.roomHud.setText(`${TUTORIAL_LAB_NAME}  ·  ${room.id}`);
-    this.statusHud.setText(
-      this.roomIndex === 0
-        ? 'PILOT · Move A/D or ←/→ · Jump W/↑/Space · Climb W/S · F stow rope · Reset R'
-        : this.roomIndex === 1
-          ? '1/2 SWITCH · PILOT F ROPE · BRUTE F SMASH / PUSH · MOVE A/D · JUMP W/↑/SPACE · W/S CLIMB · R RESET'
-          : 'CREW · 1 PILOT · 2 BRUTE · 3 TINKERER · Move A/D · Jump W/↑/Space · Switch 1–3 or Q/E · R reset',
-    );
   }
 
   private resetCurrentRoom(): void {
@@ -1843,7 +1813,6 @@ export class TutorialLabScene extends Phaser.Scene {
     }
     this.seedRopeLadder();
     this.setCameraToRoom(0);
-    this.updateHud();
   }
 
   private showDialogue(

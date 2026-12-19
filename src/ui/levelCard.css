@@ -1,0 +1,41 @@
+.level-card {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: black;
+  color: #fff1db;
+  pointer-events: none;
+  text-align: center;
+  font:
+    bold clamp(1.65rem, min(5.4vw, 9.6dvh), 5rem)/1.2 Georgia,
+    serif;
+}
+
+.level-card span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  margin-bottom: 0.65em;
+  font:
+    bold 0.4em/1.2 ui-monospace,
+    monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f6ce83;
+}
+
+.level-card span::before,
+.level-card span::after {
+  content: '';
+  width: 3.5em;
+  height: 0.46em;
+  background: currentColor;
+  clip-path: polygon(0 42%, 86% 42%, 93% 0, 100% 50%, 93% 100%, 86% 58%, 0 58%);
+}
+
+.level-card span::after {
+  transform: scaleX(-1);
+}

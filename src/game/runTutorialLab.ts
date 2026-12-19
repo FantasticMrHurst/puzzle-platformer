@@ -16,7 +16,10 @@ export function runTutorialLab(
     ...gameConfig,
     callbacks: {
       preBoot: (game) => {
-        if (onReady) game.events.once('tutorial-ready', onReady);
+        if (onReady) {
+          game.registry.set('fromTitle', true);
+          game.events.once('tutorial-ready', onReady);
+        }
       },
     },
     scene: [

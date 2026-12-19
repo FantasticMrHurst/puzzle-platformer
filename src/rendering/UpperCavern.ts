@@ -1,3 +1,4 @@
+import { addExitLights } from './ExitLights';
 import type Phaser from 'phaser';
 import { TUTORIAL_ROOMS } from '../levels/tutorialLab';
 import { TUTORIAL_ROOM_021_TERRAIN } from '../levels/tutorialRoom021';
@@ -202,16 +203,7 @@ export function addUpperCavern(scene: Phaser.Scene) {
   const halo = piece('details/light-warm', center, 383)
     .setOrigin(0.5)
     .setScale(1.8);
-  const sign = scene.add
-    .text(origin + center, 439, 'GATHER TO DESCEND', {
-      fontFamily: 'monospace',
-      fontStyle: 'bold',
-      fontSize: '17px',
-      color: '#ffde99',
-      backgroundColor: '#160e23e0',
-      padding: { x: 13, y: 6 },
-    })
-    .setOrigin(0.5);
+  const sign = addExitLights(scene, origin + center, 439, 3, 'down');
   for (const g of TUTORIAL_ROOM_021_TERRAIN) {
     if (g === hatch) continue;
     const skin: Record<string, string> = {
@@ -239,9 +231,10 @@ export function addUpperCavern(scene: Phaser.Scene) {
     open = false,
     travel = 0;
   return {
+    showArrivals: sign,
     setOpen(next: boolean) {
       open = next;
-      sign.setVisible(!open);
+      if (!open) sign([]);
       if (!open) {
         travel = 0;
         floor.setVisible(true).setCrop();

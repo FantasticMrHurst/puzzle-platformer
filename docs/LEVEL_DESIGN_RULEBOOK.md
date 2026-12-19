@@ -84,7 +84,7 @@ Use the shared ability button for contextual interactions such as plugs and lift
   third character, ladder ownership and the full-party exit requirement.
 - Test pause mid-jump and during a split. Confirm the simulation freezes,
   Resume preserves positions, Reset Room restores the current checkpoint,
-  and Quit Game returns to the labs. Try both controllers and Esc.
+  and Quit Game returns to the title for a full run and to the labs for shortcuts. Try both controllers and Esc.
   See the [tutorial controls](./TUTORIAL_LAB.md#local-co-op).
 
 ### Character dialogue
@@ -586,6 +586,8 @@ them. See [Tutorial Lab](./TUTORIAL_LAB.md) for the authored geometry and
 current open playtest questions.
 
 ## Learning log
+
+- **2026-12-19 — [Family playtest](TUTORIAL_LAB.md#family-playtest).** Anchor action hints to the object and check them with the tallest crew member and player label in place. The first hammer badge covered Brute’s marker. Check exit lamps in partial and full states, since the former text counter showed through the completed panel. Let the player see the lit exit before fading, and finish the Archive card before opening the hatch.
 
 - **2026-12-19 — Audio balance.** In the [measured mix](AUDIO_MIX.md), use integrated loudness for looping music and the loudest 400 ms for short cues, preserving source timing and the player's volume controls. Keep recurring actions audible above music, leave ambient sounds understated, and check peak headroom when multiple sounds overlap. Confirm the final balance by ear in the running game.
 

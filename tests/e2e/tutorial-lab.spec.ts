@@ -382,6 +382,10 @@ test('prepares room 0-1 and shows the controls after the wreck', async ({
   await expect(page.locator('[data-phase="wreck"] canvas')).toBeVisible({
     timeout: 12_000,
   });
+  await expect(page.locator('.level-card')).toContainText('Crash Site', {
+    timeout: 10000,
+  });
+  await expect(page.locator('#lab-nav')).toBeHidden();
   const guide = page.getByRole('dialog', { name: 'Controls' });
   const intro = page.getByRole('dialog', { name: 'Pilot' });
   await expect(guide).toBeVisible({ timeout: 10_000 });

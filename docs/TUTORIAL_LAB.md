@@ -13,6 +13,18 @@ character 64 px below center in normal movement and looks down during fast
 falls. The two horizontal pans ease into the destination framing, and the
 camera follows the crew through the drop from 0-2.1 into the basement.
 
+## Family playtest
+
+Open the [playable tutorial](https://fantasticmrhurst.github.io/puzzle-platformer/?level=tutorial-lab) on a computer. Choose 1 Player with keyboard or controller, or 2 Player with two controllers. The second player joins when Brute appears. The opening controls panel and pause menu are available in the game.
+
+The family build uses Crash Site (0-1), Cavern Village (0-2), the Upper Viaduct connector (0-2.1), The Archive (0-3) and HUB. The three lamps follow Pilot, Brute and Tinkerer from left to right. Dim sockets mark crew who have yet to join. Bring everyone currently in the party into the exit. The Archive card appears before the floor opens so the full fall stays visible. The HUB is the end of this playtest and its future destinations are locked.
+
+### 2026-12-19 playtest build
+
+From main 4ba246a, removed the lab navigation, permanent instructions and debug labels from the tutorial. The [interaction artwork](../src/rendering/InteractionPrompt.ts) pairs a tool icon with the action and keyboard F / controller X when usable. Route hints cover the first drop, wall jumps, Brute's hatch and the Archive landing. The [level cards](../src/ui/LevelCard.ts) fade for 320 ms on each side of a 1.2-second hold. The HUB reuses city art on the existing geometry.
+
+Staged Chromium review covered the ladder, shaft, first passage, Brute's requested wording, hatch, partial and full exit lights, Archive landing, plug and HUB transfer. Moved the hammer instruction above the player marker and removed the older exit counter behind the lamps. Observe how new players discover character switching and the rope on a continuous family run.
+
 ## Moonbottom title screen
 
 Choose the tutorial from the lab list to see the [Moonbottom opening](title-screen/README.md).
@@ -63,7 +75,7 @@ The labels follow the players. Disconnecting after 2P joins clears the co-op sel
 Either controller can pause. Use the stick, D-pad or arrows to move,
 Cross/A or Enter to select, and Circle/B or Esc to resume. Mouse clicks
 work too. Reset Room restores the current checkpoint for both players.
-Quit Game ends the run and returns to the lab list.
+Quit Game returns title-screen players to the title and direct lab starts to the lab list.
 
 Stay together for a shared view. Move apart for a diagonal split. The
 leftmost player takes the left side at separation. Both views keep their
@@ -153,7 +165,7 @@ reference for spacing, flow, and difficulty progression in future levels.
 ## Transition rules
 
 Only the active room is within the camera bounds during play. On exit, player
-input locks while the camera pans for 1.2 seconds. The camera bounds expand for
+input locks while the camera pans behind a 1.84-second level card. The camera bounds expand for
 that pan, then contract to the destination room when it completes. The pan
 from 0-1 also eases into 0-2's vertical framing so the view stays smooth when
 follow resumes.

@@ -20,6 +20,9 @@ test('0-3 waits for the whole crew and delivers them to the HUB arrival', async 
   expect(
     await page.evaluate(() => window.__PUZZLE_PLATFORMER_TEST__?.scene),
   ).toBe('test-room');
+  await expect(page.locator('.level-card')).toContainText('HUB', {
+    timeout: 10000,
+  });
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.scene === 'hub',
   );

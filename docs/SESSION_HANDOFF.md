@@ -16,6 +16,12 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-19 — Family playtest
+
+Based `codex/family-playtest` on 4ba246a for [#37](https://github.com/FantasticMrHurst/puzzle-platformer/issues/37). Michael prioritized the three tutorial rooms and approved publishing after checks. The [playtest notes](TUTORIAL_LAB.md#family-playtest) cover the clean game view, contextual prompts, roster lamps, level cards and HUB scenery. Brute’s existing “that yer doin'?” was verified on screen.
+
+Node 22 typecheck, lint, formatting, 67 unit tests, 24 Chromium tests and production build passed. Reviewed staged keyboard play, partial and full exits, dialogue, overlays and handoffs in Chromium. Co-op tests used simulated controllers. Check CI and Pages, then collect family feedback on traversal and cue clarity with physical controllers.
+
 ### 2026-12-19 — Game audio normalization
 
 Based `codex/audio-normalization` on main 5657003 ([#86](https://github.com/FantasticMrHurst/puzzle-platformer/issues/86)). Michael approved balancing by category. Measured all 21 active recordings and calibrated a shared [audio mix](AUDIO_MIX.md). The three area themes match within 0.2 LU. Raised the quieter crew landings and plug cues, left headroom for strong impacts, and kept wildlife and workshop taps subtle. The original sources, timing, loop joins, and saved volume settings are preserved.

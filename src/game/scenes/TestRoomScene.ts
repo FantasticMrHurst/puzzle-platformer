@@ -1,3 +1,5 @@
+import { InteractionPrompt } from '../../rendering/InteractionPrompt';
+import { LevelCard, CARD_DURATION_MS, CARD_FADE_MS } from '../../ui/LevelCard';
 import { showCrewDialogue } from '../../ui/CrewDialogue';
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { createArchiveInterior } from '../../rendering/ArchiveInterior';
@@ -85,6 +87,8 @@ import {
 import { loadLevelData } from '../../levels/LevelLoader';
 import hubData from '../../levels/data/hub.json';
 import { HUB_ID } from '../../levels/LevelIds';
+import { addExitLights } from '../../rendering/ExitLights';
+import { addHubScenery, preloadHubScenery } from '../../rendering/HubScenery';
 import { drawHub } from '../../rendering/Hub';
 import type {
   LevelData,
@@ -136,6 +140,8 @@ export class TestRoomScene extends Phaser.Scene {
   private pauseMenu?: PauseMenu;
   private gamepadPrimaryHeld = false;
   private level!: LevelData;
+  private archiveLights?: ReturnType<typeof addExitLights>;
+  private hubLights?: ReturnType<typeof drawHub>;
   private exitPresentation?: LevelExit;
   private pressurePlates: PressurePlate[] = [];
   private toggleSwitches: ToggleSwitch[] = [];
@@ -155,6 +161,7 @@ export class TestRoomScene extends Phaser.Scene {
   private archive?: ReturnType<typeof createArchiveInterior>;
   private rescueFocus?: Phaser.GameObjects.Image;
   private exitMs = 0;
+  private levelCard?: LevelCard;
   private secretWall?: BreakableBarrier;
   private counterweight?: PushableBlock;
   private serviceLift?: ServiceLift;
@@ -195,12 +202,12 @@ export class TestRoomScene extends Phaser.Scene {
     from: number;
     to: number;
   }[];
+  private landingHint?: InteractionPrompt;
   private lineupSeconds = 0;
   private tutorialRoom021FallStarted = false;
   private tutorialRoom021Landed = false;
   private tutorialBasementSpawns?: LevelData['characters'];
   private cavern?: ReturnType<typeof addUpperCavern>;
-  private tutorialSectionHud?: Phaser.GameObjects.Text;
 
   public constructor(key = 'test-room') {
     super(key);
@@ -219,10 +226,10 @@ export class TestRoomScene extends Phaser.Scene {
 
   public init(data: unknown): void {
     this.hatchLineup = undefined;
+    this.landingHint = undefined;
     this.tutorialRoom021Landed = false;
     this.tutorialRoom021FallStarted = false;
     this.cavern = undefined;
-    this.tutorialSectionHud = undefined;
     this.archive = undefined;
     this.rescueFocus = undefined;
     this.tank = undefined;
@@ -243,6 +250,7 @@ export class TestRoomScene extends Phaser.Scene {
 
   public preload(): void {
     CrewLandingAudio.preload(this);
+    if (this.isHub) preloadHubScenery(this);
     if (this.isHub && !this.cache.audio.exists('room01-music'))
       this.load.audio('room01-music', forestMusic);
     if (this.tutorialRoom03) Room02Audio.preloadMusic(this);
@@ -252,6 +260,10 @@ export class TestRoomScene extends Phaser.Scene {
     }
   }
   public create(): void {
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      this.clearLevelCard(),
+    );
+    if (this.isHub) this.cameras.main.fadeIn(CARD_FADE_MS);
     this.landingAudio = new CrewLandingAudio(this);
     this.archiveEffects = this.tutorialRoom03
       ? new ArchiveEffects(this)
@@ -322,7 +334,8 @@ export class TestRoomScene extends Phaser.Scene {
     this.staticGeometry = this.physics.add.staticGroup();
 
     this.configureWorld(this.level);
-    if (!this.tutorialRoom03) this.createBackdrop(this.level);
+    if (this.isHub) addHubScenery(this, this.level);
+    else if (!this.tutorialRoom03) this.createBackdrop(this.level);
     if (this.tutorialRoom021Start) this.cavern = addUpperCavern(this);
     if (this.tutorialRoom03) addArchive(this, this.getTutorialRoom03Offset());
     const left = this.tutorialRoom021Start ? TUTORIAL_ROOMS[2].x : 0;
@@ -512,7 +525,7 @@ export class TestRoomScene extends Phaser.Scene {
       });
     });
     if (this.isHub) {
-      drawHub(this, this.level);
+      this.hubLights = drawHub(this, this.level);
     } else {
       this.exitPresentation = new LevelExit(
         this,
@@ -542,6 +555,14 @@ export class TestRoomScene extends Phaser.Scene {
         this.gates[0]?.hideBlockout();
         this.pressurePlates[0]?.hideBlockout();
         this.exitPresentation.hideBlockout();
+        const { x, y, width } = this.level.exit;
+        this.archiveLights = addExitLights(
+          this,
+          x + width / 2,
+          y - 14,
+          3,
+          'right',
+        );
       } else this.createSpawnMarkers(this.level);
     }
     this.createCharacters(this.level);
@@ -602,20 +623,8 @@ export class TestRoomScene extends Phaser.Scene {
         .getActive()
         .placeFeetAt(deck.x + deck.width + 30, deck.y + 144);
     }
-    const hideLabGuide = this.tutorialRoom03 && params.get('guide') === 'off';
-    if (!this.isHub && !hideLabGuide) this.createHud(this.level);
+    if (!this.usesTutorialCamera) this.createHud(this.level);
     if (this.tutorialRoom021Start) {
-      if (!hideLabGuide)
-        this.tutorialSectionHud = this.add
-          .text(24, 132, 'ROOM 0-2.1 · TINKERER JOINS THE CREW', {
-            backgroundColor: '#080b16cc',
-            color: '#fef3c7',
-            fontFamily: 'ui-monospace, monospace',
-            fontSize: '16px',
-            padding: { x: 10, y: 6 },
-          })
-          .setScrollFactor(0)
-          .setDepth(10);
       this.tutorialRoom021Exit = new Phaser.Geom.Rectangle(
         TUTORIAL_ROOMS[2]!.x + TUTORIAL_ROOM_021_EXIT.x,
         TUTORIAL_ROOM_021_EXIT.y,
@@ -760,10 +769,16 @@ export class TestRoomScene extends Phaser.Scene {
       this.game.loop.rawDelta / 1_000,
       () => {
         if (this.tutorialRoom03 && this.roomComplete) {
-          if (this.exitMs >= 1000) return;
+          const doorHoldMs = 1000;
+          const transferMs = doorHoldMs + CARD_DURATION_MS - CARD_FADE_MS;
+          if (this.exitMs >= transferMs) return;
           this.exitMs += GAMEPLAY_STEP_SECONDS * 1000;
           this.advanceArchive(GAMEPLAY_STEP_SECONDS * 1000);
-          if (this.exitMs >= 1000) this.scene.start(HUB_ID);
+          if (this.exitMs > doorHoldMs) {
+            this.levelCard ??= new LevelCard('hub');
+            this.levelCard.draw(Math.min(this.exitMs, transferMs) - doorHoldMs);
+          }
+          if (this.exitMs >= transferMs) this.scene.start(HUB_ID);
           return;
         }
         const activeCharacter = this.roster.getActive();
@@ -935,6 +950,11 @@ export class TestRoomScene extends Phaser.Scene {
     );
     this.cavernAudio?.updateMusic(!this.roomComplete);
     this.hubMusic?.update(true);
+    this.hubLights?.(this.roster.getMembers());
+    if (this.landingHint && this.ropeLadder?.isDeployed()) {
+      this.landingHint.hide();
+      this.landingHint = undefined;
+    }
     const interpolationAlpha = this.fixedStepClock.getInterpolationAlpha();
     this.roster
       .getMembers()
@@ -947,7 +967,17 @@ export class TestRoomScene extends Phaser.Scene {
         ? this.coop.partner
         : this.roster.getActive(),
     );
-    this.smashablePulley?.render(this.counterweight?.physicsObject);
+    this.smashablePulley?.render(
+      this.counterweight?.physicsObject,
+      this.coop.partner?.getArchetype() === 'brute'
+        ? this.coop.partner
+        : this.roster.getActive(),
+    );
+    this.serviceLift?.showControls(
+      this.coop.partner?.getArchetype() === 'tinkerer'
+        ? this.coop.partner
+        : this.roster.getActive(),
+    );
     this.tinkererPlugPuzzles.forEach((puzzle) => puzzle.render());
 
     const snapshot = this.createDebugSnapshot();
@@ -1094,7 +1124,12 @@ export class TestRoomScene extends Phaser.Scene {
           false;
     }
 
-    if (geometry.purpose !== undefined && geometry.width >= 160) {
+    if (this.isHub) return rectangle.setVisible(false);
+    if (
+      !this.tutorialRoom03 &&
+      geometry.purpose !== undefined &&
+      geometry.width >= 160
+    ) {
       this.add
         .text(geometry.x + 12, geometry.y + 10, geometry.purpose, {
           color: '#dbeafe',
@@ -1107,6 +1142,11 @@ export class TestRoomScene extends Phaser.Scene {
     return rectangle;
   }
 
+  private clearLevelCard(): void {
+    this.levelCard?.remove();
+    this.levelCard = undefined;
+  }
+
   private updateTutorialRoom021Fall(): void {
     if (!this.tutorialRoom021Start || this.tutorialRoom021Landed) return;
     const members = this.roster.getMembers();
@@ -1114,17 +1154,16 @@ export class TestRoomScene extends Phaser.Scene {
       const exit = this.tutorialRoom021Exit;
       if (!exit) return;
       if (!this.hatchLineup) {
-        if (
-          !members.every(
-            (character) =>
-              character.getContacts().grounded &&
-              Phaser.Geom.Intersects.RectangleToRectangle(
-                character.physicsObject.getBounds(),
-                exit,
-              ),
-          )
-        )
-          return;
+        const arrivals = members.filter(
+          (character) =>
+            character.getContacts().grounded &&
+            Phaser.Geom.Intersects.RectangleToRectangle(
+              character.physicsObject.getBounds(),
+              exit,
+            ),
+        );
+        this.cavern?.showArrivals(arrivals.map((character) => character.id));
+        if (arrivals.length !== members.length) return;
 
         // Partial overlap is enough to gather, but not to clear either ledge.
         // Preserve left-to-right order without changing the roster or camera.
@@ -1140,7 +1179,8 @@ export class TestRoomScene extends Phaser.Scene {
           }));
       }
       this.lineupSeconds += GAMEPLAY_STEP_SECONDS;
-      const progress = Math.min(1, this.lineupSeconds / 0.24);
+      const lineupDuration = 0.24;
+      const progress = Math.min(1, this.lineupSeconds / lineupDuration);
       for (const { character, from, to } of this.hatchLineup) {
         character.placeFeetAt(
           Phaser.Math.Linear(from, to, Phaser.Math.Easing.Sine.InOut(progress)),
@@ -1148,13 +1188,18 @@ export class TestRoomScene extends Phaser.Scene {
         );
       }
       if (progress < 1) return;
+      // Reveal the hatch again before releasing the crew so the fall is visible.
+      const elapsedMs = (this.lineupSeconds - lineupDuration) * 1000;
+      if (elapsedMs < CARD_DURATION_MS) {
+        this.levelCard ??= new LevelCard('0-3');
+        this.levelCard.draw(elapsedMs);
+        return;
+      }
+      this.clearLevelCard();
       this.hatchLineup = undefined;
       this.tutorialRoom021FallStarted = true;
       this.setTutorialDropFloorClosed(false);
       members.forEach((character) => character.setFallPose(true));
-      this.tutorialSectionHud?.setText(
-        'ROOM 0-2.1 → 0-3 · FALLING INTO THE BASEMENT',
-      );
       return;
     }
 
@@ -1166,10 +1211,18 @@ export class TestRoomScene extends Phaser.Scene {
     ) {
       members.forEach((character) => character.setFallPose(false));
       this.tutorialRoom021Landed = true;
+      const pocket = this.tutorialRoom021Exit!;
+      this.landingHint = new InteractionPrompt(this);
+      this.landingHint.show(
+        pocket.centerX,
+        members[0]!.physicsObject.getBounds().bottom - 155,
+        'ladder',
+        'WALL JUMP • LOWER ROPE',
+        false,
+      );
       if (this.tutorialBasementSpawns !== undefined) {
         this.level = { ...this.level, characters: this.tutorialBasementSpawns };
       }
-      this.tutorialSectionHud?.setText('ROOM 0-3 · ENCLOSED BASEMENT');
     }
   }
 
@@ -1759,13 +1812,13 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private resetRoomToCheckpoint(): void {
+    this.clearLevelCard();
     this.coop.reset();
     this.view?.reset();
     this.hatchLineup = undefined;
     if (this.tutorialRoom021FallStarted && !this.tutorialRoom021Landed) {
       this.tutorialRoom021FallStarted = false;
       this.setTutorialDropFloorClosed(true);
-      this.tutorialSectionHud?.setText('ROOM 0-2.1 · TINKERER JOINS THE CREW');
     }
     this.roster.getMembers().forEach((character, index) => {
       const spawn = this.level.characters[index]!.spawn;
@@ -1783,6 +1836,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.exitArrivedCount = 0;
     this.roomComplete = false;
     this.exitPresentation?.reset();
+    this.archiveLights?.([]);
     this.pressurePlates.forEach((plate) => plate.reset());
     this.toggleSwitches.forEach((toggle) => toggle.reset());
     this.pushableBlocks.forEach((block) => block.reset());
@@ -1902,6 +1956,7 @@ export class TestRoomScene extends Phaser.Scene {
     );
     this.exitArrivedCount = progress.arrivedCount;
     this.exitPresentation.setProgress(progress.arrivedCount, progress.complete);
+    this.archiveLights?.(progress.arrivedIds);
 
     if (progress.complete) {
       this.roomComplete = true;

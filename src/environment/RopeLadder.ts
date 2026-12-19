@@ -1,3 +1,4 @@
+import { InteractionPrompt } from '../rendering/InteractionPrompt';
 import Phaser from 'phaser';
 
 import type {
@@ -50,7 +51,7 @@ interface Deployment {
 export class RopeLadder {
   public climbSpeed = DEFAULT_CLIMB_SPEED;
   private readonly art: RopeLadderArt;
-  private readonly label: Phaser.GameObjects.Text;
+  private readonly label: InteractionPrompt;
   private readonly climbers = new Set<string>();
   private readonly terrainBounds: readonly RopeBounds[];
   private deployment: Deployment | null = null;
@@ -81,15 +82,7 @@ export class RopeLadder {
       }),
     );
     this.art = new RopeLadderArt(scene);
-    this.label = scene.add
-      .text(0, 0, '', {
-        color: '#fde68a',
-        backgroundColor: '#080b16dd',
-        fontSize: '13px',
-        padding: { x: 4, y: 3 },
-      })
-      .setOrigin(0.5, 1)
-      .setDepth(6);
+    this.label = new InteractionPrompt(scene);
     this.reset();
   }
 
@@ -322,9 +315,14 @@ export class RopeLadder {
         active.hasAbility('deploy-rope') && active.getContacts().grounded
           ? this.findLedge(active)
           : undefined;
-      this.label.setVisible(ledge !== undefined);
+      this.label.hide();
       if (ledge !== undefined) {
-        this.showLabel(ledge, 'F · THROW ROPE');
+        this.label.show(
+          ledge.x + ledge.direction * 68,
+          ledge.top - 28,
+          'ladder',
+          'THROW',
+        );
       }
       return;
     }
@@ -347,30 +345,33 @@ export class RopeLadder {
         this.sway,
         retraction.satchel,
       );
-      this.showLabel(ledge, 'RETRACTING ROPE', retraction.from);
+      this.label.hide();
       return;
     }
     if (age >= RELEASE_SECONDS)
       this.art.draw(ledge, age - RELEASE_SECONDS, this.sway, origin);
-    const retractEnd =
+    this.label.hide();
+    if (age < READY_SECONDS || retractRequested || this.climbers.size > 0)
+      return;
+    const end = this.endInReach(active.physicsObject.getBounds(), ledge);
+    if (!end || !active.getContacts().grounded) return;
+    // Reserve the space above Pilot for his starter-ladder speech bubble.
+    const x = end === 'top' ? ledge.x + ledge.direction * 68 : ledge.x;
+    const bottom = end === 'top' ? ledge.top - 28 : ledge.bottom - 100;
+    if (
       active === pilot &&
-      active.getContacts().grounded &&
-      this.climbers.size === 0
-        ? this.endInReach(active.physicsObject.getBounds(), ledge)
-        : undefined;
-    this.showLabel(
-      ledge,
-      age < READY_SECONDS
-        ? 'UNROLLING ROPE'
-        : active === pilot && anchorsPilot
-          ? retractRequested
-            ? 'WAITING FOR CREW TO DISMOUNT'
-            : 'MOVE OR PRESS F TO RETRACT'
-          : retractEnd !== undefined
-            ? '↑ / ↓ · F TO RETRACT'
-            : '↑ / ↓ · CLIMB',
-      retractEnd,
-    );
+      (anchorsPilot || this.topReached || end === 'top')
+    ) {
+      this.label.show(x, bottom, 'ladder', 'PACK');
+    } else {
+      this.label.show(
+        x,
+        bottom,
+        'ladder',
+        end === 'top' ? '↓ CLIMB' : '↑ CLIMB',
+        false,
+      );
+    }
   }
 
   public reset(): void {
@@ -389,7 +390,7 @@ export class RopeLadder {
     this.sway = 0;
     this.swaySpeed = 0;
     this.art.clear();
-    this.label.setVisible(false);
+    this.label.hide();
   }
 
   private beginRetraction(deployment: Deployment, from: RopeEnd): void {
@@ -408,18 +409,6 @@ export class RopeLadder {
       satchel: { x: actor.centerX - direction * 10, y: actor.bottom - 32 },
     };
     pilot.setRopeEquipment(false, 'throw', direction);
-  }
-
-  private showLabel(
-    { direction, x, top, bottom }: RopeLedge,
-    text: string,
-    from: RopeEnd = 'top',
-  ): void {
-    this.label
-      .setVisible(true)
-      .setOrigin(direction < 0 ? 1 : 0, 0.5)
-      .setPosition(x + direction * 20, from === 'top' ? top + 18 : bottom - 50)
-      .setText(text);
   }
 
   private findLedge(pilot: PlayerCharacter): RopeLedge | undefined {
