@@ -587,7 +587,7 @@ current open playtest questions.
 
 ## Learning log
 
-- **2026-12-19 — [Family playtest](TUTORIAL_LAB.md#family-playtest).** Anchor action hints to the object and check them with the tallest crew member and player label in place. The first hammer badge covered Brute’s marker. Check exit lamps in partial and full states, since the former text counter showed through the completed panel. Let the player see the lit exit before fading, and finish the Archive card before opening the hatch.
+- **2026-12-19 — [Family playtest](TUTORIAL_LAB.md#family-playtest).** Anchor action hints to the object and check them with the tallest crew member and player label in place. The first hammer badge covered Brute’s marker. Check exit lamps in partial and full states, since the former text counter showed through the completed panel. Let the player see the lit exit before fading, and finish the Archive card before opening the hatch. Check card dismissal separately from the ensuing fall on slow CI runners.
 
 - **2026-12-19 — Audio balance.** In the [measured mix](AUDIO_MIX.md), use integrated loudness for looping music and the loudest 400 ms for short cues, preserving source timing and the player's volume controls. Keep recurring actions audible above music, leave ambient sounds understated, and check peak headroom when multiple sounds overlap. Confirm the final balance by ear in the running game.
 
