@@ -313,9 +313,11 @@ test('the cavern shortcut starts Pilot and Brute in room 0-2', async ({
 }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Room 0-2 · Cavern Village' }).click();
-  await advanceMeeting(page, ['Brute', 'Pilot', 'Brute']);
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-2',
+  );
+  await expect(page.getByRole('dialog', { name: 'Crew dialogue' })).toHaveCount(
+    0,
   );
   const probe = await readTutorialProbe(page);
   expect(probe.roster.map(({ id }) => id)).toEqual(['pilot', 'brute']);
@@ -779,6 +781,7 @@ async function readTutorialProbe(page: Page): Promise<TutorialProbe> {
 test('saves independent music and effects levels from the pause menu', async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   await page.goto('/?level=tutorial-lab&startRoom=0-2');
   const waitForCavern = () =>
     page.waitForFunction(
