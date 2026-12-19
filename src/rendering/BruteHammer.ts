@@ -1,5 +1,9 @@
 import Phaser from 'phaser';
-import { applySoundVolume, getAudioVolume } from '../audio/AudioSettings';
+import { audioMix } from '../audio/AudioMix';
+import {
+  applySoundVolume,
+  getAudioPlaybackVolume,
+} from '../audio/AudioSettings';
 import data from '../assets/sprites/brute/brute-v2.json';
 import image from '../assets/sprites/brute/brute-v2.png';
 import floorSound from '../assets/sprites/brute/floor.wav';
@@ -54,7 +58,10 @@ export class BruteHammer {
   }
   private resume(): void {
     if (this.sound?.isPaused) {
-      applySoundVolume(this.sound, 0.45 * getAudioVolume('effects'));
+      applySoundVolume(
+        this.sound,
+        getAudioPlaybackVolume('effects', audioMix.hammer),
+      );
       this.sound.resume();
     }
   }
@@ -77,7 +84,7 @@ export class BruteHammer {
     const key = 'brute-' + kind;
     if (this.scene.cache.audio.exists(key)) {
       this.sound = this.scene.sound.add(key, {
-        volume: 0.45 * getAudioVolume('effects'),
+        volume: getAudioPlaybackVolume('effects', audioMix.hammer),
       });
       this.sound.play();
     }

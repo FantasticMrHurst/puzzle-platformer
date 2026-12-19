@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audioMix } from './AudioMix';
 import music from '../assets/audio/areas/underground.mp3';
 import tap from '../assets/audio/room02/workshop-tap.wav';
 import plate from '../assets/audio/room02/plate-click.wav';
@@ -8,8 +9,7 @@ import { applySoundVolume, getAudioPlaybackVolume } from './AudioSettings';
 const cues = { tap, plate, gate };
 type Cue = keyof typeof cues;
 const soundKey = (name: 'music' | Cue) => 'room02-' + name;
-const musicGain = 0.17;
-const gains = { tap: 0.24, plate: 0.42, gate: 0.4 };
+const gains = { tap: audioMix.ambience.workshop, ...audioMix.cavern };
 
 export class Room02Audio {
   private pressed = false;
@@ -53,7 +53,7 @@ export class Room02Audio {
     const { sound, cache } = this.scene;
     if (sound.locked || !cache.audio.exists(soundKey('music'))) return;
     this.music ??= sound.add(soundKey('music'), { loop: true });
-    const volume = getAudioPlaybackVolume('music', musicGain);
+    const volume = getAudioPlaybackVolume('music', audioMix.music.underground);
     applySoundVolume(this.music, volume);
     if (this.music.isPaused) this.music.resume();
     else if (!this.music.isPlaying) this.music.play({ volume, loop: true });

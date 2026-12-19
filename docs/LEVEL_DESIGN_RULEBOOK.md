@@ -587,6 +587,8 @@ current open playtest questions.
 
 ## Learning log
 
+- **2026-12-19 — Audio balance.** In the [measured mix](AUDIO_MIX.md), use integrated loudness for looping music and the loudest 400 ms for short cues, preserving source timing and the player's volume controls. Keep recurring actions audible above music, leave ambient sounds understated, and check peak headroom when multiple sounds overlap. Confirm the final balance by ear in the running game.
+
 - **2026-12-18 — Cavern shortcut.** The room 0-2 lab shortcut sets `guide=off`. Check direct control there and verify the [crew meeting](TUTORIAL_LAB.md#crew-meetings-and-area-music) on guided entry. Isolate multi-room landing checks so retries identify the affected room.
 
 - **2026-12-18 — Dialogue audio.** Scene updates stop during [meetings](TUTORIAL_LAB.md#crew-meetings-and-area-music). Refresh only the music from the modal input poll to handle late audio unlock.
