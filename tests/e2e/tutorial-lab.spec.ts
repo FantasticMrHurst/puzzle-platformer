@@ -69,6 +69,7 @@ async function startTwoPlayerTutorial(page: Page) {
     });
   });
   await page.goto('/?level=tutorial-lab&startRoom=0-2.1');
+  await advanceMeeting(page, ['Brute', 'Tinkerer', 'Pilot', 'Tinkerer']);
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.movement.contacts.grounded,
   );
@@ -312,6 +313,7 @@ test('the cavern shortcut starts Pilot and Brute in room 0-2', async ({
 }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Room 0-2 · Cavern Village' }).click();
+  await advanceMeeting(page, ['Brute', 'Pilot', 'Brute']);
   await page.waitForFunction(
     () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-2',
   );
@@ -782,6 +784,7 @@ test('saves independent music and effects levels from the pause menu', async ({
     page.waitForFunction(
       () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.roomId === '0-2',
     );
+  await advanceMeeting(page, ['Brute', 'Pilot', 'Brute']);
   await waitForCavern();
   await page.keyboard.press('Escape');
   const music = page.getByRole('slider', { name: 'Music volume' });
@@ -794,8 +797,33 @@ test('saves independent music and effects levels from the pause menu', async ({
   await effects.fill('55');
   await expect(music).toHaveValue('20');
   await page.reload();
+  await advanceMeeting(page, ['Brute', 'Pilot', 'Brute']);
   await waitForCavern();
   await page.keyboard.press('Escape');
   await expect(music).toHaveValue('20');
   await expect(effects).toHaveValue('55');
 });
+async function advanceMeeting(page: Page, speakers: string[]) {
+  const modal = page.getByRole('dialog', { name: 'Crew dialogue' });
+  for (const speaker of speakers) {
+    await expect(modal.locator('#name')).toHaveText(speaker);
+    if (speaker === 'Tinkerer')
+      await expect(modal.locator('img').last()).toHaveAttribute(
+        'src',
+        /sidekick-awake/,
+      );
+    await expect
+      .poll(() =>
+        modal
+          .locator('img:visible')
+          .evaluateAll((images) =>
+            images.every(
+              (img) => img instanceof HTMLImageElement && img.naturalWidth > 0,
+            ),
+          ),
+      )
+      .toBe(true);
+    await page.keyboard.press('Enter');
+  }
+  await expect(modal).toBeHidden();
+}

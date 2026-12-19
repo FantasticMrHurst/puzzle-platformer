@@ -1,5 +1,5 @@
 import { getAudioPlaybackVolume } from '../audio/AudioSettings';
-import titleMusicUrl from '../assets/audio/tutorial/it-takes-a-hero.mp3';
+import titleMusicUrl from '../assets/audio/areas/title.mp3';
 import panelPopUrl from '../assets/audio/tutorial/ship-panel-pop.wav';
 import {
   standardPads,
@@ -57,7 +57,7 @@ export function showTutorialTitle(
 
   const startTitleMusic = (): void => {
     if (selectedAt !== undefined || quit || !titleMusic.paused) return;
-    titleMusic.volume = getAudioPlaybackVolume('music', 0.3);
+    titleMusic.volume = getAudioPlaybackVolume('music', 0.1);
     // A gesture retries playback when the browser blocks autoplay.
     if (titleMusic.volume > 0) void titleMusic.play().catch(() => {});
   };

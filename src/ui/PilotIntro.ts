@@ -6,7 +6,10 @@ import {
 import portrait from './pilot-a2.png';
 import './pilotIntro.css';
 
-export function showPilotIntro(scene: Phaser.Scene): void {
+export function showPilotIntro(
+  scene: Phaser.Scene,
+  updateMusic: () => void,
+): void {
   const dialog = document.createElement('dialog');
   dialog.className = 'pilot-intro';
   dialog.setAttribute('aria-labelledby', 'intro-speaker');
@@ -19,6 +22,15 @@ export function showPilotIntro(scene: Phaser.Scene): void {
  <button type="button" autofocus>Continue <span aria-hidden="true">❯❯</span></button>
  </div>
  <img src="${portrait}" alt="">`;
+  runDialogue(scene, dialog, () => false, updateMusic);
+}
+
+export function runDialogue(
+  scene: Phaser.Scene,
+  dialog: HTMLDialogElement,
+  next: () => boolean,
+  updateMusic: () => void,
+): void {
   document.body.append(dialog);
   const held = () =>
     standardPads()
@@ -26,6 +38,8 @@ export function showPilotIntro(scene: Phaser.Scene): void {
       .some((pad) => pad.buttons[0]?.pressed);
   let previous = held();
   function poll() {
+    // Scene updates stop during dialogue. Retry playback here after browser audio unlocks.
+    updateMusic();
     const down = held();
     if (down && !previous) finish();
     previous = down;
@@ -48,6 +62,7 @@ export function showPilotIntro(scene: Phaser.Scene): void {
     dialog.remove();
   }
   function finish() {
+    if (next()) return;
     suppressMenuConfirm();
     dialog.close();
     cleanup();
@@ -60,5 +75,6 @@ export function showPilotIntro(scene: Phaser.Scene): void {
   scene.game.events.on(Phaser.Core.Events.PRE_STEP, poll);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
   scene.sys.pause();
+  updateMusic();
   dialog.showModal();
 }
