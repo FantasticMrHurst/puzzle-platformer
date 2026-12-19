@@ -587,6 +587,8 @@ current open playtest questions.
 
 ## Learning log
 
+- **2026-12-18 — Cavern shortcut.** The room 0-2 lab shortcut sets `guide=off`. Check direct control there and verify the [crew meeting](TUTORIAL_LAB.md#crew-meetings-and-area-music) on guided entry. Isolate multi-room landing checks so retries identify the affected room.
+
 - **2026-12-18 — Dialogue audio.** Scene updates stop during [meetings](TUTORIAL_LAB.md#crew-meetings-and-area-music). Refresh only the music from the modal input poll to handle late audio unlock.
 
 - **2026-12-18 — Audio handoff.** Keep the [underground theme](TUTORIAL_LAB.md#crew-meetings-and-area-music) playing across the fall by retaining the same sound instance. Verify the pause menu and dialogue transitions with both controllers.

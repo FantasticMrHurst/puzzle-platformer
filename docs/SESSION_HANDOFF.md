@@ -16,6 +16,10 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-18 — Cavern shortcut and audio browser checks
+
+Based fix/cavern-shortcut-smoke on the #84 merge (fd7e5ac). CI #144 expected dialogue on a guide-off shortcut. Deployment #55 also timed out in two audio tests. Check direct entry without dialogue, isolate landing checks by room and allow 60 seconds for the volume reload test. Typecheck, lint, 67 unit tests and build passed. Playwright discovered 24 tests but local port 4173 was blocked. Verify browser execution in CI before merging and check Pages afterward.
+
 ### 2026-12-18 — Music during dialogue
 
 On feature/tutorial-dialogue-and-music from main 84f0e9f, kept area playback active during paused dialogue. Build, lint, formatting, typecheck and 67 unit tests passed. Localhost binding blocked Playwright. Verify sound through the city and recruitment meetings in a browser.
