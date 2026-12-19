@@ -21,7 +21,6 @@ interface CityState {
   broken: boolean;
   pressed: boolean;
   open: boolean;
-  arrivals: number;
   weight: Phaser.GameObjects.Rectangle;
 }
 
@@ -52,6 +51,8 @@ export class TutorialCity {
       motion,
       control,
     } of placement.layers) {
+      // The shared three-lamp fitting replaces the original two diamond overlays.
+      if (control === 'crew') continue;
       // Draw in front of the distant city and behind the workshop and solids.
       if (file === 'works/animated-workshop') {
         addAmbientMotes(scene, 'city', {
@@ -108,9 +109,6 @@ export class TutorialCity {
       const on = key(file.replace(/-off$/, '-on'));
       this.sync.push((state) => {
         switch (control) {
-          case 'crew':
-            swap(key('devices/crew-' + state.arrivals));
-            break;
           case 'hatch':
             swap(state.broken ? key('devices/hatch-broken') : off);
             break;

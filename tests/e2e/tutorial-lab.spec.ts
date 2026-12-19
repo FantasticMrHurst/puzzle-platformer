@@ -382,6 +382,10 @@ test('prepares room 0-1 and shows the controls after the wreck', async ({
   await expect(page.locator('[data-phase="wreck"] canvas')).toBeVisible({
     timeout: 12_000,
   });
+  await expect(page.locator('.level-card')).toContainText('Crash Site', {
+    timeout: 10000,
+  });
+  await expect(page.locator('#lab-nav')).toBeHidden();
   const guide = page.getByRole('dialog', { name: 'Controls' });
   const intro = page.getByRole('dialog', { name: 'Pilot' });
   await expect(guide).toBeVisible({ timeout: 10_000 });
@@ -532,11 +536,16 @@ test('keeps 0-2.1 and 0-3 in one scene through the crew fall', async ({
       window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.sectionId === '0-2.1',
   );
   await expect(page.locator('canvas')).toBeVisible();
-  await expect
-    .poll(async () => (await readTutorialProbe(page)).tutorial?.landed, {
-      timeout: 10_000,
-    })
-    .toBe(true);
+  // A slow renderer can spread the simulation-clock card across many seconds.
+  await expect(page.locator('.level-card')).toContainText('The Archive', {
+    timeout: 10_000,
+  });
+  await expect(page.locator('.level-card')).toHaveCount(0, { timeout: 20_000 });
+  await page.waitForFunction(
+    () => window.__PUZZLE_PLATFORMER_TEST__?.tutorial?.landed,
+    undefined,
+    { timeout: 20_000 },
+  );
   const fallSamples = await page.evaluate(
     () => window.tutorialFallCameraSamples,
   );

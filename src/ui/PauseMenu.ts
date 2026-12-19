@@ -114,8 +114,9 @@ export class PauseMenu {
       return;
     }
     if (index === 3) {
+      const fromTitle = this.scene.registry.get('fromTitle');
       this.scene.game.destroy(true);
-      window.location.assign('?');
+      window.location.assign(fromTitle ? '?level=tutorial-lab' : '?');
       return;
     }
     this.reset = index === 1;

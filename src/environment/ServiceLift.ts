@@ -1,3 +1,4 @@
+import { InteractionPrompt } from '../rendering/InteractionPrompt';
 import Phaser from 'phaser';
 
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
@@ -21,6 +22,7 @@ export class ServiceLift {
   public readonly physicsObject: Phaser.GameObjects.Rectangle;
   private readonly body: Phaser.Physics.Arcade.Body;
   private readonly status: Phaser.GameObjects.Text;
+  private readonly hint?: InteractionPrompt;
   private readonly station?: LiftControlStation;
   private powered = false;
   private movingThisStep = false;
@@ -53,6 +55,7 @@ export class ServiceLift {
     this.body.checkCollision.right = false;
     if (control === 'station') {
       this.physicsObject.setVisible(false);
+      this.hint = new InteractionPrompt(scene);
       this.station = new LiftControlStation(
         scene,
         this.physicsObject.x,
@@ -90,10 +93,7 @@ export class ServiceLift {
     this.updateStatus();
   }
 
-  public tryOperate(character: PlayerCharacter): boolean {
-    if (!this.powered) {
-      return false;
-    }
+  private atControls(character: PlayerCharacter): boolean {
     const feet = character.physicsObject.getBounds();
     const boarded =
       feet.centerX >= this.body.left &&
@@ -102,7 +102,24 @@ export class ServiceLift {
     const atControls =
       this.station === undefined ||
       Math.abs(feet.centerX - this.station.x) <= STATION_REACH;
-    if (boarded && atControls && character.hasAbility('reconfigure-machine')) {
+    return boarded && atControls && character.hasAbility('reconfigure-machine');
+  }
+
+  public showControls(actor: PlayerCharacter): void {
+    if (!this.hint || !this.station) return;
+    if (this.powered && this.atControls(actor) && !actor.isShocked()) {
+      this.hint.show(
+        this.station.x,
+        this.body.top - 147,
+        'lift',
+        this.selection === 0 ? 'GO UP' : 'GO DOWN',
+      );
+    } else this.hint.hide();
+  }
+
+  public tryOperate(character: PlayerCharacter): boolean {
+    if (!this.powered) return false;
+    if (this.atControls(character)) {
       if (this.layout.control === 'station') {
         this.selection = this.selection === 0 ? 2 : 0;
       } else
@@ -110,6 +127,7 @@ export class ServiceLift {
           this.selection === 0 ? 1 : this.selection === 1 ? 2 : 0;
       return true;
     }
+    const feet = character.physicsObject.getBounds();
     if (
       this.layout.control !== 'station' &&
       feet.centerX < this.layout.x &&
@@ -164,14 +182,19 @@ export class ServiceLift {
     const moving =
       Math.abs(this.layout.stops[this.selection] - this.body.top) > 1;
     this.station?.setPlatformTop(this.body.top, moving);
+    if (this.station) {
+      this.status
+        .setVisible(!this.powered)
+        .setY(this.body.top - 162)
+        .setText('NO POWER');
+      return;
+    }
     this.status
-      .setY(this.body.top - (this.station === undefined ? 94 : 162))
+      .setY(this.body.top - 94)
       .setText(
         this.powered
           ? `TINKERER F · ${moving ? 'TO' : 'AT'} ${STOP_NAMES[this.selection]}`
-          : this.station === undefined
-            ? 'LIFT · NO POWER'
-            : 'LIFT CONTROL · NO POWER',
+          : 'LIFT · NO POWER',
       );
   }
 }

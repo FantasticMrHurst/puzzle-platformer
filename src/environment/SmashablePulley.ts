@@ -1,3 +1,4 @@
+import { InteractionPrompt } from '../rendering/InteractionPrompt';
 import Phaser from 'phaser';
 
 import { ARCHIVE_WEIGHT_HEIGHT } from '../levels/crewAbilitiesLab';
@@ -35,7 +36,7 @@ export class SmashablePulley {
   private readonly body: Phaser.Physics.Arcade.StaticBody;
   private readonly pulleyArt: Phaser.GameObjects.Graphics;
 
-  private readonly label: Phaser.GameObjects.Text;
+  private readonly hint: InteractionPrompt;
   private broken = false;
   private ropePoints: RopePoint[] = [];
   private ropeLinkLength = 0;
@@ -61,18 +62,21 @@ export class SmashablePulley {
     this.body = this.physicsObject.body;
     this.pulleyArt = scene.add.graphics().setDepth(3.5);
     this.physicsObject.setAlpha(0);
-    this.label = scene.add
-      .text(x + width / 2, y - 8, 'BREAK CRATE · F / □', {
-        color: '#fde68a',
-        backgroundColor: '#080b16dd',
-        fontSize: '12px',
-        padding: { x: 4, y: 3 },
-      })
-      .setOrigin(0.5, 1)
-      .setDepth(6);
+    this.hint = new InteractionPrompt(scene);
   }
 
-  public render(weight?: Phaser.GameObjects.Rectangle): void {
+  public render(
+    weight: Phaser.GameObjects.Rectangle | undefined,
+    actor: PlayerCharacter,
+  ): void {
+    if (this.canBreak(actor))
+      this.hint.show(
+        this.physicsObject.x,
+        this.barrel.y - 16,
+        'hammer',
+        'SMASH',
+      );
+    else this.hint.hide();
     this.pulleyArt.clear();
 
     const path =
@@ -193,7 +197,7 @@ export class SmashablePulley {
     this.body.enable = !broken;
     this.physicsObject.setVisible(!broken);
 
-    this.label.setVisible(!broken);
+    this.hint.hide();
   }
 
   private getSuspendedPath(

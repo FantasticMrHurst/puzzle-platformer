@@ -1,8 +1,10 @@
 .tutorial-controls::backdrop {
+  animation: controls-backdrop 320ms ease-out;
   background: rgb(4 7 18 / 65%);
 }
 
 .tutorial-controls {
+  animation: controls-reveal 320ms ease-out;
   box-sizing: border-box;
   width: min(44rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
@@ -107,5 +109,17 @@
 @media (max-width: 480px) {
   .tutorial-controls {
     font-size: 0.78rem;
+  }
+}
+
+@keyframes controls-backdrop {
+  from {
+    background: black;
+  }
+}
+
+@keyframes controls-reveal {
+  from {
+    opacity: 0;
   }
 }

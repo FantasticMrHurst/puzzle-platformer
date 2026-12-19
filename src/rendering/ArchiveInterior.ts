@@ -1,3 +1,4 @@
+import { InteractionPrompt } from './InteractionPrompt';
 import type Phaser from 'phaser';
 import { ARCHIVE_WEIGHT_HEIGHT } from '../levels/crewAbilitiesLab';
 import tanks from '../assets/tutorial/archive/tanks.json';
@@ -122,15 +123,7 @@ export function createArchiveInterior(
       .setOrigin(0)
       .setDepth(depth);
   addReadingDesk(scene, origin);
-  const hint = scene.add
-    .text(origin.x + 2906, origin.y + 747, 'BREAK GLASS · F / □', {
-      fontSize: '13px',
-      color: '#fff4c0',
-      backgroundColor: '#130d20ee',
-      padding: { x: 6, y: 3 },
-    })
-    .setDepth(6)
-    .setOrigin(0.5, 1);
+  const hint = new InteractionPrompt(scene);
   // The wooden feet end five pixels before the trailing vine.
   const crate = image('crate', 900, 520, 4).setDisplaySize(80, 85);
   const splinters = image('splinters', 890, 570);
@@ -290,7 +283,9 @@ export function createArchiveInterior(
         actor
           .setPosition(origin.x + pose.x, origin.y + pose.y)
           .setFrame(pose.frame);
-      hint.setVisible(state.breakPrompt);
+      if (state.breakPrompt)
+        hint.show(origin.x + 2906, origin.y + 747, 'hammer', 'SMASH');
+      else hint.hide();
       animateExit(state.exitMs);
       return pose?.follow ? actor : undefined;
     },

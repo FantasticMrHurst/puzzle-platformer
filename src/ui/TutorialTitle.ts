@@ -1,3 +1,4 @@
+import { LevelCard, CARD_DURATION_MS, CARD_FADE_MS } from './LevelCard';
 import { audioMix } from '../audio/AudioMix';
 import { getAudioPlaybackVolume } from '../audio/AudioSettings';
 import titleMusicUrl from '../assets/audio/areas/title.mp3';
@@ -70,6 +71,7 @@ export function showTutorialTitle(
   let playWreckMusic: (() => void) | undefined;
   let twoPlayers = false;
   let wreckTimer: number | undefined;
+  let openingCard: LevelCard | undefined;
   let focused = 0;
   let quit = false;
   let previous = new Set<string>();
@@ -82,6 +84,7 @@ export function showTutorialTitle(
     panelPop.pause();
     cancelAnimationFrame(frame);
     window.clearTimeout(wreckTimer);
+    openingCard?.remove();
     screen.remove();
   };
 
@@ -195,9 +198,20 @@ export function showTutorialTitle(
       else canvas.style.backgroundImage = `url("${wreckPoster}")`;
       wreckTimer = window.setTimeout(
         () => {
-          suppressMenuConfirm();
-          dispose();
-          startTutorial?.(twoPlayers);
+          const card = new LevelCard('0-1');
+          openingCard = card;
+          const start = performance.now();
+          function reveal(now: number): void {
+            if (now - start < CARD_DURATION_MS - CARD_FADE_MS) {
+              card.draw(now - start);
+              frame = requestAnimationFrame(reveal);
+              return;
+            }
+            suppressMenuConfirm();
+            dispose();
+            startTutorial?.(twoPlayers);
+          }
+          frame = requestAnimationFrame(reveal);
         },
         (reducedMotion ? 0.6 : wreckHoldSeconds) * 1000,
       );

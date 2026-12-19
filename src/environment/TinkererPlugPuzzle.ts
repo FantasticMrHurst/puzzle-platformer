@@ -1,3 +1,4 @@
+import { InteractionPrompt } from '../rendering/InteractionPrompt';
 import { addPowerStation, SOCKET_SPACING } from '../rendering/ArchiveStation';
 import type Phaser from 'phaser';
 
@@ -117,6 +118,9 @@ export class TinkererPlugPuzzle {
   private readonly plugArt?: Phaser.GameObjects.Image;
   private pulseSeconds = 0;
   private readonly idlePrompt: string;
+  private readonly hint?: InteractionPrompt;
+  private promptVisible = true;
+  private action = '';
   private readonly statusText: Phaser.GameObjects.Text;
   private readonly wireGraphics: Phaser.GameObjects.Graphics;
   private readonly wireAnchorMarker: Phaser.GameObjects.Arc;
@@ -141,7 +145,8 @@ export class TinkererPlugPuzzle {
     this.plugPosition = { ...data.plugStart };
     this.coloredOutlets = outlets === 'archive';
     if (outlets === 'archive') {
-      this.idlePrompt = 'POWER PLUG';
+      this.idlePrompt = '';
+      this.hint = new InteractionPrompt(scene);
       const center = { x: data.outlet.x, y: floorY - 37 };
       const { feed, light } = addPowerStation(scene, center);
       this.feed = feed;
@@ -267,6 +272,7 @@ export class TinkererPlugPuzzle {
   }
 
   public showPlugPrompt(visible: boolean): void {
+    this.promptVisible = visible;
     this.statusText.setVisible(visible);
   }
   public render(): void {
@@ -297,6 +303,16 @@ export class TinkererPlugPuzzle {
         : 76
       : PLUG_HEIGHT / 2 + 10;
     this.statusText.setPosition(position.x, position.y - promptOffset);
+    if (this.hint) {
+      if (this.action && this.promptVisible) {
+        this.hint.show(
+          position.x,
+          position.y - promptOffset,
+          'plug',
+          this.action,
+        );
+      } else this.hint.hide();
+    }
     this.drawWire(this.getWireRoot(position));
   }
 
@@ -307,7 +323,7 @@ export class TinkererPlugPuzzle {
     this.plugOrientation = 1;
     this.wireAnchor = this.feed ?? null;
     this.pulseSeconds = 0;
-    this.statusText.setVisible(true);
+    this.showPlugPrompt(true);
     this.wireAnchorMarker.setVisible(false);
     this.plugPosition = { ...this.data.plugStart };
     this.resetWirePoints();
@@ -416,18 +432,36 @@ export class TinkererPlugPuzzle {
   private updatePresentation(
     activeCharacter: PlayerCharacter | undefined,
   ): void {
+    if (this.hint) {
+      this.action = '';
+      const nearby =
+        activeCharacter &&
+        !activeCharacter.isShocked() &&
+        this.findGrabSide(activeCharacter) !== null;
+      if (this.connectedOutlet) {
+        if (activeCharacter && this.canUnplug(activeCharacter))
+          this.action = 'UNPLUG';
+        const powered = this.isPowered();
+        this.statusText
+          .setColor(powered ? '#bbf7d0' : '#fde68a')
+          .setText(this.action ? '' : powered ? 'POWERED' : 'NO POWER');
+      } else if (this.holder) {
+        if (this.holder === activeCharacter)
+          this.action = this.getAlignedOutlet() ? 'CONNECT' : 'DROP';
+        this.statusText.setText('');
+      } else if (
+        nearby &&
+        activeCharacter.hasAbility('route-power') &&
+        activeCharacter.getPlugGrip() === undefined
+      ) {
+        this.action = 'GRAB';
+        this.statusText.setText('');
+      } else
+        this.statusText.setColor('#fde68a').setText(nearby ? 'TINKERER' : '');
+      return;
+    }
     if (this.connectedOutlet !== undefined) {
-      const powered = this.isPowered();
-      const status = this.coloredOutlets
-        ? powered
-          ? 'POWER RESTORED'
-          : 'CONNECTED · NO POWER'
-        : 'PLUGGED IN';
-      const unplug =
-        activeCharacter !== undefined && this.canUnplug(activeCharacter);
-      this.statusText
-        .setText(unplug ? `${status} · F / □ TO UNPLUG` : status)
-        .setColor(powered ? '#bbf7d0' : '#fde68a');
+      this.statusText.setText('PLUGGED IN').setColor('#bbf7d0');
       return;
     }
 

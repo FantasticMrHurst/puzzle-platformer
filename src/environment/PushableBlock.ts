@@ -1,3 +1,4 @@
+import { InteractionPrompt } from '../rendering/InteractionPrompt';
 import Phaser from 'phaser';
 
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
@@ -24,6 +25,7 @@ export class PushableBlock {
   public readonly physicsObject: Phaser.GameObjects.Rectangle;
 
   private readonly body: Phaser.Physics.Arcade.Body;
+  private gripHint?: InteractionPrompt;
   private readonly statusText: Phaser.GameObjects.Text;
   private readonly minPushX: number;
   private readonly maxPushX: number;
@@ -82,10 +84,8 @@ export class PushableBlock {
 
   public hideBlockout(): void {
     this.physicsObject.setVisible(false);
-    this.statusText.setOrigin(
-      0.5,
-      1 + (this.data.height / 2 + 6) / this.statusText.height,
-    );
+    this.statusText.setVisible(false);
+    this.gripHint = new InteractionPrompt(this.physicsObject.scene);
   }
 
   public prepareStep(
@@ -144,6 +144,16 @@ export class PushableBlock {
       characterBody.setVelocityY(Math.max(0, characterBody.velocity.y));
     }
 
+    if (this.gripHint) {
+      if (this.grip || this.canStartGrip(signalActive, activeCharacter)) {
+        this.gripHint.show(
+          this.physicsObject.x,
+          this.physicsObject.y - this.data.height / 2 - 22,
+          'grip',
+          this.grip ? 'MOVE ↔' : 'HOLD',
+        );
+      } else this.gripHint.hide();
+    }
     this.updatePresentation(signalActive);
   }
 
@@ -199,6 +209,7 @@ export class PushableBlock {
   }
 
   public reset(): void {
+    this.gripHint?.hide();
     this.grip = null;
     this.gripMovement = undefined;
     this.released = false;

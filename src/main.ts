@@ -50,23 +50,19 @@ async function startApplication(): Promise<void> {
   if (showTitle) {
     const { showTutorialTitle } = await import('./ui/TutorialTitle');
     if (cancelled) return;
-    const navigation = document.querySelector<HTMLElement>('#lab-nav')!;
-    showLabNavigation();
-    navigation.inert = true;
+    document.body.classList.add('playing-story');
+    document.title = 'The Magnificent Miscalculations of Dr. Moonbottom';
     disposeTitle = showTutorialTitle(gameContainer, async (onRoomReady) => {
       const { runTutorialLab } = await import('./game/runTutorialLab');
       if (cancelled) return;
-      disposeGame = runTutorialLab((start, playWreckMusic) => {
-        onRoomReady((twoPlayers) => {
-          navigation.inert = false;
-          start(twoPlayers);
-        }, playWreckMusic);
-      });
+      disposeGame = runTutorialLab(onRoomReady);
     });
     return;
   }
 
-  showLabNavigation();
+  if (levelId === TUTORIAL_LAB_ID || levelId === HUB_ID)
+    document.body.classList.add('playing-story');
+  else showLabNavigation();
   if (levelId === VERDANT_RUINS_ID) {
     const { runVerdantRuins } = await import('./game/runVerdantRuins');
     if (!cancelled) disposeGame = runVerdantRuins(gameContainer);
