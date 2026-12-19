@@ -16,6 +16,14 @@ the rulebook and record what evidence supports them.
 
 ## Latest entries
 
+### 2026-12-18 — Music during dialogue
+
+On feature/tutorial-dialogue-and-music from main 84f0e9f, kept area playback active during paused dialogue. Build, lint, formatting, typecheck and 67 unit tests passed. Localhost binding blocked Playwright. Verify sound through the city and recruitment meetings in a browser.
+
+### 2026-12-18 — Tutorial dialogue and music
+
+Based feature/tutorial-dialogue-and-music on 84f0e9f. Added [crew meetings and area music](TUTORIAL_LAB.md#crew-meetings-and-area-music) alongside the current title, effects and volume settings. Typecheck, lint, formatting, 67 unit tests and build passed. Localhost bind failed before Playwright could start. Run browser CI and listen through the wreck, city and hub transitions.
+
 ### 2026-12-17 — Xbox labels in the opening guide
 
 Michael chose separate Keyboard and Xbox Controller columns. Removed PlayStation button names and icons from the guide. The Continue button displays Enter or A. Verified the labels and keyboard acknowledgment in Edge and refreshed the local preview.

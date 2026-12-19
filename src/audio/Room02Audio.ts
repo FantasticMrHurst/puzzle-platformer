@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import music from '../assets/audio/room02/curious-theme.ogg';
+import music from '../assets/audio/areas/underground.mp3';
 import tap from '../assets/audio/room02/workshop-tap.wav';
 import plate from '../assets/audio/room02/plate-click.wav';
 import gate from '../assets/audio/room02/gate-open.wav';
@@ -8,7 +8,7 @@ import { applySoundVolume, getAudioPlaybackVolume } from './AudioSettings';
 const cues = { tap, plate, gate };
 type Cue = keyof typeof cues;
 const soundKey = (name: 'music' | Cue) => 'room02-' + name;
-const musicGain = 0.24;
+const musicGain = 0.17;
 const gains = { tap: 0.24, plate: 0.42, gate: 0.4 };
 
 export class Room02Audio {

@@ -52,6 +52,11 @@ test('crew landing audio follows the characters across rooms and shortcuts', asy
   for (const { id, query, characters } of rooms) {
     await test.step(id, async () => {
       await page.goto('/?' + query);
+      if (id === '0-2' || id === '0-2.1') {
+        const dialog = page.getByRole('dialog', { name: 'Crew dialogue' });
+        for (let i = 0; i < (id === '0-2' ? 3 : 4); i++)
+          await dialog.getByRole('button').click();
+      }
       if (id === '0-1')
         await page.getByRole('button', { name: 'Continue' }).click();
       await page.locator('#game canvas').click();

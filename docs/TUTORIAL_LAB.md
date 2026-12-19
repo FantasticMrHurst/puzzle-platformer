@@ -160,6 +160,14 @@ follow resumes.
 
 ## Room 0-2 blockout
 
+### Crew meetings and area music
+
+Keep the active theme playing through the crash and recruitment dialogues. Verify that the pause menu still silences the music separately.
+
+Lineup 1 appears after the city pan and at recruitment in 0-2.1. Advance by button, Enter, Space release or controller confirm. The archive conversation precedes the drop. Focused drop and guide-free shortcuts skip dialogue.
+
+The three supplied MP3s have loop overlaps baked into the area assets. Title Screen uses 1.55 seconds, 0-1 and Hub uses 1.26 seconds and 0-2 and 0-3 uses 3.7 seconds. The opening portion of each track blends into its tail. Use the existing title and Phaser playback transitions. Verify controller input, speaker changes and sound balance during live playback.
+
 Select **Room 0-2 · Cavern Village** in the local playtest menu or open `/?level=tutorial-lab&startRoom=0-2&guide=off`. Omit `guide=off` for controls. Production still begins with Pilot in 0-1. Add `&startAt=basement` on the
 development preview to start as Brute beside the pressure switch.
 

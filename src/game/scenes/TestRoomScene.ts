@@ -1,3 +1,4 @@
+import { showCrewDialogue } from '../../ui/CrewDialogue';
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { createArchiveInterior } from '../../rendering/ArchiveInterior';
 import Phaser from 'phaser';
@@ -5,7 +6,7 @@ import { ArchiveEffects } from '../../audio/ArchiveEffects';
 import { CrewLandingAudio } from '../../audio/CrewLandingAudio';
 import { Room02Audio } from '../../audio/Room02Audio';
 import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
-import archiveMusic from '../../assets/audio/tutorial/cathedral-in-the-forest.ogg';
+import forestMusic from '../../assets/audio/areas/forest.mp3';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
 
 import { drawPowerSign } from '../../rendering/PowerMarkings';
@@ -180,7 +181,7 @@ export class TestRoomScene extends Phaser.Scene {
   private primaryAbilityPressed = false;
   private aimIntent: AimIntent = NEUTRAL_AIM_INTENT;
   private tutorialRoom03 = false;
-  private archiveAudio?: SceneAudioLoop;
+  private hubMusic?: SceneAudioLoop;
   private archiveEffects?: ArchiveEffects;
   private landingAudio!: CrewLandingAudio;
   private cavernAudio?: Room02Audio;
@@ -241,12 +242,12 @@ export class TestRoomScene extends Phaser.Scene {
 
   public preload(): void {
     CrewLandingAudio.preload(this);
-    if (this.tutorialRoom021Start) Room02Audio.preloadMusic(this);
+    if (this.isHub && !this.cache.audio.exists('room01-music'))
+      this.load.audio('room01-music', forestMusic);
+    if (this.tutorialRoom03) Room02Audio.preloadMusic(this);
     if (this.tutorialRoom03) {
       preloadArchive(this);
       ArchiveEffects.preload(this);
-      if (!this.cache.audio.exists('room03-cathedral'))
-        this.load.audio('room03-cathedral', archiveMusic);
     }
   }
   public create(): void {
@@ -254,11 +255,11 @@ export class TestRoomScene extends Phaser.Scene {
     this.archiveEffects = this.tutorialRoom03
       ? new ArchiveEffects(this)
       : undefined;
-    this.cavernAudio = this.tutorialRoom021Start
+    this.cavernAudio = this.tutorialRoom03
       ? new Room02Audio(this, this.tutorialRoom03Handoff?.cavernMusic)
       : undefined;
-    this.archiveAudio = this.tutorialRoom03
-      ? new SceneAudioLoop(this, 'room03-cathedral', 'music', 0.16)
+    this.hubMusic = this.isHub
+      ? new SceneAudioLoop(this, 'room01-music', 'music', 0.15)
       : undefined;
     const params = new URLSearchParams(window.location.search);
     const selectedLevel = this.isHub
@@ -288,6 +289,12 @@ export class TestRoomScene extends Phaser.Scene {
       : transformedLevel;
     if (this.tutorialRoom021Start) {
       this.tutorialBasementSpawns = transformedLevel.characters;
+      if (!testGatherAtExit && params.get('guide') !== 'off')
+        this.events.once(Phaser.Scenes.Events.CREATE, () =>
+          showCrewDialogue(this, '0-3', () =>
+            this.cavernAudio?.updateMusic(true),
+          ),
+        );
     }
     this.gamepadInput =
       this.isHub ||
@@ -925,11 +932,8 @@ export class TestRoomScene extends Phaser.Scene {
         }
       },
     );
-    this.cavernAudio?.updateMusic(!this.tutorialRoom021Landed);
-    this.archiveAudio?.update(
-      !this.roomComplete &&
-        (!this.tutorialRoom021Start || this.tutorialRoom021Landed),
-    );
+    this.cavernAudio?.updateMusic(!this.roomComplete);
+    this.hubMusic?.update(true);
     const interpolationAlpha = this.fixedStepClock.getInterpolationAlpha();
     this.roster
       .getMembers()

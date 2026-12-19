@@ -1,0 +1,108 @@
+.crew-dialogue #panel {
+  position: absolute;
+  left: 9.0625%;
+  width: 81.875%;
+  top: 74.22%;
+  height: 21.45%;
+  background: #100e1cef;
+  border-top: 0.125cqw solid #f6ce83;
+  border-bottom: 1px solid #504655;
+}
+.crew-dialogue #panel:before,
+.crew-dialogue #panel:after {
+  content: '';
+  position: absolute;
+  width: 0.65cqw;
+  height: 0.65cqw;
+  background: #f6ce83;
+  transform: translate(-50%, -60%) rotate(45deg);
+}
+.crew-dialogue #panel:after {
+  left: 100%;
+}
+.crew-dialogue #name {
+  position: absolute;
+  top: -18%;
+  width: 17%;
+  height: 30%;
+  background: #963d2d;
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 6% 100%);
+  text-transform: uppercase;
+  font:
+    700 2.25cqw/1 'DIN Condensed',
+    'Arial Narrow',
+    sans-serif;
+  display: grid;
+  place-items: center;
+  border-bottom: 0.13cqw solid #f6ce83;
+}
+.crew-dialogue #speech {
+  position: absolute;
+  top: 18%;
+  left: 3.6%;
+  right: 4%;
+  font:
+    500 2.2cqw/1.28 'Avenir Next',
+    Arial,
+    sans-serif;
+  white-space: pre-line;
+}
+.crew-dialogue #hint {
+  position: absolute;
+  bottom: 10%;
+  right: 3%;
+  color: #f6ce83;
+  font: bold 1.25cqw system-ui;
+}
+.crew-dialogue {
+  padding: 0;
+  border: none;
+  background: #100e1c;
+  margin: auto;
+  max-width: none;
+  max-height: none;
+}
+.crew-dialogue::backdrop {
+  background: #070410e8;
+}
+.crew-dialogue button {
+  display: block;
+  position: relative;
+  width: min(100vw, 177.777dvh);
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  container-type: inline-size;
+  background: none;
+  color: #fff8e9;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  text-align: left;
+  touch-action: manipulation;
+}
+.crew-dialogue img {
+  position: absolute;
+  pointer-events: none;
+}
+.crew-dialogue .backdrop {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.5);
+}
+.crew-dialogue #panel {
+  z-index: 4;
+}
+.crew-dialogue #name {
+  width: 19%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crew-dialogue .hover {
+    animation: float-pet 2s ease-in-out infinite alternate;
+  }
+  @keyframes float-pet {
+    to {
+      transform: translateY(5%);
+    }
+  }
+}

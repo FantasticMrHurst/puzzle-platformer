@@ -1,10 +1,11 @@
+import { showCrewDialogue } from '../../ui/CrewDialogue';
 import { addUpperCavern } from '../../rendering/UpperCavern';
 import { TutorialCity } from '../../rendering/TutorialCity';
 import { CrewLandingAudio } from '../../audio/CrewLandingAudio';
 import { Room02Audio } from '../../audio/Room02Audio';
 import { SceneAudioLoop } from '../../audio/SceneAudioLoop';
 import jungleAmbience from '../../assets/audio/tutorial/jungle-quiet.wav';
-import jungleMusic from '../../assets/audio/tutorial/soft-reset.mp3';
+import jungleMusic from '../../assets/audio/areas/forest.mp3';
 import Phaser from 'phaser';
 import { addAmbientMotes } from '../../rendering/AmbientMotes';
 
@@ -384,6 +385,12 @@ export class TutorialLabScene extends Phaser.Scene {
       }
       this.ropeLadder = this.room02RopeLadder;
       this.setCameraToRoom(1);
+      if (params.get('guide') !== 'off' && !params.has('startAt'))
+        this.events.once(Phaser.Scenes.Events.CREATE, () =>
+          showCrewDialogue(this, '0-2', () =>
+            this.cavernAudio.updateMusic(true),
+          ),
+        );
       this.updateHud();
       return;
     }
@@ -394,8 +401,10 @@ export class TutorialLabScene extends Phaser.Scene {
         this.registry.set('awaitingSecondPlayer', twoPlayers);
         this.sys.setVisible(true);
         if (showControls)
-          showTutorialControls(this, () => showPilotIntro(this));
-        else showPilotIntro(this);
+          showTutorialControls(this, () =>
+            showPilotIntro(this, () => this.jungleMusic.update(true)),
+          );
+        else showPilotIntro(this, () => this.jungleMusic.update(true));
       };
       if (this.game.events.listenerCount('tutorial-ready')) {
         this.sys.setVisible(false);
@@ -1601,6 +1610,10 @@ export class TutorialLabScene extends Phaser.Scene {
           return;
         }
         this.setCameraToRoom(nextRoomIndex);
+        if (nextRoomIndex === 1)
+          showCrewDialogue(this, '0-2', () =>
+            this.cavernAudio.updateMusic(true),
+          );
         this.transitioning = false;
         this.updateHud();
       },

@@ -587,6 +587,10 @@ current open playtest questions.
 
 ## Learning log
 
+- **2026-12-18 — Dialogue audio.** Scene updates stop during [meetings](TUTORIAL_LAB.md#crew-meetings-and-area-music). Refresh only the music from the modal input poll to handle late audio unlock.
+
+- **2026-12-18 — Audio handoff.** Keep the [underground theme](TUTORIAL_LAB.md#crew-meetings-and-area-music) playing across the fall by retaining the same sound instance. Verify the pause menu and dialogue transitions with both controllers.
+
 ### 2026-12-15 — Workshop character animation
 
 Clean the original pose out of the scenery before animating a character that was painted into it. Build full-body poses around tool contact and planted feet. Inspect the raised, contact and recovery poses, then watch the loop at gameplay scale. For the workshop workers, start with a separate character reference and draw clean key poses. Each limb appears once, with the near and far sides ordered consistently. Keep feet planted for standing tasks and draw the canister throughout its bend and lift without flipping the worker. Review the loop over the stationary workshop before using it in the room.
